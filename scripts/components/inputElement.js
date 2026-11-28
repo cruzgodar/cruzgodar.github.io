@@ -222,7 +222,7 @@ export class AppletInputControl extends AppletControl
 		}, 0);
 	}
 
-	async expand(animationTime = 200)
+	async expand(animationTime = 180)
 	{
 		if (this.#isExpanded || expandedElements.size > 0)
 		{
@@ -404,7 +404,7 @@ export class AppletInputControl extends AppletControl
 
 
 
-	async contract(animationTime = 200)
+	async contract(animationTime = 180)
 	{
 		if (this.#isExpanded)
 		{
@@ -589,8 +589,15 @@ export class AppletInputControl extends AppletControl
 		const expandedAppletControlHeight = this.appletControlElement
 			.getBoundingClientRect().height;
 
-		const finalTop = controlContainerRect.top + window.scrollY
-			- expandedAppletControlHeight - 8;
-		this.appletControlElement.style.top = `${finalTop}px`;
+		const headerHeight = headerElement.getBoundingClientRect().height;
+
+		const expandedAppletControlTopClamped = clamp(
+			window.scrollY + controlContainerRect.top
+				+ controlContainerRect.height + 8,
+			window.scrollY + headerHeight + 8,
+			window.scrollY + window.innerHeight - expandedAppletControlHeight - 8
+		);
+
+		this.appletControlElement.style.top = `${expandedAppletControlTopClamped}px`;
 	}
 }
