@@ -17,6 +17,24 @@
 	initial-value: 0;
 }
 
+@font-face
+{
+  font-family: "cRubik";
+  src: url("/fonts/cRubik-VariableFont_wght.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face
+{
+  font-family: "cRubik";
+  src: url("/fonts/cRubik-Italic-VariableFont_wght.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: italic;
+  font-display: swap;
+}
+
 :root
 {
 	--theme: 0;
@@ -93,7 +111,7 @@ html
 	background-color: var(--background);
 
 	font-size: 16px;
-	font-family: "Rubik", sans-serif;
+	font-family: "cRubik", system-ui, sans-serif;
 	
 	-webkit-tap-highlight-color: rgba(0, 0, 0, 0);
 	min-height: 100vh;
