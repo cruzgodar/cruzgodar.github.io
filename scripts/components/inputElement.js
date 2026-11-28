@@ -263,7 +263,10 @@ export class AppletInputControl extends AppletControl
 		placeholder.style.gridColumn = computed.gridColumn;
 		placeholder.style.gridRow = computed.gridRow;
 		placeholder.style.height = `${appletControlRect.height}px`;
-		placeholder.style.visibility = "hidden";
+		placeholder.style.borderRadius = "10px";
+		placeholder.style.boxShadow =
+			"0 0 calc(var(--theme) * 2px + 8px) calc(var(--theme) * 3px) inset #000";
+		placeholder.style.opacity = 1;
 		this.appletControlElement.before(placeholder);
 
 		expandedElements.set(this.appletControlElement, {
