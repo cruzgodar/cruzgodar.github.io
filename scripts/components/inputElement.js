@@ -46,17 +46,18 @@ export class AppletInputControl extends AppletControl
 	nameElement;
 	valueElement;
 	nameValueElement;
+	onEditValueElement() {};
 
 	value;
 	defaultValue;
 	focusValueOnTouch = false;
 
 	onInput;
+	onEnter;
 
 	#lastPointerType;
 	#isExpanded = false;
 	#isAnimating = false;
-	#movedFocusToValueElement;
 	#boundOnPointerdown;
 	#boundOnKeydown;
 
@@ -65,9 +66,13 @@ export class AppletInputControl extends AppletControl
 		name,
 		value,
 		onInput = () => {},
+		onEnter = () => {},
 		appletControlElement
 	}) {
 		super({ element, name });
+
+		this.onInput = onInput;
+		this.onEnter = onEnter;
 
 		this.appletControlElement = appletControlElement;
 		this.valueElement = this.appletControlElement.querySelector(".applet-input-control-value");
@@ -84,10 +89,6 @@ export class AppletInputControl extends AppletControl
 
 		this.value = value;
 		this.defaultValue = value;
-		this.setValue({
-			value: this.value,
-			callOnInput: false,
-		});
 
 		this.#boundOnPointerdown = (e) =>
 		{
@@ -143,11 +144,6 @@ export class AppletInputControl extends AppletControl
 
 
 
-		this.valueElement.addEventListener("pointerdown", () =>
-		{
-			this.#movedFocusToValueElement = document.activeElement !== this.valueElement;
-		});
-
 		this.valueElement.addEventListener("click", () =>
 		{
 			if (
@@ -158,6 +154,11 @@ export class AppletInputControl extends AppletControl
 			) {
 				this.focusEntireValueElement();
 			}
+		});
+
+		this.valueElement.addEventListener("input", () =>
+		{
+			this.onEditValueElement();
 		});
 
 
@@ -176,42 +177,6 @@ export class AppletInputControl extends AppletControl
 	}
 
 
-
-	setValue({
-		value,
-		callOnInput = true
-	}) {
-		this.value = value;
-
-		if (isNaN(this.value))
-		{
-			this.value = this.defaultValue;
-		}
-
-		// const sliderProportion = this.logarithmic
-		// 	? (Math.log(this.value) - this.logMin) / (this.logMax - this.logMin)
-		// 	: (this.value - this.min) / (this.max - this.min);
-
-		// const clampedSliderProportion = clamp(sliderProportion, 0, 1);
-
-		// void(this.trackElement.offsetWidth);
-
-		// const trackRect = this.trackElement.getBoundingClientRect();
-		// const maxX = trackRect.width - thumbWidth - 2.5 * 2;
-		// this.element.style.left = `${clampedSliderProportion * maxX}px`;
-
-		this.updateDisplayValue();
-
-		this.valueElement.textContent = this.displayValue;
-	}
-
-	// Overridden by subclasses if they need to edit the displayed value.
-	updateDisplayValue()
-	{
-		this.displayValue = this.value;
-	}
-
-	
 
 	focusEntireValueElement()
 	{

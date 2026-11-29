@@ -1235,6 +1235,8 @@ body:has(#banner)
 
 .applet-input-control-value
 {
+	min-width: 15px;
+	
 	margin-top: 2px;
 	
 	font-family: Menlo, Monaco, Consolas, monospace;

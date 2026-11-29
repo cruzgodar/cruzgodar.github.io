@@ -2,7 +2,6 @@ import { addHoverEvent } from "../src/hoverEvents.js";
 import { addStyle, addTemporaryListener } from "../src/main.js";
 import { setPersistedState } from "../src/navigation.js";
 import { animate, clamp } from "../src/utils.js";
-import { uncapEverything } from "./cappedInputElement.js";
 import { AppletInputControl, appletControlEasing } from "./inputElement.js";
 
 const thumbWidth = 24;
@@ -130,18 +129,13 @@ export class Slider
 
 		addTemporaryListener({
 			object: document.documentElement,
-			event: "touchend",
-			callback: this.onEndDrag.bind(this)
-		});
-		addTemporaryListener({
-			object: document.documentElement,
-			event: "mouseup",
+			event: "pointerup",
 			callback: this.onEndDrag.bind(this)
 		});
 
 		addTemporaryListener({
 			object: document.documentElement,
-			event: "mousemove",
+			event: "pointermove",
 			callback: (e) =>
 			{
 				if (this.#currentlyDragging)
@@ -153,27 +147,7 @@ export class Slider
 					
 					const proportion = clampedX / this.#maxThumbLeft;
 
-					this.setProportion(proportion);
-				}
-			},
-			options: { passive: false }
-		});
-
-		addTemporaryListener({
-			object: document.documentElement,
-			event: "touchmove",
-			callback: (e) =>
-			{
-				if (this.#currentlyDragging)
-				{
-					e.preventDefault();
-					
-					const x = e.clientX - this.#trackRect.left - this.#dragOffset;
-					const clampedX = clamp(x, 0, this.#maxThumbLeft);
-
-					const proportion = clampedX / this.#maxThumbLeft;
-
-					this.setProportion(proportion);
+					this.setProportion({ proportion });
 				}
 			},
 			options: { passive: false }
@@ -213,8 +187,11 @@ export class Slider
 
 
 
-	setProportion(proportion, overrideAnimation = false)
-	{
+	setProportion({
+		proportion,
+		overrideAnimation = false,
+		doSnapping = true
+	}) {
 		const lastProportion = this.#proportion;
 
 		if (this.#currentlyAnimatingThumb && !overrideAnimation)
@@ -223,8 +200,7 @@ export class Slider
 			return;
 		}
 
-		// Don't snap while animating the thumb.
-		if (!this.#currentlyAnimatingThumb)
+		if (doSnapping)
 		{
 			for (const [, tickProportion] of this.ticks)
 			{
@@ -267,16 +243,19 @@ export class Slider
 
 		await animate((t) =>
 		{
-			this.setProportion(
-				this.#requestedProportion + (startProportion - this.#requestedProportion) * (1 - t),
-				true
-			);
+			this.setProportion({
+				proportion: this.#requestedProportion
+					+ (startProportion - this.#requestedProportion) * (1 - t),
+				overrideAnimation: true,
+				// Don't snap while animating the thumb.
+				doSnapping: false,
+			});
 		}, this.#thumbAnimationTime);
 
 		this.#currentlyAnimatingThumb = false;
 
 		// Ensure snapping happens at the end.
-		this.setProportion(this.#proportion);
+		this.setProportion({ proportion: this.#proportion });
 	}
 
 
@@ -354,7 +333,19 @@ export class Slider
 			this.onReleaseThumb();
 
 			this.updatePersistedState();
+
+			this.onRelease();
 		}
+	}
+
+	updateProportion()
+	{
+		this.#proportion = this.exponentialMode
+			? (Math.log(this.value) - this.logMin) / (this.logMax - this.logMin)
+			: (this.value - this.min) / (this.max - this.min);
+		
+		// Not snapping here makes things like typing in values work correctly.
+		this.setProportion({ proportion: this.#proportion, doSnapping: false });
 	}
 
 	onResize()
@@ -362,11 +353,7 @@ export class Slider
 		this.#trackRect = this.trackElement.getBoundingClientRect();
 		this.#maxThumbLeft = this.#trackRect.width - thumbWidth - 2.5 * 2;
 
-		this.#proportion = this.exponentialMode
-			? (Math.log(this.value) - this.logMin) / (this.logMax - this.logMin)
-			: (this.value - this.min) / (this.max - this.min);
-
-		this.setProportion(this.#proportion);
+		this.updateProportion();
 
 
 
@@ -388,58 +375,6 @@ export class Slider
 	}
 
 
-
-	setValue(newValue, callOnInput = false, updateValueElement = true)
-	{
-		this.value = newValue;
-
-		if (isNaN(this.value))
-		{
-			this.value = this.defaultValue;
-		}
-
-		if (this.value >= this.max && !uncapEverything)
-		{
-			this.value = this.max;
-		}
-
-		else if (this.value <= this.min && !uncapEverything)
-		{
-			this.value = this.min;
-		}
-
-		else
-		{
-			this.capClassElement.classList.remove("capped-input-max");
-			this.capClassElement.classList.remove("capped-input-min");
-		}
-
-		const sliderProportion = this.exponentialMode
-			? (Math.log(this.value) - this.logMin) / (this.logMax - this.logMin)
-			: (this.value - this.min) / (this.max - this.min);
-
-		const clampedSliderProportion = clamp(sliderProportion, 0, 1);
-
-		void(this.trackElement.offsetWidth);
-
-		const trackRect = this.trackElement.getBoundingClientRect();
-		const maxX = trackRect.width - thumbWidth - 2.5 * 2;
-		this.element.style.left = `${clampedSliderProportion * maxX}px`;
-
-		this.updateDisplayValue();
-
-		
-		
-		if (updateValueElement)
-		{
-			this.valueElement.textContent = this.displayValue;
-		}
-
-		if (callOnInput)
-		{
-			this.onInput();
-		}
-	}
 
 	setBounds({
 		min = this.min,
@@ -491,7 +426,8 @@ export class NumberInput extends AppletInputControl
 		integer = false,
 		percent = false,
 		persistState = true,
-		onInput = () => {}
+		onInput = () => {},
+		onEnter = () => {}
 	}) {
 		super({
 			element,
@@ -499,6 +435,7 @@ export class NumberInput extends AppletInputControl
 			value,
 			appletControlElement: element,
 			onInput,
+			onEnter
 		});
 
 		this.slider = new Slider({
@@ -516,14 +453,23 @@ export class NumberInput extends AppletInputControl
 			onRelease: () => this.onReleaseSlider()
 		});
 
-		this.updateValueElement();
+		this.setValue({
+			value: this.value,
+			callOnInput: false,
+		});
 	}
 
 	onDragSlider()
 	{
-		this.value = this.slider.value;
-	
-		this.updateValueElement();
+		this.setValue({
+			value: this.slider.value,
+			updateSlider: false
+		});
+	}
+
+	onReleaseSlider()
+	{
+		this.onEnter();
 	}
 
 	updateValueElement()
@@ -541,6 +487,52 @@ export class NumberInput extends AppletInputControl
 		}
 
 		this.valueElement.innerHTML = this.value.toFixed(this.slider.precision);
+	}
+
+
+
+	onEditValueElement()
+	{
+		this.setValue({
+			value: parseFloat(this.valueElement.innerHTML || this.defaultValue),
+			callOnInput: true,
+			updateValueElement: false,
+		});
+	}
+
+
+
+	setValue({
+		value,
+		callOnInput = true,
+		updateValueElement = true,
+		updateSlider = true
+	}) {
+		this.value = value;
+
+		if (isNaN(this.value))
+		{
+			this.value = this.defaultValue;
+		}
+
+		this.value = clamp(this.value, this.slider.min, this.slider.max);
+
+		if (updateSlider)
+		{
+			this.slider.value = this.value;
+			this.slider.updateProportion();
+			this.value = this.slider.value;
+		}
+		
+		if (updateValueElement)
+		{
+			this.updateValueElement();
+		}
+
+		if (callOnInput)
+		{
+			this.onInput();
+		}
 	}
 
 
@@ -594,6 +586,12 @@ export class NumberInput extends AppletInputControl
 	beforeContract()
 	{
 		this.#expandedSliderWidth = this.slider.containerElement.getBoundingClientRect().width;
+
+		this.setValue({
+			value: this.value,
+			callOnInput: false,
+			updateValueElement: true,
+		});
 	}
 
 	resetToContractedState()
