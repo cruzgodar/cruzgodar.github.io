@@ -25,7 +25,7 @@ export class Slider
 	#maxThumbLeft;
 
 	snapPoints;
-	snapProportionThreshhold;
+	snapThreshhold = 3;
 
 	precision;
 	exponentialMode;
@@ -50,7 +50,6 @@ export class Slider
 		value,
 		min,
 		max,
-		snapProportionThreshhold = 0.02,
 		snapPoints = [],
 		exponentialMode = false,
 		integerMode = false,
@@ -76,7 +75,6 @@ export class Slider
 		this.max = max;
 
 		this.snapPoints = snapPoints;
-		this.snapProportionThreshhold = snapProportionThreshhold;
 
 		this.onDrag = onDrag;
 		this.onRelease = onRelease;
@@ -105,7 +103,7 @@ export class Slider
 		addTemporaryListener({
 			object: window,
 			event: "resize",
-			callback: () => this.onResize
+			callback: () => this.onResize()
 		});
 
 		this.onResize();
@@ -230,6 +228,23 @@ export class Slider
 			return;
 		}
 
+		// Don't snap while animating the thumb.
+		if (!this.#currentlyAnimatingThumb)
+		{
+			for (const [, tickProportion] of this.ticks)
+			{
+				const proportionToTick = Math.abs(tickProportion - proportion);
+				const pixelsToTick = proportionToTick * this.#trackRect.width;
+				console.log(pixelsToTick);
+
+				if (pixelsToTick < this.snapThreshhold)
+				{
+					proportion = tickProportion;
+					break;
+				}
+			}
+		}
+
 		this.#proportion = proportion;
 
 		const left = this.#maxThumbLeft * this.#proportion;
@@ -252,6 +267,9 @@ export class Slider
 		}, this.#thumbAnimationTime);
 
 		this.#currentlyAnimatingThumb = false;
+
+		// Ensure snapping happens at the end.
+		this.setProportion(this.#proportion);
 	}
 
 
@@ -507,7 +525,6 @@ export class NumberInput extends AppletInputControl
 		value,
 		min,
 		max,
-		snapProportionThreshhold = 1 / 50,
 		snapPoints = [],
 		exponential = false,
 		integer = false,
@@ -534,7 +551,6 @@ export class NumberInput extends AppletInputControl
 			integerMode: integer,
 			percentMode: percent,
 			snapPoints,
-			snapProportionThreshhold,
 		});
 	}
 
