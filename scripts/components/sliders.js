@@ -1,7 +1,7 @@
 import { addHoverEvent } from "../src/hoverEvents.js";
 import { addStyle, addTemporaryListener } from "../src/main.js";
 import { setPersistedState } from "../src/navigation.js";
-import { clamp } from "../src/utils.js";
+import { animate, clamp } from "../src/utils.js";
 import { uncapEverything } from "./cappedInputElement.js";
 import { AppletInputControl, appletControlEasing } from "./inputElement.js";
 
@@ -9,6 +9,7 @@ const thumbWidth = 24;
 
 export class Slider
 {
+	#proportion;
 	value;
 	min;
 	max;
@@ -34,6 +35,11 @@ export class Slider
 
 	onDrag;
 	onRelease;
+
+	// Used as a target when teleporting the thumb.
+	#requestedProportion;
+	#thumbAnimationTime = 130;
+	#currentlyAnimatingThumb = false;
 
 	constructor({
 		containerElement,
@@ -84,7 +90,7 @@ export class Slider
 		this.value = this.integerMode
 			? Math.round(this.value)
 			: this.value;
-
+		
 		// this.updateDisplayValue();
 
 		
@@ -94,12 +100,15 @@ export class Slider
 			scale: 1,
 		});
 
+		addTemporaryListener({
+			object: window,
+			event: "resize",
+			callback: () => this.onResize
+		});
+
 		this.thumbElement.addEventListener("pointerdown", (e) =>
 		{
 			this.onGrab();
-
-			this.#trackRect = this.trackElement.getBoundingClientRect();
-			this.#maxThumbLeft = this.#trackRect.width - thumbWidth - 2.5 * 2;
 			
 			const currentLeft = parseFloat(getComputedStyle(this.thumbElement).left) || 0;
 			this.#dragOffset = e.clientX - this.#trackRect.left - currentLeft;
@@ -114,14 +123,14 @@ export class Slider
 			
 			this.onGrab();
 
-			this.#trackRect = this.trackElement.getBoundingClientRect();
-			this.#maxThumbLeft = this.#trackRect.width - thumbWidth - 2.5 * 2;
 			this.#dragOffset = 14.5;
 
 			const x = e.clientX - this.#trackRect.left - this.#dragOffset;
 			const clampedX = clamp(x, 0, this.#maxThumbLeft);
 
-			this.setProportion(clampedX / this.#maxThumbLeft);
+			const proportion = clampedX / this.#maxThumbLeft;
+
+			this.animateThumbToProportion(proportion);
 		});
 
 		addTemporaryListener({
@@ -146,8 +155,10 @@ export class Slider
 					
 					const x = e.clientX - this.#trackRect.left - this.#dragOffset;
 					const clampedX = clamp(x, 0, this.#maxThumbLeft);
+					
+					const proportion = clampedX / this.#maxThumbLeft;
 
-					this.setProportion(clampedX / this.#maxThumbLeft);
+					this.setProportion(proportion);
 				}
 			},
 			options: { passive: false }
@@ -164,8 +175,10 @@ export class Slider
 					
 					const x = e.clientX - this.#trackRect.left - this.#dragOffset;
 					const clampedX = clamp(x, 0, this.#maxThumbLeft);
-					
-					this.setProportion(clampedX / this.#maxThumbLeft);
+
+					const proportion = clampedX / this.#maxThumbLeft;
+
+					this.setProportion(proportion);
 				}
 			},
 			options: { passive: false }
@@ -205,10 +218,36 @@ export class Slider
 
 
 
-	setProportion(proportion)
+	setProportion(proportion, overrideAnimation = false)
 	{
-		const left = this.#maxThumbLeft * proportion;
+		if (this.#currentlyAnimatingThumb && !overrideAnimation)
+		{
+			this.#requestedProportion = proportion;
+			return;
+		}
+
+		this.#proportion = proportion;
+
+		const left = this.#maxThumbLeft * this.#proportion;
 		this.thumbElement.style.left = `${left}px`;
+	}
+
+	async animateThumbToProportion(proportion)
+	{
+		this.#requestedProportion = proportion;
+
+		this.#currentlyAnimatingThumb = true;
+		const startProportion = this.#proportion;
+
+		await animate((t) =>
+		{
+			this.setProportion(
+				this.#requestedProportion + (startProportion - this.#requestedProportion) * (1 - t),
+				true
+			);
+		}, this.#thumbAnimationTime);
+
+		this.#currentlyAnimatingThumb = false;
 	}
 
 
@@ -289,6 +328,7 @@ export class Slider
 	onReleaseThumb()
 	{
 		this.#currentlyDragging = false;
+		this.#currentlyAnimatingThumb = false;
 		this.containerElement.classList.remove("dragging");
 
 		this.temporaryStyleElement.remove();
@@ -308,6 +348,15 @@ export class Slider
 
 			this.updatePersistedState();
 		}
+	}
+
+	onResize()
+	{
+		this.#trackRect = this.trackElement.getBoundingClientRect();
+		this.#maxThumbLeft = this.#trackRect.width - thumbWidth - 2.5 * 2;
+		this.#proportion = (this.value - this.min) / (this.max - this.min);
+
+		this.setProportion(this.#proportion);
 	}
 
 	updatePersistedState()
@@ -474,6 +523,9 @@ export class NumberInput extends AppletInputControl
 			containerElement: this.appletControlElement.querySelector(".slider-container"),
 			trackElement: this.appletControlElement.querySelector(".slider-track"),
 			thumbElement: this.appletControlElement.querySelector(".slider-thumb"),
+			min,
+			max,
+			value,
 		});
 	}
 
@@ -488,6 +540,8 @@ export class NumberInput extends AppletInputControl
 		});
 
 		this.#expandedSliderWidth = this.slider.containerElement.getBoundingClientRect().width;
+
+		this.slider.onResize();
 	}
 
 	async onExpand(animationTime, nameValueElementDistance)

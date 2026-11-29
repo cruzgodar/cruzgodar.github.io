@@ -1291,7 +1291,7 @@ body:has(#banner)
 	z-index: 10;
 	touch-action: none;
 
-	transition: margin-top 0.125s ease-in-out, margin-left 0.125s ease-in-out, width 0.125s ease-in-out, height 0.125s ease-in-out, transform 0.125s ease-in-out;
+	transition: margin-top 0.1s ease-out, margin-left 0.1s ease-out, width 0.1s ease-out, height 0.1s ease-out, transform 0.1s ease-out;
 }
 
 .slider-thumb.hover
