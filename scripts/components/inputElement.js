@@ -167,6 +167,12 @@ export class AppletInputControl extends AppletControl
 			event: "resize",
 			callback: () => this.onResize()
 		});
+
+		addTemporaryListener({
+			object: window,
+			event: "scroll",
+			callback: () => this.onResize()
+		});
 	}
 
 
@@ -222,7 +228,7 @@ export class AppletInputControl extends AppletControl
 		}, 0);
 	}
 
-	async expand(animationTime = 180)
+	async expand(animationTime = 170)
 	{
 		if (this.#isExpanded || expandedElements.size > 0)
 		{
@@ -407,7 +413,7 @@ export class AppletInputControl extends AppletControl
 
 
 
-	async contract(animationTime = 180)
+	async contract(animationTime = 170)
 	{
 		if (this.#isExpanded)
 		{

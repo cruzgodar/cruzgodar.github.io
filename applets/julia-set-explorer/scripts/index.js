@@ -13,9 +13,9 @@ export default function()
 		name: "Iterations",
 		value: 500,
 		min: 100,
-		max: 8000,
+		max: 10000,
 		snapPoints: [500, 1000, 2000],
-		logarithmic: true,
+		exponential: true,
 		integer: true,
 		onInput: () => {}
 	});
@@ -25,9 +25,9 @@ export default function()
 		name: "Iterations",
 		value: 500,
 		min: 100,
-		max: 8000,
+		max: 10000,
 		snapPoints: [500, 1000, 2000],
-		logarithmic: true,
+		exponential: true,
 		integer: true,
 		onInput: () => {}
 	});
@@ -37,9 +37,9 @@ export default function()
 		name: "Iterations",
 		value: 500,
 		min: 100,
-		max: 8000,
+		max: 10000,
 		snapPoints: [500, 1000, 2000],
-		logarithmic: true,
+		exponential: true,
 		integer: true,
 		onInput: () => {}
 	});

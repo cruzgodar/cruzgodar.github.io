@@ -1894,7 +1894,7 @@ option
 
 	transform-origin: 50% 100vh;
 
-	box-shadow: 0px 0px 16px calc(var(--theme) * 8px) rgba(0, 0, 0, calc(.2 + var(--theme) * .2));
+	box-shadow: 0px 0px 16px calc(var(--theme) * 8px) rgba(0, 0, 0, calc(.3 + var(--theme) * .2));
 }
 
 

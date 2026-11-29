@@ -25,7 +25,7 @@ export class Slider
 	#maxThumbLeft;
 
 	snapPoints;
-	snapThreshhold = 3;
+	snapThreshold = 3;
 
 	precision;
 	exponentialMode;
@@ -74,6 +74,14 @@ export class Slider
 		this.min = min;
 		this.max = max;
 
+		if (this.value < this.min || this.value > this.max)
+		{
+			throw new Error("Initial value out of range!");
+		}
+
+		this.logMin = Math.log(this.min);
+		this.logMax = Math.log(this.max);
+
 		this.snapPoints = snapPoints;
 
 		this.onDrag = onDrag;
@@ -90,8 +98,6 @@ export class Slider
 		this.value = this.integerMode
 			? Math.round(this.value)
 			: this.value;
-		
-		// this.updateDisplayValue();
 
 		
 
@@ -108,21 +114,8 @@ export class Slider
 
 		this.onResize();
 
-		this.thumbElement.addEventListener("pointerdown", (e) =>
-		{
-			this.onGrab();
-			
-			const currentLeft = parseFloat(getComputedStyle(this.thumbElement).left) || 0;
-			this.#dragOffset = e.clientX - this.#trackRect.left - currentLeft;
-		});
-
 		this.containerElement.addEventListener("pointerdown", (e) =>
 		{
-			if (e.composedPath().includes(this.thumbElement))
-			{
-				return;
-			}
-			
 			this.onGrab();
 
 			this.#dragOffset = 14.5;
@@ -222,6 +215,8 @@ export class Slider
 
 	setProportion(proportion, overrideAnimation = false)
 	{
+		const lastProportion = this.#proportion;
+
 		if (this.#currentlyAnimatingThumb && !overrideAnimation)
 		{
 			this.#requestedProportion = proportion;
@@ -235,9 +230,8 @@ export class Slider
 			{
 				const proportionToTick = Math.abs(tickProportion - proportion);
 				const pixelsToTick = proportionToTick * this.#trackRect.width;
-				console.log(pixelsToTick);
 
-				if (pixelsToTick < this.snapThreshhold)
+				if (pixelsToTick < this.snapThreshold)
 				{
 					proportion = tickProportion;
 					break;
@@ -247,8 +241,21 @@ export class Slider
 
 		this.#proportion = proportion;
 
+		this.value = this.exponentialMode
+			? Math.exp(parseFloat(this.logMin + this.#proportion * (this.logMax - this.logMin)))
+			: parseFloat(this.min + this.#proportion * (this.max - this.min));
+
+		this.value = this.integerMode
+			? Math.round(this.value)
+			: this.value;
+
 		const left = this.#maxThumbLeft * this.#proportion;
 		this.thumbElement.style.left = `${left}px`;
+
+		if (this.#proportion !== lastProportion)
+		{
+			this.onDrag();
+		}
 	}
 
 	async animateThumbToProportion(proportion)
@@ -270,25 +277,6 @@ export class Slider
 
 		// Ensure snapping happens at the end.
 		this.setProportion(this.#proportion);
-	}
-
-
-
-	updateDisplayValue()
-	{
-		if (this.percentMode)
-		{
-			this.displayValue =  `${Math.round(this.value * 100)}%`;
-			return;
-		}
-
-		if (this.integerMode)
-		{
-			this.displayValue = `${this.value}`;
-			return;
-		}
-
-		this.displayValue = this.value.toFixed(this.precision);
 	}
 
 
@@ -321,14 +309,17 @@ export class Slider
 		this.#currentlyDragging = true;
 		this.containerElement.classList.add("dragging");
 
-		this.temporaryStyleElement = addStyle(`
-			*
-			{
-				user-select: none;
-				-webkit-user-select: none;
-				cursor: grabbing;
-			}
-		`);
+		if (!this.temporaryStyleElement)
+		{
+			this.temporaryStyleElement = addStyle(`
+				*
+				{
+					user-select: none;
+					-webkit-user-select: none;
+					cursor: grabbing;
+				}
+			`);
+		}
 
 		for (const [tickElement, ] of this.ticks)
 		{
@@ -343,7 +334,11 @@ export class Slider
 		this.#currentlyAnimatingThumb = false;
 		this.containerElement.classList.remove("dragging");
 
-		this.temporaryStyleElement.remove();
+		if (this.temporaryStyleElement)
+		{
+			this.temporaryStyleElement.remove();
+			this.temporaryStyleElement = undefined;
+		}
 
 		for (const [tickElement, ] of this.ticks)
 		{
@@ -366,7 +361,10 @@ export class Slider
 	{
 		this.#trackRect = this.trackElement.getBoundingClientRect();
 		this.#maxThumbLeft = this.#trackRect.width - thumbWidth - 2.5 * 2;
-		this.#proportion = (this.value - this.min) / (this.max - this.min);
+
+		this.#proportion = this.exponentialMode
+			? (Math.log(this.value) - this.logMin) / (this.logMax - this.logMin)
+			: (this.value - this.min) / (this.max - this.min);
 
 		this.setProportion(this.#proportion);
 
@@ -390,43 +388,6 @@ export class Slider
 	}
 
 
-
-	// Sets the value using a proportion between 0 and 1.
-	setRawValue(newValue)
-	{
-		const oldValue = this.value;
-
-		this.value = this.exponentialMode
-			? Math.exp(parseFloat(this.logMin + newValue * (this.logMax - this.logMin)))
-			: parseFloat(this.min + newValue * (this.max - this.min));
-
-		for (let i = 0; i < this.snapPoints.length; i++)
-		{
-			const snapPointProportion = this.exponentialMode
-				? (Math.log(this.snapPoints[i]) - this.logMin) / (this.logMax - this.logMin)
-				: (this.snapPoints[i] - this.min) / (this.max - this.min);
-
-			const distanceToSnapPoint = Math.abs(snapPointProportion - newValue);
-
-			if (distanceToSnapPoint < this.snapProportionThreshhold)
-			{
-				this.value = this.snapPoints[i];
-				break;
-			}
-		}
-
-		this.value = this.integerMode
-			? Math.round(this.value)
-			: this.value;
-
-		this.updateDisplayValue();
-
-		this.valueElement.textContent = this.displayValue;
-
-		this.value = parseFloat(this.value);
-		
-		this.setValue(this.value, oldValue !== this.value);
-	}
 
 	setValue(newValue, callOnInput = false, updateValueElement = true)
 	{
@@ -551,8 +512,38 @@ export class NumberInput extends AppletInputControl
 			integerMode: integer,
 			percentMode: percent,
 			snapPoints,
+			onDrag: () => this.onDragSlider(),
+			onRelease: () => this.onReleaseSlider()
 		});
+
+		this.updateValueElement();
 	}
+
+	onDragSlider()
+	{
+		this.value = this.slider.value;
+	
+		this.updateValueElement();
+	}
+
+	updateValueElement()
+	{
+		if (this.slider.percentMode)
+		{
+			this.valueElement.innerHTML = `${Math.round(this.value * 100)}%`;
+			return;
+		}
+
+		if (this.slider.integerMode)
+		{
+			this.valueElement.innerHTML = `${this.value}`;
+			return;
+		}
+
+		this.valueElement.innerHTML = this.value.toFixed(this.slider.precision);
+	}
+
+
 
 	resetToExpandedState()
 	{
