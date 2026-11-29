@@ -1,5 +1,5 @@
-import { addHoverEventWithScale } from "../src/hoverEvents.js";
-import { addStyle, addTemporaryListener, addTemporaryParam } from "../src/main.js";
+import { addHoverEvent } from "../src/hoverEvents.js";
+import { addStyle, addTemporaryListener } from "../src/main.js";
 import { setPersistedState } from "../src/navigation.js";
 import { clamp } from "../src/utils.js";
 import { uncapEverything } from "./cappedInputElement.js";
@@ -13,9 +13,13 @@ export class Slider
 	min;
 	max;
 
+	containerElement;
 	trackElement;
 	thumbElement;
 	tickElements = [];
+
+	#trackRect;
+	#maxThumbLeft;
 
 	snapPoints;
 	snapProportionThreshhold;
@@ -32,6 +36,7 @@ export class Slider
 	onRelease;
 
 	constructor({
+		containerElement,
 		thumbElement,
 		trackElement,
 		value,
@@ -45,8 +50,14 @@ export class Slider
 		onDrag = () => {},
 		onRelease = () => {}
 	}) {
+		this.containerElement = containerElement;
 		this.thumbElement = thumbElement;
 		this.trackElement = trackElement;
+
+		if (!this.containerElement || !this.trackElement || !this.thumbElement)
+		{
+			throw new Error("Cannot find slider elements");
+		}
 
 		this.exponentialMode = exponentialMode;
 		this.integerMode = integerMode;
@@ -74,20 +85,43 @@ export class Slider
 			? Math.round(this.value)
 			: this.value;
 
-		this.updateDisplayValue();
+		// this.updateDisplayValue();
 
 		
 
-		addHoverEventWithScale({
+		addHoverEvent({
 			element: this.thumbElement,
-			scale: 1.1,
+			scale: 1,
 		});
 
-		this.element.addEventListener("pointerdown", (e) =>
+		this.thumbElement.addEventListener("pointerdown", (e) =>
 		{
-			this.onGrabThumb();
+			this.onGrab();
 
-			this.#dragOffset = e.clientX - this.element.getBoundingClientRect().left;
+			this.#trackRect = this.trackElement.getBoundingClientRect();
+			this.#maxThumbLeft = this.#trackRect.width - thumbWidth - 2.5 * 2;
+			
+			const currentLeft = parseFloat(getComputedStyle(this.thumbElement).left) || 0;
+			this.#dragOffset = e.clientX - this.#trackRect.left - currentLeft;
+		});
+
+		this.containerElement.addEventListener("pointerdown", (e) =>
+		{
+			if (e.composedPath().includes(this.thumbElement))
+			{
+				return;
+			}
+			
+			this.onGrab();
+
+			this.#trackRect = this.trackElement.getBoundingClientRect();
+			this.#maxThumbLeft = this.#trackRect.width - thumbWidth - 2.5 * 2;
+			this.#dragOffset = 14.5;
+
+			const x = e.clientX - this.#trackRect.left - this.#dragOffset;
+			const clampedX = clamp(x, 0, this.#maxThumbLeft);
+
+			this.setProportion(clampedX / this.#maxThumbLeft);
 		});
 
 		addTemporaryListener({
@@ -110,13 +144,10 @@ export class Slider
 				{
 					e.preventDefault();
 					
-					const trackRect = this.trackElement.getBoundingClientRect();
-					const x = e.clientX - trackRect.left - this.#dragOffset;
-					const maxX = trackRect.width - thumbWidth - 2.5 * 2;
-					const clampedX = clamp(x, 0, maxX);
-					this.element.style.left = `${clampedX}px`;
+					const x = e.clientX - this.#trackRect.left - this.#dragOffset;
+					const clampedX = clamp(x, 0, this.#maxThumbLeft);
 
-					this.setRawValue(clampedX / maxX);
+					this.setProportion(clampedX / this.#maxThumbLeft);
 				}
 			},
 			options: { passive: false }
@@ -131,13 +162,10 @@ export class Slider
 				{
 					e.preventDefault();
 					
-					const trackRect = this.trackElement.getBoundingClientRect();
-					const x = e.touches[0].clientX - trackRect.left - this.#dragOffset;
-					const maxX = trackRect.width - thumbWidth - 2.5 * 2;
-					const clampedX = clamp(x, 0, maxX);
-					this.element.style.left = `${clampedX}px`;
-
-					this.setRawValue(clampedX / maxX);
+					const x = e.clientX - this.#trackRect.left - this.#dragOffset;
+					const clampedX = clamp(x, 0, this.#maxThumbLeft);
+					
+					this.setProportion(clampedX / this.#maxThumbLeft);
 				}
 			},
 			options: { passive: false }
@@ -147,32 +175,40 @@ export class Slider
 
 
 
-		setTimeout(() =>
-		{
-			if (this.persistState)
-			{
-				const value = new URLSearchParams(window.location.search).get(this.element.id);
+		// setTimeout(() =>
+		// {
+		// 	if (this.persistState)
+		// 	{
+		// 		const value = new URLSearchParams(window.location.search).get(this.element.id);
 				
-				if (value)
-				{
-					this.setValue(parseFloat(decodeURIComponent(value)), true);
-				}
+		// 		if (value)
+		// 		{
+		// 			this.setValue(parseFloat(decodeURIComponent(value)), true);
+		// 		}
 
-				else
-				{
-					this.setValue(this.value);
-				}
+		// 		else
+		// 		{
+		// 			this.setValue(this.value);
+		// 		}
 
-				addTemporaryParam(this.element.id);
-			}
+		// 		addTemporaryParam(this.element.id);
+		// 	}
 
-			else
-			{
-				this.setValue(this.value);
-			}
+		// 	else
+		// 	{
+		// 		this.setValue(this.value);
+		// 	}
 
-			this.loadResolve();
-		}, 50);
+		// 	this.loadResolve();
+		// }, 50);
+	}
+
+
+
+	setProportion(proportion)
+	{
+		const left = this.#maxThumbLeft * proportion;
+		this.thumbElement.style.left = `${left}px`;
 	}
 
 
@@ -229,16 +265,17 @@ export class Slider
 		}
 	}
 
-	onGrabThumb()
+	onGrab()
 	{
 		this.#currentlyDragging = true;
+		this.containerElement.classList.add("dragging");
 
 		this.temporaryStyleElement = addStyle(`
 			*
 			{
 				user-select: none;
 				-webkit-user-select: none;
-				cursor: pointer;
+				cursor: grabbing;
 			}
 		`);
 
@@ -252,6 +289,7 @@ export class Slider
 	onReleaseThumb()
 	{
 		this.#currentlyDragging = false;
+		this.containerElement.classList.remove("dragging");
 
 		this.temporaryStyleElement.remove();
 
@@ -404,9 +442,8 @@ export class Slider
 
 export class NumberInput extends AppletInputControl
 {
-	sliderContainerElement;
-	sliderTrackElement;
-	sliderThumbElement;
+	slider;
+
 	#expandedSliderWidth;
 
 	focusValueOnTouch = true;
@@ -433,19 +470,16 @@ export class NumberInput extends AppletInputControl
 			onInput,
 		});
 
-		this.sliderContainerElement = this.appletControlElement.querySelector(".slider-container");
-		this.sliderTrackElement = this.sliderContainerElement.querySelector(".slider-track");
-		this.sliderThumbElement = this.sliderContainerElement.querySelector(".slider-thumb");
-
-		if (!this.sliderContainerElement || !this.sliderTrackElement || !this.sliderThumbElement)
-		{
-			throw new Error("Cannot find slider elements");
-		}
+		this.slider = new Slider({
+			containerElement: this.appletControlElement.querySelector(".slider-container"),
+			trackElement: this.appletControlElement.querySelector(".slider-track"),
+			thumbElement: this.appletControlElement.querySelector(".slider-thumb"),
+		});
 	}
 
 	resetToExpandedState()
 	{
-		Object.assign(this.sliderContainerElement.style, {
+		Object.assign(this.slider.containerElement.style, {
 			width: "100%",
 			marginLeft: "8px",
 			marginRight: "8px",
@@ -453,12 +487,12 @@ export class NumberInput extends AppletInputControl
 			transform: "translateX(0)",
 		});
 
-		this.#expandedSliderWidth = this.sliderContainerElement.getBoundingClientRect().width;
+		this.#expandedSliderWidth = this.slider.containerElement.getBoundingClientRect().width;
 	}
 
 	async onExpand(animationTime, nameValueElementDistance)
 	{
-		Object.assign(this.sliderContainerElement.style, {
+		Object.assign(this.slider.containerElement.style, {
 			// We explicitly *don't* animate width here, since it should start at full width and be
 			// progressively revealed.
 			width: `${this.#expandedSliderWidth}px`,
@@ -471,7 +505,7 @@ export class NumberInput extends AppletInputControl
 		// The nameValueElementDistance transform is because this
 		// whole thing is expanded with absolute positioning and transforms, and the initial
 		// transform on the name-value element is nameValueElementDistance.
-		const showSliderAnimation = this.sliderContainerElement.animate([
+		const showSliderAnimation = this.slider.containerElement.animate([
 			{ transform: `translateX(${nameValueElementDistance}px)`, opacity: 0 },
 			{ transform: "translateX(0)", opacity: 1 }
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
@@ -481,7 +515,7 @@ export class NumberInput extends AppletInputControl
 		showSliderAnimation.cancel();
 
 		// Make it resizable again.
-		Object.assign(this.sliderContainerElement.style, {
+		Object.assign(this.slider.containerElement.style, {
 			width: "100%",
 			flexShrink: 1,
 		});
@@ -489,13 +523,13 @@ export class NumberInput extends AppletInputControl
 
 	beforeContract()
 	{
-		this.#expandedSliderWidth = this.sliderContainerElement.getBoundingClientRect().width;
+		this.#expandedSliderWidth = this.slider.containerElement.getBoundingClientRect().width;
 	}
 
 	resetToContractedState()
 	{
 		// We need to make the element disappear here so the measurements taken are correct.
-		Object.assign(this.sliderContainerElement.style, {
+		Object.assign(this.slider.containerElement.style, {
 			width: "0",
 			margin: "0",
 			transform: "translateX(0)",
@@ -505,7 +539,7 @@ export class NumberInput extends AppletInputControl
 
 	async onContract(animationTime, nameValueElementDistance)
 	{
-		Object.assign(this.sliderContainerElement.style, {
+		Object.assign(this.slider.containerElement.style, {
 			width: `${this.#expandedSliderWidth}px`,
 			marginLeft: "8px",
 			marginRight: "8px",
@@ -513,7 +547,7 @@ export class NumberInput extends AppletInputControl
 			flexShrink: 0,
 		});
 
-		const hideSliderAnimation = this.sliderContainerElement.animate([
+		const hideSliderAnimation = this.slider.containerElement.animate([
 			{ transform: "translateX(0)", opacity: 1 },
 			{ transform: `translateX(${nameValueElementDistance}px)`, opacity: 0 },
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
@@ -523,7 +557,7 @@ export class NumberInput extends AppletInputControl
 		hideSliderAnimation.cancel();
 
 		// Make it gone.
-		Object.assign(this.sliderContainerElement.style, {
+		Object.assign(this.slider.containerElement.style, {
 			width: "0",
 			margin: "0",
 			display: "none",
