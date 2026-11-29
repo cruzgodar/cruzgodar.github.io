@@ -372,6 +372,8 @@ export class AppletInputControl extends AppletControl
 
 		this.#isAnimating = false;
 
+		this.onResize();
+
 		this.appletControlElement.style.pointerEvents = "auto";
 
 		document.documentElement.addEventListener("pointerdown", this.#boundOnPointerdown);
@@ -417,6 +419,11 @@ export class AppletInputControl extends AppletControl
 		const appletControlRect = this.appletControlElement.getBoundingClientRect();
 		const nameValueElementLeft = this.nameValueElement.getBoundingClientRect().left
 			- appletControlRect.left;
+
+		// If the document had scrolled and the element is now position sticky, it needs to
+		// go back to absolute at its current position so it can animate properly.
+		this.appletControlElement.style.position = "absolute";
+		this.appletControlElement.style.top = `${appletControlRect.top + window.scrollY}px`;
 
 		const { placeholder, originalCssText } = expandedData;
 
@@ -548,7 +555,7 @@ export class AppletInputControl extends AppletControl
 
 	onResize()
 	{
-		if (!this.#isExpanded)
+		if (!this.#isExpanded || this.#isAnimating)
 		{
 			return;
 		}
@@ -567,13 +574,27 @@ export class AppletInputControl extends AppletControl
 
 		const headerHeight = headerElement.getBoundingClientRect().height;
 
-		const expandedAppletControlTopClamped = clamp(
-			window.scrollY + controlContainerRect.top
-				+ controlContainerRect.height + 8,
-			window.scrollY + headerHeight + 8,
-			window.scrollY + window.innerHeight - expandedAppletControlHeight - 8
+		// Viewport coordinates.
+		const naturalTop = controlContainerRect.bottom + 8;
+
+		const clampedTop = clamp(
+			naturalTop,
+			headerHeight + 8,
+			window.innerHeight - expandedAppletControlHeight - 8
 		);
 
-		this.appletControlElement.style.top = `${expandedAppletControlTopClamped}px`;
+		// Like position sticky, pin to the viewport only while clamped, and otherwise
+		// scroll with the document.
+		if (clampedTop !== naturalTop)
+		{
+			this.appletControlElement.style.position = "fixed";
+			this.appletControlElement.style.top = `${clampedTop}px`;
+		}
+
+		else
+		{
+			this.appletControlElement.style.position = "absolute";
+			this.appletControlElement.style.top = `${naturalTop + window.scrollY}px`;
+		}
 	}
 }
