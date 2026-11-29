@@ -1270,7 +1270,7 @@ body:has(#banner)
 	border-radius: 2.5px;
 
 	position: absolute;
-	top: 0px;
+	top: 24px;
 
 	transition: top 0.125s ease-in-out, height 0.125s ease-in-out, background-color 0.25s ease-out;
 }

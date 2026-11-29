@@ -17,7 +17,9 @@ export class Slider
 	containerElement;
 	trackElement;
 	thumbElement;
-	tickElements = [];
+
+	// Each element is of the form [element, proportion]
+	ticks = [];
 
 	#trackRect;
 	#maxThumbLeft;
@@ -105,6 +107,8 @@ export class Slider
 			event: "resize",
 			callback: () => this.onResize
 		});
+
+		this.onResize();
 
 		this.thumbElement.addEventListener("pointerdown", (e) =>
 		{
@@ -273,19 +277,11 @@ export class Slider
 
 	addTickMarks()
 	{
-		for (const tick of this.tickElements)
-		{
-			tick.remove();
-		}
-
 		const ticks = this.snapPoints.length
 			? this.snapPoints
 			: this.integerMode && this.max - this.min < 10
 				? Array.from({ length: this.max - this.min + 1 }, (_, i) => this.min + i)
 				: [];
-
-		const trackRect = this.trackElement.getBoundingClientRect();
-		const usableWidth = trackRect.width - (thumbWidth + 5);
 
 		for (const tick of ticks)
 		{
@@ -296,11 +292,9 @@ export class Slider
 				? (Math.log(tick) - this.logMin) / (this.logMax - this.logMin)
 				: (tick - this.min) / (this.max - this.min);
 
-			const left = proportion * usableWidth + (thumbWidth + 5) / 2 - 2.5 / 2;
-			tickElement.style.left = `${left}px`;
-			this.element.parentElement.appendChild(tickElement);
+			this.containerElement.appendChild(tickElement);
 
-			this.tickElements.push(tickElement);
+			this.ticks.push([tickElement, proportion]);
 		}
 	}
 
@@ -318,10 +312,10 @@ export class Slider
 			}
 		`);
 
-		for (const tickElement of this.tickElements)
+		for (const [tickElement, ] of this.ticks)
 		{
-			tickElement.style.top = "-2.5px";
-			tickElement.style.height = "7.5px";
+			tickElement.style.top = "20.25px";
+			tickElement.style.height = "10px";
 		}
 	}
 
@@ -333,9 +327,9 @@ export class Slider
 
 		this.temporaryStyleElement.remove();
 
-		for (const tickElement of this.tickElements)
+		for (const [tickElement, ] of this.ticks)
 		{
-			tickElement.style.top = "0px";
+			tickElement.style.top = "24px";
 			tickElement.style.height = "2.5px";
 		}
 	}
@@ -357,6 +351,16 @@ export class Slider
 		this.#proportion = (this.value - this.min) / (this.max - this.min);
 
 		this.setProportion(this.#proportion);
+
+
+
+		const usableWidth = this.#trackRect.width - (thumbWidth + 5);
+
+		for (const [tickElement, proportion] of this.ticks)
+		{
+			const left = proportion * usableWidth + (thumbWidth + 5) / 2 - 2.5 / 2;
+			tickElement.style.left = `${left}px`;
+		}
 	}
 
 	updatePersistedState()
@@ -463,27 +467,27 @@ export class Slider
 		max = this.max,
 		callOnInput = false
 	}) {
-		if (min > max)
-		{
-			throw new Error(`Minimum slider value of ${min} is larger than maximum of ${max}!`);
-		}
+		// if (min > max)
+		// {
+		// 	throw new Error(`Minimum slider value of ${min} is larger than maximum of ${max}!`);
+		// }
 
-		this.min = min;
-		this.max = max;
+		// this.min = min;
+		// this.max = max;
 
-		this.logMin = Math.log(this.min);
-		this.logMax = Math.log(this.max);
+		// this.logMin = Math.log(this.min);
+		// this.logMax = Math.log(this.max);
 
-		this.precision = Math.max(
-			0,
-			3 - Math.floor(
-				Math.log10(this.max - this.min)
-			)
-		);
+		// this.precision = Math.max(
+		// 	0,
+		// 	3 - Math.floor(
+		// 		Math.log10(this.max - this.min)
+		// 	)
+		// );
 
-		this.setValue(clamp(this.value, this.min, this.max), callOnInput);
+		// this.setValue(clamp(this.value, this.min, this.max), callOnInput);
 
-		this.addTickMarks();
+		throw new Error("unimplemented!");
 	}
 }
 
@@ -503,9 +507,9 @@ export class NumberInput extends AppletInputControl
 		value,
 		min,
 		max,
-		snapThreshhold = 1 / 50,
+		snapProportionThreshhold = 1 / 50,
 		snapPoints = [],
-		logarithmic = false,
+		exponential = false,
 		integer = false,
 		percent = false,
 		persistState = true,
@@ -526,6 +530,11 @@ export class NumberInput extends AppletInputControl
 			min,
 			max,
 			value,
+			exponentialMode: exponential,
+			integerMode: integer,
+			percentMode: percent,
+			snapPoints,
+			snapProportionThreshhold,
 		});
 	}
 
