@@ -20,6 +20,8 @@ export class AppletControl
 	}
 }
 
+const expandAnimationTime = 170;
+
 const expandedControlBoxShadow = "0px 0px 12px 2px rgba(0, 0, 0, 0.25)";
 
 const valueElementBoxShadow = "0px 0px 4px 0px inset rgba(0, 0, 0, calc(1 - var(--theme)))";
@@ -193,7 +195,7 @@ export class AppletInputControl extends AppletControl
 		}, 0);
 	}
 
-	async expand(animationTime = 170)
+	async expand(animationTime = expandAnimationTime)
 	{
 		if (this.#isExpanded || expandedElements.size > 0)
 		{
@@ -251,8 +253,8 @@ export class AppletInputControl extends AppletControl
 			.getBoundingClientRect();
 
 		// Move the expanded rect beow the rest of the controls, including the 8px padding.
-		const expandedAppletControlTop = window.scrollY + appletControlRect.top
-			+ appletControlRect.height + 8;
+		const expandedAppletControlTop = window.scrollY + controlContainerRect.top
+			+ controlContainerRect.height + 8;
 
 		Object.assign(this.appletControlElement.style, {
 			position: "absolute",
@@ -378,7 +380,7 @@ export class AppletInputControl extends AppletControl
 
 
 
-	async contract(animationTime = 170)
+	async contract(animationTime = expandAnimationTime)
 	{
 		if (this.#isExpanded)
 		{

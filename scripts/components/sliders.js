@@ -299,12 +299,6 @@ export class Slider
 				}
 			`);
 		}
-
-		for (const [tickElement, ] of this.ticks)
-		{
-			tickElement.style.top = "20.25px";
-			tickElement.style.height = "10px";
-		}
 	}
 
 	onReleaseThumb()
@@ -317,12 +311,6 @@ export class Slider
 		{
 			this.temporaryStyleElement.remove();
 			this.temporaryStyleElement = undefined;
-		}
-
-		for (const [tickElement, ] of this.ticks)
-		{
-			tickElement.style.top = "24px";
-			tickElement.style.height = "2.5px";
 		}
 	}
 
