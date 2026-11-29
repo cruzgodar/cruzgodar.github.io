@@ -2,81 +2,65 @@ import { addHoverEventWithScale } from "../src/hoverEvents.js";
 import { addStyle, addTemporaryListener, addTemporaryParam } from "../src/main.js";
 import { setPersistedState } from "../src/navigation.js";
 import { clamp } from "../src/utils.js";
-import { CappedInputElement, uncapEverything } from "./cappedInputElement.js";
+import { uncapEverything } from "./cappedInputElement.js";
 import { AppletInputControl, appletControlEasing } from "./inputElement.js";
 
 const thumbWidth = 24;
 
-export class Slider extends CappedInputElement
+export class Slider
 {
-	trackElement;
-	subtextElement;
-	valueElement;
-	tickElements = [];
-
 	value;
-	defaultValue;
-	displayValue;
-
-	lastValueElementTextContent;
-
 	min;
 	max;
-	logMin;
-	logMax;
+
+	trackElement;
+	thumbElement;
+	tickElements = [];
 
 	snapPoints;
-	snapThreshhold;
+	snapProportionThreshhold;
+
 	precision;
-	logarithmic;
-	integer;
-	percent;
-	persistState;
-	currentlyDragging = false;
-	dragOffset;
-	onInput;
+	exponentialMode;
+	integerMode;
+	percentMode;
+
+	#currentlyDragging = false;
+	#dragOffset;
+
+	onDrag;
+	onRelease;
 
 	constructor({
-		element,
-		name,
+		thumbElement,
+		trackElement,
 		value,
 		min,
 		max,
-		snapThreshhold = 1 / 50,
+		snapProportionThreshhold = 0.02,
 		snapPoints = [],
-		logarithmic = false,
-		integer = false,
-		percent = false,
-		persistState = true,
-		onInput = () => {}
+		exponentialMode = false,
+		integerMode = false,
+		percentMode = false,
+		onDrag = () => {},
+		onRelease = () => {}
 	}) {
-		super({
-			element,
-			name,
-			max: parseFloat(max),
-			min: parseFloat(min),
-			labelElement: element.nextElementSibling,
-			capClassElement: element.parentElement
-		});
+		this.thumbElement = thumbElement;
+		this.trackElement = trackElement;
 
-		this.subtextElement = this.element.nextElementSibling;
-		this.trackElement = this.element.previousElementSibling;
+		this.exponentialMode = exponentialMode;
+		this.integerMode = integerMode;
+		this.percentMode = percentMode;
 
-		this.logarithmic = logarithmic;
-		this.integer = integer;
-		this.percent = percent;
+		this.value = value;
+		this.min = min;
+		this.max = max;
 
-		this.value = parseFloat(value);
-		this.defaultValue = this.value;
-		this.min = parseFloat(min);
-		this.max = parseFloat(max);
-		this.logMin = Math.log(this.min);
-		this.logMax = Math.log(this.max);
 		this.snapPoints = snapPoints;
-		this.snapThreshhold = snapThreshhold;
+		this.snapProportionThreshhold = snapProportionThreshhold;
 
-		this.persistState = persistState;
-		this.onInput = onInput;
+		this.onDrag = onDrag;
+		this.onRelease = onRelease;
 
 		// The number of decimal places to round to to get 4 significant figures.
 		this.precision = Math.max(
@@ -86,59 +70,16 @@ export class Slider extends CappedInputElement
 			)
 		);
 
-		this.value = this.integer
+		this.value = this.integerMode
 			? Math.round(this.value)
 			: this.value;
 
 		this.updateDisplayValue();
 
-		this.subtextElement.textContent = `${name}: `;
-		this.valueElement = document.createElement("span");
-		this.valueElement.classList.add("slider-value");
-		this.valueElement.textContent = this.displayValue;
-		this.lastValueElementTextContent = this.valueElement.textContent;
-		this.valueElement.setAttribute("contenteditable", "true");
-		this.subtextElement.appendChild(this.valueElement);
-
-		this.valueElement.addEventListener("input", () =>
-		{
-			const offset = getCaretCharacterOffsetWithin(this.valueElement);
-			let offsetAdjustment = 0;
-
-			this.valueElement.textContent = this.valueElement.textContent
-				.replaceAll(/[^0-9.-]/g, (match) =>
-				{
-					offsetAdjustment -= match.length;
-					return "";
-				});
-
-			this.lastValueElementTextContent = this.valueElement.textContent;
-
-			setCaretPosition(this.valueElement, offset + offsetAdjustment);
-
-			this.setValue(parseFloat(this.valueElement.textContent), true, false);
-
-			this.updatePersistedState();
-		});
-
-		this.valueElement.addEventListener("blur", () =>
-		{
-			if (this.valueElement.textContent === "")
-			{
-				this.setValue(this.defaultValue, true);
-
-				this.updatePersistedState();
-			}
-
-			this.updateCaps();
-		});
-
-		this.setCap();
-
 		
 
 		addHoverEventWithScale({
-			element: this.element,
+			element: this.thumbElement,
 			scale: 1.1,
 		});
 
@@ -146,7 +87,7 @@ export class Slider extends CappedInputElement
 		{
 			this.onGrabThumb();
 
-			this.dragOffset = e.clientX - this.element.getBoundingClientRect().left;
+			this.#dragOffset = e.clientX - this.element.getBoundingClientRect().left;
 		});
 
 		addTemporaryListener({
@@ -165,12 +106,12 @@ export class Slider extends CappedInputElement
 			event: "mousemove",
 			callback: (e) =>
 			{
-				if (this.currentlyDragging)
+				if (this.#currentlyDragging)
 				{
 					e.preventDefault();
 					
 					const trackRect = this.trackElement.getBoundingClientRect();
-					const x = e.clientX - trackRect.left - this.dragOffset;
+					const x = e.clientX - trackRect.left - this.#dragOffset;
 					const maxX = trackRect.width - thumbWidth - 2.5 * 2;
 					const clampedX = clamp(x, 0, maxX);
 					this.element.style.left = `${clampedX}px`;
@@ -186,12 +127,12 @@ export class Slider extends CappedInputElement
 			event: "touchmove",
 			callback: (e) =>
 			{
-				if (this.currentlyDragging)
+				if (this.#currentlyDragging)
 				{
 					e.preventDefault();
 					
 					const trackRect = this.trackElement.getBoundingClientRect();
-					const x = e.touches[0].clientX - trackRect.left - this.dragOffset;
+					const x = e.touches[0].clientX - trackRect.left - this.#dragOffset;
 					const maxX = trackRect.width - thumbWidth - 2.5 * 2;
 					const clampedX = clamp(x, 0, maxX);
 					this.element.style.left = `${clampedX}px`;
@@ -238,13 +179,13 @@ export class Slider extends CappedInputElement
 
 	updateDisplayValue()
 	{
-		if (this.percent)
+		if (this.percentMode)
 		{
 			this.displayValue =  `${Math.round(this.value * 100)}%`;
 			return;
 		}
 
-		if (this.integer)
+		if (this.integerMode)
 		{
 			this.displayValue = `${this.value}`;
 			return;
@@ -264,7 +205,7 @@ export class Slider extends CappedInputElement
 
 		const ticks = this.snapPoints.length
 			? this.snapPoints
-			: this.integer && this.max - this.min < 10
+			: this.integerMode && this.max - this.min < 10
 				? Array.from({ length: this.max - this.min + 1 }, (_, i) => this.min + i)
 				: [];
 
@@ -276,7 +217,7 @@ export class Slider extends CappedInputElement
 			const tickElement = document.createElement("div");
 			tickElement.classList.add("slider-tick");
 
-			const proportion = this.logarithmic
+			const proportion = this.exponentialMode
 				? (Math.log(tick) - this.logMin) / (this.logMax - this.logMin)
 				: (tick - this.min) / (this.max - this.min);
 
@@ -290,7 +231,7 @@ export class Slider extends CappedInputElement
 
 	onGrabThumb()
 	{
-		this.currentlyDragging = true;
+		this.#currentlyDragging = true;
 
 		this.temporaryStyleElement = addStyle(`
 			*
@@ -310,7 +251,7 @@ export class Slider extends CappedInputElement
 
 	onReleaseThumb()
 	{
-		this.currentlyDragging = false;
+		this.#currentlyDragging = false;
 
 		this.temporaryStyleElement.remove();
 
@@ -323,7 +264,7 @@ export class Slider extends CappedInputElement
 
 	onEndDrag()
 	{
-		if (this.currentlyDragging)
+		if (this.#currentlyDragging)
 		{
 			this.onReleaseThumb();
 
@@ -346,26 +287,26 @@ export class Slider extends CappedInputElement
 	{
 		const oldValue = this.value;
 
-		this.value = this.logarithmic
+		this.value = this.exponentialMode
 			? Math.exp(parseFloat(this.logMin + newValue * (this.logMax - this.logMin)))
 			: parseFloat(this.min + newValue * (this.max - this.min));
 
 		for (let i = 0; i < this.snapPoints.length; i++)
 		{
-			const snapPointProportion = this.logarithmic
+			const snapPointProportion = this.exponentialMode
 				? (Math.log(this.snapPoints[i]) - this.logMin) / (this.logMax - this.logMin)
 				: (this.snapPoints[i] - this.min) / (this.max - this.min);
 
 			const distanceToSnapPoint = Math.abs(snapPointProportion - newValue);
 
-			if (distanceToSnapPoint < this.snapThreshhold)
+			if (distanceToSnapPoint < this.snapProportionThreshhold)
 			{
 				this.value = this.snapPoints[i];
 				break;
 			}
 		}
 
-		this.value = this.integer
+		this.value = this.integerMode
 			? Math.round(this.value)
 			: this.value;
 
@@ -403,7 +344,7 @@ export class Slider extends CappedInputElement
 			this.capClassElement.classList.remove("capped-input-min");
 		}
 
-		const sliderProportion = this.logarithmic
+		const sliderProportion = this.exponentialMode
 			? (Math.log(this.value) - this.logMin) / (this.logMax - this.logMin)
 			: (this.value - this.min) / (this.max - this.min);
 
@@ -459,51 +400,6 @@ export class Slider extends CappedInputElement
 	}
 }
 
-function getCaretCharacterOffsetWithin(el)
-{
-	const sel = window.getSelection();
-
-	let charCount = 0;
-
-	if (sel.anchorNode && el.contains(sel.anchorNode))
-	{
-		const range = sel.getRangeAt(0);
-		const preRange = range.cloneRange();
-		preRange.selectNodeContents(el);
-		preRange.setEnd(range.startContainer, range.startOffset);
-		charCount = preRange.toString().length;
-	}
-
-	return charCount;
-}
-
-function setCaretPosition(el, offset)
-{
-	const range = document.createRange();
-	const sel = window.getSelection();
-	let charCount = 0;
-
-	const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
-
-	let node;
-
-	while ((node = walker.nextNode()))
-	{
-		const nextCharCount = charCount + node.length;
-
-		if (offset <= nextCharCount)
-		{
-			range.setStart(node, offset - charCount);
-			range.collapse(true);
-			sel.removeAllRanges();
-			sel.addRange(range);
-			return;
-		}
-		
-		charCount = nextCharCount;
-	}
-}
-
 
 
 export class NumberInput extends AppletInputControl
@@ -551,7 +447,8 @@ export class NumberInput extends AppletInputControl
 	{
 		Object.assign(this.sliderContainerElement.style, {
 			width: "100%",
-			margin: "12px",
+			marginLeft: "8px",
+			marginRight: "8px",
 			display: "block",
 			transform: "translateX(0)",
 		});
@@ -610,7 +507,8 @@ export class NumberInput extends AppletInputControl
 	{
 		Object.assign(this.sliderContainerElement.style, {
 			width: `${this.#expandedSliderWidth}px`,
-			margin: "12px",
+			marginLeft: "8px",
+			marginRight: "8px",
 			transform: "translateX(0)",
 			flexShrink: 0,
 		});

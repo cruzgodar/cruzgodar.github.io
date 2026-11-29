@@ -20,7 +20,7 @@ export class AppletControl
 	}
 }
 
-const expandedControlBoxShadow = "0px 0px 16px 0px rgba(0, 0, 0, .25)";
+const expandedControlBoxShadow = "0px 0px 12px 2px rgba(0, 0, 0, 0.25)";
 
 const valueElementBoxShadow = "0px 0px 4px 0px inset rgba(0, 0, 0, calc(1 - var(--theme)))";
 const valueElementBoxShadowOff = "0px 0px 4px 0px inset rgba(0, 0, 0, 0)";

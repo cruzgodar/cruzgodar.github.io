@@ -94,7 +94,7 @@ function getIndexHTML(pageTitle, firstParagraphText, parentFolder)
 
 	<link rel="stylesheet" type="text/css" href="/style/wilson.min.css">
 	
-	<link rel="stylesheet" type="text/css" href="/style/index.min.css">
+	<link id="INDEXCSS" rel="stylesheet" type="text/css" href="/style/index.min.css">
 
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -143,6 +143,18 @@ function getIndexHTML(pageTitle, firstParagraphText, parentFolder)
 
 		window.OFFLINE = params.get("debug") === "2";
 		window.DEBUG = window.OFFLINE || params.get("debug") === "1";
+
+		if (window.DEBUG)
+		{
+			const style = document.createElement("link");
+			style.setAttribute("rel", "stylesheet");
+			style.setAttribute("type", "text/css");
+			style.setAttribute("href", "/style/index.css");
+
+			const oldStyle = document.head.querySelector("#INDEXCSS");
+			oldStyle.before(style);
+			oldStyle.remove();
+		}
 
 		import(window.DEBUG ? "/scripts/src/main.js" : "/scripts/src/main.min.js").then(module => module.loadSite("${parentFolder}"));
 	</script>
