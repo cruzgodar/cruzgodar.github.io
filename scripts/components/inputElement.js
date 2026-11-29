@@ -229,7 +229,11 @@ export class AppletInputControl extends AppletControl
 		const appletControlRect = this.appletControlElement.getBoundingClientRect();
 		const nameValueElementLeft = this.nameValueElement.getBoundingClientRect().left
 			- appletControlRect.left;
-		
+
+		// Now find the control container's rect, which has to happen *before* the placeholder
+		// is added.
+		const controlContainerRect = this.appletControlElement.parentElement
+			.getBoundingClientRect();
 
 		// Holds the element's grid cell and row height so nothing reflows.
 		const placeholder = document.createElement("div");
@@ -247,14 +251,8 @@ export class AppletInputControl extends AppletControl
 			originalCssText: this.appletControlElement.style.cssText,
 		});
 
-
-		// Now find the expanded rect: below the control rect
-		const controlContainerRect = this.appletControlElement.parentElement
-			.getBoundingClientRect();
-
 		// Move the expanded rect beow the rest of the controls, including the 8px padding.
-		const expandedAppletControlTop = window.scrollY + controlContainerRect.top
-			+ controlContainerRect.height + 8;
+		const expandedAppletControlTop = window.scrollY + controlContainerRect.bottom + 8;
 
 		Object.assign(this.appletControlElement.style, {
 			position: "absolute",
@@ -584,8 +582,12 @@ export class AppletInputControl extends AppletControl
 		);
 
 		// Like position sticky, pin to the viewport only while clamped, and otherwise
-		// scroll with the document.
-		if (clampedTop !== naturalTop)
+		// scroll with the document. On touchscreens, this is skipped and the control only
+		// ever gets absolute positioning: iOS is really weird with position fixed elements
+		// in general (specifically resizing the browser chrome is super choppy) and if the user
+		// opened the control with touch, it's reasonable to assume they can't scroll the document
+		// without touching the screen, which closes the control anyway.
+		if (clampedTop !== naturalTop && this.#lastPointerType !== "touch")
 		{
 			this.appletControlElement.style.position = "fixed";
 			this.appletControlElement.style.top = `${clampedTop}px`;
@@ -594,7 +596,7 @@ export class AppletInputControl extends AppletControl
 		else
 		{
 			this.appletControlElement.style.position = "absolute";
-			this.appletControlElement.style.top = `${naturalTop + window.scrollY}px`;
+			this.appletControlElement.style.top = `${clampedTop + window.scrollY}px`;
 		}
 	}
 }
