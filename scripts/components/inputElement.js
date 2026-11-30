@@ -29,7 +29,7 @@ const valueElementBoxShadowOff = "0px 0px 4px 0px inset rgba(0, 0, 0, 0)";
 const valueElementOutline = "1px solid rgba(255, 255, 255, var(--theme))";
 const valueElementOutlineOff = "1px solid rgba(255, 255, 255, 0)";
 
-export const appletControlEasing = "cubic-bezier(0.5, 1, 0.89, 1)";
+export const appletControlEasing = "cubic-bezier(0.5, 1, 0.75, 1)";
 
 // The base class for number, string, boolean, and dropdown inputs. Those all handle the specifics
 // of what elements they put in, what events they listen for, etc. This class handles the resizing.
