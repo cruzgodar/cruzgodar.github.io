@@ -400,6 +400,9 @@ export class NumberInput extends AppletInputControl
 
 	focusValueOnTouch = true;
 
+	// Used to prevent invalid inputs.
+	#lastValue = "";
+
 	constructor({
 		element,
 		name,
@@ -436,6 +439,11 @@ export class NumberInput extends AppletInputControl
 			onRelease: () => this.onReleaseSlider()
 		});
 
+		this.valueElement.setAttribute(
+			"inputmode",
+			this.slider.integerMode ? "numeric" : "decimal"
+		);
+
 		this.setValue({
 			value: this.value,
 			callOnInput: false,
@@ -460,16 +468,45 @@ export class NumberInput extends AppletInputControl
 		if (this.slider.integerMode)
 		{
 			this.valueElement.value = `${this.value}`;
+		}
+
+		else
+		{
+			this.valueElement.value = this.value.toFixed(this.slider.precision);
+		}
+
+		this.valueElement.style.width = `${this.valueElement.value.length}ch`;
+	}
+
+	
+	beforeEditValueElement(e)
+	{
+		const allowed = this.slider.integerMode
+			? /^-?[0-9]*$/
+			: /^-?[0-9]*(\.[0-9]*)?$/;
+
+		const text = e.data ?? e.dataTransfer?.getData("text/plain");
+
+		// Deleting from a valid value always leaves a valid value.
+		if (!text)
+		{
 			return;
 		}
 
-		this.valueElement.value = this.value.toFixed(this.slider.precision);
+		const next = this.valueElement.value.slice(0, this.valueElement.selectionStart)
+			+ text
+			+ this.valueElement.value.slice(this.valueElement.selectionEnd);
+
+		if (!allowed.test(next))
+		{
+			e.preventDefault();
+		}
 	}
 
-
-
-	onEditValueElement()
+	onEditValueElement(e)
 	{
+		this.valueElement.style.width = `${this.valueElement.value.length}ch`;
+
 		this.setValue({
 			value: parseFloat(this.valueElement.value || this.defaultValue),
 			callOnInput: true,

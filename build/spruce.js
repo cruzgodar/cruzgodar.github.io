@@ -234,7 +234,7 @@ function number(id)
 		<div id="${id}-input" class="applet-input-control">
 			<div class="name-value">
 				<div id="${id}-name" class="applet-input-control-name"></div>
-				<input id="${id}-value" class="applet-input-control-value" type="number" enterkeyhint="done">
+				<input id="${id}-value" class="applet-input-control-value" type="text" enterkeyhint="done">
 			</div>
 
 			<div class="slider-container">

@@ -48,6 +48,8 @@ export class AppletInputControl extends AppletControl
 	nameElement;
 	valueElement;
 	nameValueElement;
+
+	beforeEditValueElement() {};
 	onEditValueElement() {};
 
 	value;
@@ -158,9 +160,22 @@ export class AppletInputControl extends AppletControl
 			}
 		});
 
-		this.valueElement.addEventListener("input", () =>
+		this.valueElement.addEventListener("input", (e) =>
 		{
-			this.onEditValueElement();
+			this.onEditValueElement(e);
+		});
+
+		this.valueElement.addEventListener("beforeinput", (e) =>
+		{
+			this.beforeEditValueElement(e);
+		});
+
+		this.valueElement.addEventListener("focus", () =>
+		{
+			if (!this.#isExpanded)
+			{
+				this.valueElement.blur();
+			}
 		});
 
 
@@ -184,15 +199,7 @@ export class AppletInputControl extends AppletControl
 	{
 		this.valueElement.focus();
 
-		setTimeout(() =>
-		{
-			const range = document.createRange();
-			range.selectNodeContents(this.valueElement);
-
-			const selection = window.getSelection();
-			selection.removeAllRanges();
-			selection.addRange(range);
-		}, 0);
+		setTimeout(() => this.valueElement.select(), 0);
 	}
 
 	async expand(animationTime = expandAnimationTime)
@@ -211,7 +218,6 @@ export class AppletInputControl extends AppletControl
 
 		this.appletControlElement.classList.add("expanded");
 		this.appletControlElement.classList.add("no-hover");
-		this.valueElement.setAttribute("contenteditable", "true");
 
 
 		// Cache any current tranform
@@ -407,6 +413,8 @@ export class AppletInputControl extends AppletControl
 
 		this.#isAnimating = true;
 
+		this.valueElement.blur();
+
 		this.beforeContract();
 
 
@@ -443,8 +451,6 @@ export class AppletInputControl extends AppletControl
 			paddingTop: "0",
 			paddingBottom: "0",
 		});
-
-		this.valueElement.setAttribute("contenteditable", "false");
 
 		this.resetToContractedState();
 
