@@ -1235,13 +1235,30 @@ body:has(#banner)
 
 .applet-input-control-value
 {
-	min-width: 15px;
-	
-	margin-top: 2px;
-	
-	font-family: Menlo, Monaco, Consolas, monospace;
+	appearance: textfield; /* hides the stepper in Firefox */
+	-webkit-appearance: none;
+	margin: 0;
+	padding: 0;
+	border: none;
+	outline: none;
+	background: none;
+	box-shadow: none;
+	font: inherit;
+	color: inherit;
+	text-align: inherit;
 
+	min-width: 15px;
+	margin-top: 2px;
+	font-family: Menlo, Monaco, Consolas, monospace;
 	border-radius: 4px;
+}
+
+/* Hides the stepper in Chrome and Safari */
+.applet-input-control-value::-webkit-inner-spin-button,
+.applet-input-control-value::-webkit-outer-spin-button
+{
+	-webkit-appearance: none;
+	margin: 0;
 }
 
 

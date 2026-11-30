@@ -24,12 +24,11 @@ export class Slider
 	#maxThumbLeft;
 
 	snapPoints;
-	snapThreshold = 3;
+	snapThreshold = 4;
 
 	precision;
 	exponentialMode;
 	integerMode;
-	percentMode;
 
 	#currentlyDragging = false;
 	#dragOffset;
@@ -52,7 +51,6 @@ export class Slider
 		snapPoints = [],
 		exponentialMode = false,
 		integerMode = false,
-		percentMode = false,
 		onDrag = () => {},
 		onRelease = () => {}
 	}) {
@@ -67,7 +65,6 @@ export class Slider
 
 		this.exponentialMode = exponentialMode;
 		this.integerMode = integerMode;
-		this.percentMode = percentMode;
 
 		this.value = value;
 		this.min = min;
@@ -412,7 +409,6 @@ export class NumberInput extends AppletInputControl
 		snapPoints = [],
 		exponential = false,
 		integer = false,
-		percent = false,
 		persistState = true,
 		onInput = () => {},
 		onEnter = () => {}
@@ -435,7 +431,6 @@ export class NumberInput extends AppletInputControl
 			value,
 			exponentialMode: exponential,
 			integerMode: integer,
-			percentMode: percent,
 			snapPoints,
 			onDrag: () => this.onDragSlider(),
 			onRelease: () => this.onReleaseSlider()
@@ -462,19 +457,13 @@ export class NumberInput extends AppletInputControl
 
 	updateValueElement()
 	{
-		if (this.slider.percentMode)
-		{
-			this.valueElement.innerHTML = `${Math.round(this.value * 100)}%`;
-			return;
-		}
-
 		if (this.slider.integerMode)
 		{
-			this.valueElement.innerHTML = `${this.value}`;
+			this.valueElement.value = `${this.value}`;
 			return;
 		}
 
-		this.valueElement.innerHTML = this.value.toFixed(this.slider.precision);
+		this.valueElement.value = this.value.toFixed(this.slider.precision);
 	}
 
 
@@ -482,7 +471,7 @@ export class NumberInput extends AppletInputControl
 	onEditValueElement()
 	{
 		this.setValue({
-			value: parseFloat(this.valueElement.innerHTML || this.defaultValue),
+			value: parseFloat(this.valueElement.value || this.defaultValue),
 			callOnInput: true,
 			updateValueElement: false,
 		});
