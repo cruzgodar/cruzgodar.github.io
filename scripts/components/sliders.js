@@ -400,9 +400,6 @@ export class NumberInput extends AppletInputControl
 
 	focusValueOnTouch = true;
 
-	// Used to prevent invalid inputs.
-	#lastValue = "";
-
 	constructor({
 		element,
 		name,
@@ -503,9 +500,10 @@ export class NumberInput extends AppletInputControl
 		}
 	}
 
-	onEditValueElement(e)
+	onEditValueElement()
 	{
-		this.valueElement.style.width = `${this.valueElement.value.length}ch`;
+		// The extra 2px leaves room for the cursor on iOS.
+		this.valueElement.style.width = `calc(${this.valueElement.value.length}ch + 2px)`;
 
 		this.setValue({
 			value: parseFloat(this.valueElement.value || this.defaultValue),
