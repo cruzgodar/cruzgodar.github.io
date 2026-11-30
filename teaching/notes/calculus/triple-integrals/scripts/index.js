@@ -113,6 +113,36 @@ export default function()
 			]
 		},
 
+		tripleIntegralRegion:
+		{
+			use3d: true,
+
+			options: {
+				showPlane3D: false,
+				worldRotation3D: [-0.83, 0.52, -0.21, -0.51, -0.85, -0.13, -0.24, 0, 0.97]
+			},
+
+			bounds: { xmin: -0.25, xmax: 2.25, ymin: -0.25, ymax: 2.25, zmin: -0.25, zmax: 2.25 },
+
+			expressions:
+			[
+				{ latex: raw`x \leq z \leq 2 - y \{ \sqrt{x} \leq y \leq 1 \}`, colorLatex: "C", secret: true },
+				{ latex: raw`x = 0 \{ 0 \leq z \leq 2 - y \}\{ 0 \leq y \leq 1 \}`, colorLatex: "C", secret: true },
+
+				{ latex: raw`f(x, y, z) = x+y-z`, hidden: true },
+
+				{ latex: raw`P_1(x, y, z) = e^{-f(x, y, z)^2}`, secret: true },
+				{ latex: raw`R_1(x, y, z) = \{ f(x, y, z) \geq 0 : 1 - P_1(x, y, z), f(x, y, z) < 0: 0 \}`, secret: true },
+				{ latex: raw`B_1(x, y, z) = \{ f(x, y, z) \leq 0 : 1 - P_1(x, y, z), f(x, y, z) > 0: 0 \}`, secret: true },
+
+				{
+					type: "colorLatex",
+					data: { expressionName: "C", red: "R_1", blue: "B_1", purple: "P_1" },
+					secret: true
+				},
+			]
+		},
+
 		slicedCylinder:
 		{
 			use3d: true,

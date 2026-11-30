@@ -103,6 +103,63 @@ $$
 
 ### exc "setting up a triple integral"
 
+	Consider the region $R$ bounded by the inequalities $z \geq x$, $z \leq 2 - y$ $x \leq y^2$, $y \leq 1$, and $x \geq 0$, as shown.
+
+	### desmos tripleIntegralRegion
+
+	Set up $\iiint_R (x + y - z)\,\d V$ as an iterated integral in the following orders:
+
+	> a) $\d z\,\d y\,\d x$
+	> b) $\d z\,\d x\,\d y$
+	> c) $\d y\,\d z\,\d x$
+	> d) $\d x\,\d y\,\d z$
+
+	### solution
+
+	> a) Let's start with $\d z\,\d y\,\d x$: we're given the $z$ bounds, and looking from above, $\sqrt{x} \leq y \leq 1$, so the integral is
+
+	$$
+		\int_0^1 \int_{\sqrt{x}}^{1} \int_x^{2 - y} (x + y - z) \d z\,\d y\,\d x.
+	$$
+
+	> b) The order $\d z\,\d x\,\d y$ only requires us to change the order of integration of the outer two integrals:
+	
+	$$
+		\int_0^1 \int_0^{y^2} \int_x^{2 - y} (x + y - z) \d z\,\d x\,\d y.
+	$$
+
+	> c) Now for the other orders of integration. These require us to visualize a different shadow of the region: let's start with $\d y\,\d z\,\d x$. Here, $y$ is always bounded below by $y = \sqrt{x}$, but it is bounded above by two different functions: either $y = 1$ or $z = 2 - y$, so $y = 2 - z$.
+
+	The $y = 1$ bound applies whenever $z \leq 1$, and so we're going to have to split up the triple integral into two. The first is
+
+	$$
+		\int_0^1 \int_x^1 \int_{\sqrt{x}}^1 (x + y - z) \d y\,\d z\,\d x.
+	$$
+
+	For the second, the maximum value of $z$ is given by the intersection of $z = 2 - y$ with $y = \sqrt{x}$, so $z = 2 - \sqrt{x}$, so it is
+
+	$$
+		\int_0^1 \int_1^{2 - \sqrt{x}} \int_{\sqrt{x}}^{2 - z} (x + y - z) \d y\,\d z\,\d x,
+	$$
+
+	making the total triple integral
+
+	$$
+		\int_0^1 \int_x^1 \int_{\sqrt{x}}^1 (x + y - z) \d y\,\d z\,\d x + \int_0^1 \int_1^{2 - \sqrt{x}} \int_{\sqrt{x}}^{2 - z} (x + y - z) \d y\,\d z\,\d x.
+	$$
+
+	> d) Finally, this order asks us to treat $x$ as the moving variable. $x$ is always bounded below by $0$, but it is sometimes bounded above by $z = x$, so $x = z$, and sometimes by $x = y^2$. The boundary between the two is the curve given by the intersection of those surfaces, so $z = y^2$. We're integrating $\d x\,\d y\,\d z$, so we need to express the region's shadow in the $yz$-plane by expressing the bounds on $y$ in terms of $z$. Unfortunately, this comes with its own complication: while $y$ is always bounded below by $0$, it is bounded above by $y = 1$ when $z \leq 1$ and $y = 2 - z$ when $z \geq 1$. That means the outer integral must be split into two, and the $z \leq 1$ integral *also* needs to be split up, because the $x$ bounds change throughout. In total, our integral is
+
+	$$
+		& \int_0^1 \int_{z^2}^1 \int_0^z (x + y - z) \d x\,\d y\,\d z
+		+ & \int_0^1 \int_{0}^{z^2} \int_0^{y^2} (x + y - z) \d x\,\d y\,\d z
+		+ & \int_1^2 \int_{0}^{2 - z} \int_0^{y^2} (x + y - z) \d x\,\d y\,\d z.
+	$$
+
+###
+
+### exc "setting up a triple integral"
+
 	Let $R$ be the region lying above $z = x^2 + y$, below $z = 1$, and with $y \geq 0$. Set up the integral of $f(x, y, z) = z - 2y$ over $R$ in the orders $\d z\,\d y\,\d x$, $\d x\,\d y\,\d z$, and $\d y\,\d z\,\d x$. Which would you prefer to use to evaluate the integral?
 
 	### solution
