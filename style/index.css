@@ -1224,6 +1224,9 @@ body:has(#banner)
 
 .applet-input-control .name-value
 {
+	/* Necessary because we animate its left value */
+	position: relative;
+
 	display: flex;
 	flex-direction: column;
 	align-items: center;
@@ -1265,12 +1268,13 @@ body:has(#banner)
 
 .slider-container
 {
+	position: relative;
+	
 	width: 0;
 	margin: 0;
 	padding-top: 21px;
 	padding-bottom: 21px;
 	display: none;
-	position: relative;
 
 	touch-action: none;
 }

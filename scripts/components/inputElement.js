@@ -313,7 +313,7 @@ export class AppletInputControl extends AppletControl
 		);
 
 		this.appletControlElement.style.top = `${expandedAppletControlTopClamped}px`;
-		
+
 		
 
 		const expandAppletControlAnimation = this.appletControlElement.animate([
@@ -338,8 +338,8 @@ export class AppletInputControl extends AppletControl
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
 		const moveNameValueElementAnimation = this.nameValueElement.animate([
-			{ transform: `translateX(${nameValueElementDistance}px)` },
-			{ transform: "translateX(0)" }
+			{ left: `${nameValueElementDistance}px` },
+			{ left: "0" }
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
 		const expandValueElementAnimation = this.valueElement.animate([
@@ -365,7 +365,7 @@ export class AppletInputControl extends AppletControl
 			expandAppletControlAnimation.finished,
 			moveNameValueElementAnimation.finished,
 			expandValueElementAnimation.finished,
-			this.onExpand(animationTime, nameValueElementDistance),
+			this.onExpand(animationTime, nameValueElementDistance)
 		]);
 
 		expandAppletControlAnimation.cancel();
@@ -489,8 +489,8 @@ export class AppletInputControl extends AppletControl
 		});
 
 		const moveNameValueElementAnimation = this.nameValueElement.animate([
-			{ transform: "translateX(0)" },
-			{ transform: `translateX(${nameValueElementDistance}px)` }
+			{ left: "0" },
+			{ left: `${nameValueElementDistance}px` }
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
 		const contractValueElementAnimation = this.valueElement.animate([

@@ -580,8 +580,8 @@ export class NumberInput extends AppletInputControl
 		// whole thing is expanded with absolute positioning and transforms, and the initial
 		// transform on the name-value element is nameValueElementDistance.
 		const showSliderAnimation = this.slider.containerElement.animate([
-			{ transform: `translateX(${nameValueElementDistance}px)`, opacity: 0 },
-			{ transform: "translateX(0)", opacity: 1 }
+			{ left: `${nameValueElementDistance}px`, opacity: 0 },
+			{ left: "0", opacity: 1 }
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
 		await showSliderAnimation.finished;
@@ -628,8 +628,8 @@ export class NumberInput extends AppletInputControl
 		});
 
 		const hideSliderAnimation = this.slider.containerElement.animate([
-			{ transform: "translateX(0)", opacity: 1 },
-			{ transform: `translateX(${nameValueElementDistance}px)`, opacity: 0 },
+			{ left: "0", opacity: 1 },
+			{ left: `${nameValueElementDistance}px`, opacity: 0 },
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
 		await hideSliderAnimation.finished;
