@@ -8,83 +8,88 @@ Our final topic in linear algebra will round out the story of linear systems. If
 
 > - There are no solutions for $\vec{x}$. If $T$ is the linear transformation corresponding to $A$, then this is equivalent to saying $\vec{b} \notin \image T$, and in terms of row reduction, there is a row of zeros in the matrix with a nonzero number in the augmented column.
 
-Up to this point, we haven't been able to handle that last case beyond saying that we're unable to solve the system, but in almost any practical application, that wouldn't be an acceptable answer to the question. Even if we can't find an exact solution to a system of equations, what's the closest we can get? Let's focus on a specific example. Suppose $A$ is the $3 \times 2$ matrix
+Up to this point, we haven't been able to handle that last case beyond saying that we're unable to solve the system, but in almost any practical application, that wouldn't be the end of the story. Even if we can't find an exact solution to a system of equations, what's the closest solution we can get?
+
+Let's focus on a specific example. Suppose $A$ is the $3 \times 2$ matrix
 
 $$
 	A = [[ 1, 1 ; 2, -1 ; 3, 1 ]],
 $$
 
-and we want to solve
+and we want to solve $A\vec{x} = \vec{b}$ for 
 
 $$
-	A\vec{x} = [[ -2 ; -2 ; 8 ]].
+	\vec{b} = [[ -2 ; -2 ; 8 ]].
 $$
 
-Row reducing $[A \mid \vec{b}]$ quickly results in a row of all zeros with a nonzero element in the augmented vector, so there are no solutions. Let's turn our attention to finding the best approximation.
-
-*Closest* means minimizing distance; that is, we want to minimize the function $f : #R#^n \to #R#$, where
+Row reducing $[A \mid \vec{b}]$ quickly results in a row of all zeros with a nonzero element in the augmented vector, so there are no solutions, and we can turn our attention to finding the best approximation. Let $T$ be the transformation corresponding to $A$; then for any vector $\vec{x}$, $A\vec{x} = T(\vec{x})$ lives in $\image T$ by the definition of image. Now $\image T$ is the span of the columns of $A$, and since those columns are linearly independent, that is a plane passing through the origin. Since it contains the vectors
 
 $$
-	f(\vec{x}) = \left| \left| A\vec{x} - \vec{b} \right| \right|.
+	[[ 1 ; 2 ; 3 ]] \text{ and } [[ 1 ; -1 ; 1 ]],
 $$
 
-If there is an exact solution $\vec{x}$, then the minimum value is $0$. Otherwise, the minimum is the value of $\vec{x}$ that best approximates a solution.
-
-
-
-
-
-For any value of $\vec{x}$, $A\vec{x}$ is a linear combination of the columns of $A$ with weights given by the entries of $\vec{x}$, so $A\vec{x} = \vec{b}$ is solvable exactly when $\vec{b} \in \image A$, which is just the span of the columns of $A$. If that's not the case, then the closest vector that *is* in the image is given by a projection. Specifically, the closest output is $\vec{b}'$, where
+we can find its equation by taking a cross product:
 
 $$
-	\vec{b}' = \proj_{\image A} \vec{b}.
+	\left< 1, 2, 3 \right> \times \left< 1, -1, 1 \right> = \left< 5, 2, -3 \right>.
 $$
 
-So how can we solve $A\vec{x}' = \vec{b}'$ for a solution $\vec{x}'$? We can't use the convenient projection formula from the last section without an orthonormal basis for the image of $A$, but we do know that the vectors $\vec{b}'$ and $\vec{b} - \vec{b}'$ are orthogonal because the latter necessarily lives in the orthogonal complement of $\image A$. That means that the dot product of $\vec{b} - \vec{b}'$ with any column of $A$ is zero, and so
+Therefore, the plane is given by $5x + 2y - 3z = 0$. Geometrically, finding the closest solution to $A\vec{x} = \vec{b}$ means finding the closest point on the plane to the point $(-2, -2, 8)$, and the shortest distance from a point to a plane is given by traveling orthogonally to the plane.
+
+### desmos pointToPlane
+
+Here, the intersection of the red line with the purple plane is the closest value of $A\vec{x}$ to $\vec{b}$ among all possible values of $\vec{x}$. If we call that value $\vec{b}'$, then our conclusion is that $\vec{b}' - \vec{b}$ is orthogonal to every vector in $\image T$. In other words, it has a dot product of zero with every column of $A$. That sounds similar to matrix multiplication, but it's not quite right: if we tried to write $A\left( \vec{b}' - \vec{b} \right)$, we'd be dotting the *rows* of $A$ with $\vec{b}' - \vec{b}$, and besides, that product isn't even defined, since $\vec{b}' - \vec{b}$ is the wrong length. To solve both these issues, we need a small definition that will let swap rows and columns.
+
+### def "transpose"
+
+	Let $A$ be an $m \times n$ matrix. The **transpose** of $A$, written $A^T$, is the $n \times m$ matrix given by writing the rows of $A$ as columns.
+
+###
+
+For example, our matrix $A$ has
 
 $$
-	\left( \vec{b} - \vec{b}' \right)^T A = \vec{0}^T,
+	A^T = [[ 1, 2, 3 ; 1, -1, 1 ]].
 $$
 
-since every component of that vector is one of those dot products. That's a very awkward way to write the product, though, and we're better off transposing both sides, remembering that transposing a matrix product reverses the order of the factors:
+The transpose is just what we need! If $\vec{b}' - \vec{b}$ is orthogonal to every column of $A$, that's the same thing as saying
 
 $$
-	A^T \left( \vec{b} - \vec{b}' \right) &= \vec{0}
-
-	A^T \vec{b}' &= A^T \vec{b}
-
-	A^T\!A \vec{x}' &= A^T \vec{b}.
+	A^T \left( \vec{b}' - \vec{b} \right) = \vec{0},
 $$
 
-And now this is a standard matrix equation we can solve for $\vec{x}'$! The moral here is that if $A\vec{x} = \vec{b}$ is unsolvable, multiplying both sides by $A^T$ produces a solvable equation whose solution is the best approximation to $\vec{b}$. Since "best" means minimizing $\left| \left| \vec{b}' - \vec{b} \right| \right|$, or equivalently minimizing
+so
 
 $$
-	\left| \left| \vec{b}' - \vec{b} \right| \right|^2 = \left( \vec{b}' - \vec{b} \right)_1^2 + \cdots + \left( \vec{b}' - \vec{b} \right)_n^2,
+	A^T \vec{b}' = A^T\vec{b}.
 $$
 
-these approximation problems are called **least-squares problems**.
-
-To wrap up the discussion, let's see when a least-squares solution is unique. Since we're solving $A^T\!A \vec{x}' = A^T \vec{b}$, that's exactly when $A^T\!A$ is invertible, regardless of $\vec{b}$. That's not a particularly convenient condition, so let's explore it a little further. Even though $A^T\!A$ is square, $A$ itself might not be. However, since $A^T\!A$ is invertible, $\ker A^T\!A = \left\{ \vec{0} \right\}$, and so $\ker A = \left\{ \vec{0} \right\}$ too --- since any vector in the kernel of $A$ is also in the kernel of $A^T\!A$. That means $A$ has linearly independent columns, and the reverse is true too: if $\ker A = \left\{ \vec{0} \right\}$, then any vector $\vec{x}$ satisfying $A^T\!A\vec{x} = \vec{0}$ also satisfies
+The definition of $\vec{b}'$ was $\vec{b}' = A\vec{x}$ for the closest solution $\vec{x}$, meaning
 
 $$
-	\vec{x} \bullet \left( A^T\!A \vec{x} \right) &= 0
-
-	\vec{x}^T A^T\!A \vec{x} &= 0
-
-	\left( A \vec{x} \right)^T \left( A \vec{x} \right) &= 0
-
-	\left( A \vec{x} \right) \bullet \left( A \vec{x} \right) &= 0
-
-	A\vec{x} &= \vec{0}
-
-	\vec{x} &= \vec{0}.
+	A^T A \vec{x} = A^T \vec{b}.
 $$
 
-In so many symbols, $\ker \left( A^T\!A \right) = \left\{ \vec{0} \right\}$, so $A^T\!A$ is invertible. It's been a bit of symbol-pushing, but we've solved and characterized least-squares problems in general.
+And that's a standard matrix equation we can solve for $\vec{x}$! Specifically,
+
+$$
+	[[ 1, 2, 3 ; 1, -1, 1 ]] [[ 1, 1 ; 2, -1 ; 3, 1 ]] \vec{x} &= [[ 1, 2, 3 ; 1, -1, 1 ]] [[ -2 ; -2 ; 8 ]]
+
+	[[ 14, 2 ; 2, 3 ]] \vec{x} &= [[ 18 ; 8 ]],
+$$
+
+which results in $\vec{x} = [[ 1 ; 2 ]]$ after reducing. That's the best solution! Geometrically, the closest point to $\vec{b}$ in $\image T$ is
+
+$$
+	A[[ 1 ; 2 ]] = [[ 3 ; 0 ; 5 ]].
+$$
+
+
+We've shown that in general, if $A\vec{x} = \vec{b}$ is unsolvable, then multiplying both sides by $A^T$ produces a solvable equation whose solution is the best approximation to $\vec{b}$. Since "best" means minimizing $\left| \left| \vec{b}' - \vec{b} \right| \right|$, which is the sum of the squares of the differences in entries between $\vec{b}$ and $\vec{b}'$, these are called **least-squares approximations**.
 
 ### thm "least-squares approximations"
 
-	Let $A$ be an $m \times n$ matrix and let $\vec{b} \in #R#^m$. A vector $\vec{x}' \in #R#^n$ that minimizes $\left| \left| A\vec{x}' - \vec{b} \right| \right|$ is the projection of $\vec{b}$ onto the image of $A$, or equivalently, a solution to $A^T\!A \vec{x}' = A^T \vec{b}$. Moreover, this least-squares solution $\vec{x}'$ is unique exactly when the columns of $A$ are linearly independent.
+	Let $A$ be an $m \times n$ matrix and let $\vec{b} \in #R#^m$. A vector $\vec{x} \in #R#^n$ that minimizes $\left| \left| A\vec{x} - \vec{b} \right| \right|$ is a solution to $A^T\!A \vec{x} = A^T \vec{b}$. Moreover, this least-squares solution $\vec{x}$ is unique exactly when the columns of $A$ are linearly independent.
 
 ###
 
@@ -143,6 +148,14 @@ In so many symbols, $\ker \left( A^T\!A \right) = \left\{ \vec{0} \right\}$, so 
 	$$
 
 	How far away is the closest output?
+
+###
+
+One of the most common applications of least-squares approximations is **linear regression**: given a collection of points, we can find the line that best approximates them, even if no single line passes through every point at once.
+
+### ex "linear regression"
+
+	Consider the points $(1, 2)$, $(1, 4)$, $(0, 0)$, and $(0, 1)$.
 
 ###
 

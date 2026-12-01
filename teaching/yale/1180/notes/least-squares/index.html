@@ -2,19 +2,19 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-	<title>Section 13: The Determinant</title>
+	<title>Section 14: Least-Squares Approximations</title>
 
-	<meta property="og:title" content="Section 13: The Determinant"/>
+	<meta property="og:title" content="Section 14: Least-Squares Approximations"/>
 
 	<meta property="og:type" content="website"/>
 
-	<meta property="og:url" content="https://cruzgodar.com/teaching/yale/1180/notes/determinants"/>
+	<meta property="og:url" content="https://cruzgodar.com/teaching/yale/1180/notes/least-squares"/>
 
-	<meta property="og:image" content="https://cruzgodar.com/teaching/yale/1180/notes/determinants/cover.jpg"/>
+	<meta property="og:image" content="https://cruzgodar.com/teaching/yale/1180/notes/least-squares/cover.jpg"/>
 
 	<meta property="og:image:type" content="image/jpeg"/>
 
-	<meta property="og:description" content="Our final topic in linear algebra will provide the last large missing piece in the story of matrices and linear transformations. For a...">
+	<meta property="og:description" content="Our final topic in linear algebra will round out the story of linear systems. If A is an m x n matrix, then any matrix equation A\vec{x}...">
 
 	<meta property="og:locale" content="en_US"/>
 
@@ -22,7 +22,7 @@
 
 	<meta name="keywords" content="cruz,godar,cruzgodar,math,teaching,blog,notes,applet">
 	<meta name="author" content="Cruz Godar">
-	<meta name="description" content="Our final topic in linear algebra will provide the last large missing piece in the story of matrices and linear transformations. For a...">
+	<meta name="description" content="Our final topic in linear algebra will round out the story of linear systems. If A is an m x n matrix, then any matrix equation A\vec{x}...">
 
 	<meta charset="utf-8"/>
 
@@ -95,7 +95,7 @@
 		window.OFFLINE = params.get("debug") === "2";
 		window.DEBUG = window.OFFLINE || params.get("debug") === "1";
 
-		import(window.DEBUG ? "/scripts/src/main.js" : "/scripts/src/main.min.js").then(module => module.loadSite("/teaching/yale/1180/notes/determinants"));
+		import(window.DEBUG ? "/scripts/src/main.js" : "/scripts/src/main.min.js").then(module => module.loadSite("/teaching/yale/1180/notes/least-squares"));
 	</script>
 </body>
 </html>
