@@ -96,8 +96,22 @@ export class AppletInputControl extends AppletControl
 
 		this.#boundOnPointerdown = (e) =>
 		{
-			if (!e.composedPath().includes(this.appletControlElement))
+			const composedPath = e.composedPath();
+
+			if (!composedPath.includes(this.appletControlElement))
 			{
+				// In reduced motion, opening a different control calls contract, so that
+				// it can be part of the same view transition.
+				if (
+					document.startViewTransition
+					&& siteSettings.reduceMotion
+					&& composedPath.some(
+						element => element.classList.contains("applet-input-control")
+					)
+				) {
+					return;
+				}
+
 				this.contract();
 			}
 		};
@@ -127,21 +141,32 @@ export class AppletInputControl extends AppletControl
 		{
 			if (!this.#isExpanded)
 			{
-				if (this.#lastPointerType === "mouse")
-				{
-					this.focusEntireValueElement();
-				}
-
 				if (document.startViewTransition && siteSettings.reduceMotion)
 				{
-					document.startViewTransition(
-						() => this.expand(0)
-					);
+					document.startViewTransition(() =>
+					{
+						for (const [, data] of expandedElements)
+						{
+							data.appletInputControl.contract(0);
+						}
+
+						this.expand(0);
+
+						if (this.#lastPointerType === "mouse")
+						{
+							this.focusEntireValueElement();
+						}
+					});
 				}
 
 				else
 				{
 					this.expand();
+
+					if (this.#lastPointerType === "mouse")
+					{
+						this.focusEntireValueElement();
+					}
 				}
 			}
 		});
@@ -204,7 +229,7 @@ export class AppletInputControl extends AppletControl
 
 	async expand(animationTime = expandAnimationTime)
 	{
-		if (this.#isExpanded || expandedElements.size > 0)
+		if (this.#isExpanded)
 		{
 			return;
 		}
@@ -255,6 +280,7 @@ export class AppletInputControl extends AppletControl
 		expandedElements.set(this.appletControlElement, {
 			placeholder,
 			originalCssText: this.appletControlElement.style.cssText,
+			appletInputControl: this,
 		});
 
 		// Move the expanded rect beow the rest of the controls, including the 8px padding.
