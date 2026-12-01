@@ -189,7 +189,7 @@ export class AppletInputControl extends AppletControl
 		addTemporaryListener({
 			object: window,
 			event: "scroll",
-			callback: () => this.onResize()
+			callback: () => this.onResize(true)
 		});
 	}
 
@@ -557,10 +557,13 @@ export class AppletInputControl extends AppletControl
 	async onContract(_animationTime, _nameValueElementDistance) {}
 	afterContract() {}
 
-	onResize()
+	onResize(fromScroll = false)
 	{
-		if (!this.#isExpanded || this.#isAnimating)
-		{
+		if (
+			!this.#isExpanded
+			|| this.#isAnimating
+			|| fromScroll && this.#lastPointerType === "touch"
+		) {
 			return;
 		}
 

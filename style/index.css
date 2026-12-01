@@ -1271,6 +1271,8 @@ body:has(#banner)
 	padding-bottom: 21px;
 	display: none;
 	position: relative;
+
+	touch-action: none;
 }
 
 .slider-track
@@ -1307,7 +1309,6 @@ body:has(#banner)
 	height: 24px;
 
 	z-index: 10;
-	touch-action: none;
 
 	transition: margin-top 0.1s ease-out, margin-left 0.1s ease-out, width 0.1s ease-out, height 0.1s ease-out, transform 0.1s ease-out;
 }
