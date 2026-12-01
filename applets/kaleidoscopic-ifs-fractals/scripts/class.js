@@ -247,7 +247,7 @@ export class KaleidoscopicIFSFractals extends RaymarchApplet
 	{
 		this.updateNumIterations();
 
-		super.onXRFrameStart({ });
+		// super.onXRFrameStart({ });
 	}
 
 
