@@ -376,9 +376,9 @@ That approximation becomes better and better as all three side lengths limit to 
 
 ###
 
-### exc "spherical coordinates"
+### exc "graphs in spherical coordinates"
 
-	1. What do the following graphs look like in spherical coordinates?
+	What do the following graphs look like in spherical coordinates?
 
 	> a) $\rho = 3$.
 
@@ -386,41 +386,19 @@ That approximation becomes better and better as all three side lengths limit to 
 
 	> c) $\theta = \frac{\pi}{4}$.
 
-	2. Let $R$ be the region above $\sqrt{x^2 + y^2 + z^2} + z = 1$ and below $x^2 + y^2 + z^2 = 1$. Set up the integral of $f(x, y, z) = 2x - z$ in spherical coordinates over $R$, but do not solve it.
-
-	3. Find the volume of the region below $x^2 + y^2 + z^2 = 4$, above $z = \sqrt{3x^2 + 3y^2}$, and with $y \geq 0$.
-
 	### solution
 
-	1. These are a sphere, cone, and half plane, respectively. Toggle them all on to see!
+	These are a sphere, cone, and half plane, respectively. Toggle them all on to see!
 
 	### desmos sphericalGraphs
+	
+###
 
-	2. The outer region is $\rho^2 = 1$, so $\rho = 1$, and the inner one is $\rho + \rho\cos(\varphi) = 1$. Solving for $\rho$,
+### ex "an integral in spherical coordinates"
+	
+	Find the volume of the region below $x^2 + y^2 + z^2 = 4$, above $z = \sqrt{3x^2 + 3y^2}$, and with $y \geq 0$.
 
-	$$
-		\rho = \frac{1}{1 + \cos(\varphi)}.
-	$$
-
-	To find the other bounds, let's look at the surfaces of intersection. Setting the two functions equal to each other,
-
-	$$
-		\frac{1}{1 + \cos(\varphi)} &= 1
-
-		1 + \cos(\varphi) &= 1
-
-		\cos(\varphi) &= 0
-
-		\varphi &= \frac{\pi}{2},
-	$$
-
-	which is the equation of a circle with radius $1$ (since $\rho = 1$) in the $xy$-plane. Since our solid lives above that, we're looking for $0 \leq \varphi \leq \frac{\pi}{2}$, and since there are no restrictions on $\theta$, it runs from $0$ to $2\pi$. In total, the integral is
-
-	$$
-		\int_0^{2\pi} \int_0^{\pi / 2} \int_{1/(1 + \cos(\varphi))}^1 \left( 2\rho\sin(\varphi)\cos(\theta) - \rho\cos(\varphi) \right)\,\rho^2\sin(\varphi)\,\d\rho\,\d\varphi\,\d\theta.
-	$$
-
-	3. The first surface is $\rho = 2$ in spherical coordinates, but the second is harder. Plugging in all three spherical expressions for $x$, $y$, and $z$ would work, but we can also write it as $z^2 = 3r^2$ in cylindrical coordinates, so that $\frac{r}{z} = \frac{1}{\sqrt{3}}$. Since $\tan\left( \varphi \right) = \frac{r}{z}$, we have
+	The first surface is $\rho = 2$ in spherical coordinates, but the second is harder. Plugging in all three spherical expressions for $x$, $y$, and $z$ would work, but we can also write it as $z^2 = 3r^2$ in cylindrical coordinates, so that $\frac{r}{z} = \frac{1}{\sqrt{3}}$. Since $\tan\left( \varphi \right) = \frac{r}{z}$, we have
 
 	$$
 		\varphi = \arctan\left( \frac{1}{\sqrt{3}} \right) = \frac{\pi}{6}.
@@ -443,6 +421,38 @@ That approximation becomes better and better as all three side lengths limit to 
 	This region looks a little like an ice cream cone cut in half!
 
 	### desmos iceCreamCone
+
+###
+
+### exc "an integral in spherical coordinates"
+
+	Let $R$ be the region above $\sqrt{x^2 + y^2 + z^2} + z = 1$ and below $x^2 + y^2 + z^2 = 1$. Set up the integral of $f(x, y, z) = 2x - z$ in spherical coordinates over $R$, but do not solve it.
+
+	### solution
+
+	The outer region is $\rho^2 = 1$, so $\rho = 1$, and the inner one is $\rho + \rho\cos(\varphi) = 1$. Solving for $\rho$,
+
+	$$
+		\rho = \frac{1}{1 + \cos(\varphi)}.
+	$$
+
+	To find the other bounds, let's look at the surfaces of intersection. Setting the two functions equal to each other,
+
+	$$
+		\frac{1}{1 + \cos(\varphi)} &= 1
+
+		1 + \cos(\varphi) &= 1
+
+		\cos(\varphi) &= 0
+
+		\varphi &= \frac{\pi}{2},
+	$$
+
+	which is the equation of a circle with radius $1$ (since $\rho = 1$) in the $xy$-plane. Since our solid lives above that, we're looking for $0 \leq \varphi \leq \frac{\pi}{2}$, and since there are no restrictions on $\theta$, it runs from $0$ to $2\pi$. In total, the integral is
+
+	$$
+		\int_0^{2\pi} \int_0^{\pi / 2} \int_{1/(1 + \cos(\varphi))}^1 \left( 2\rho\sin(\varphi)\cos(\theta) - \rho\cos(\varphi) \right)\,\rho^2\sin(\varphi)\,\d\rho\,\d\varphi\,\d\theta.
+	$$
 	
 ###
 
