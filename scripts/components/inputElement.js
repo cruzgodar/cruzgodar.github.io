@@ -106,7 +106,7 @@ export class AppletInputControl extends AppletControl
 					document.startViewTransition
 					&& siteSettings.reduceMotion
 					&& composedPath.some(
-						element => element.classList.contains("applet-input-control")
+						element => element.classList?.contains?.("applet-input-control") ?? false
 					)
 				) {
 					return;
@@ -147,7 +147,7 @@ export class AppletInputControl extends AppletControl
 					{
 						for (const [, data] of expandedElements)
 						{
-							data.appletInputControl.contract(0);
+							data.appletInputControl.#contract(0);
 						}
 
 						this.expand(0);
