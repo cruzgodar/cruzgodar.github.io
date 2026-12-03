@@ -155,7 +155,34 @@ One of the most common applications of least-squares approximations is **linear 
 
 ### ex "linear regression"
 
-	Consider the points $(1, 2)$, $(1, 4)$, $(0, 0)$, and $(0, 1)$.
+	Consider the points $(1, 2)$, $(1, 4)$, $(0, 0)$, and $(0, 1)$. Find the line $y = mx + b$ of best fit for these points.
+
+	This doesn't seem immediately related to least-squares approximations, but we can phrase it in terms of matrices to see the connection! We're looking for values $m$ and $b$ so that we find the closest approximation to the following equations:
+
+	$$
+		(m)(1) + b &= 2
+		(m)(1) + b &= 4
+		(m)(0) + b &= 0
+		(m)(0) + b &= 1,
+	$$
+
+	which we can rewrite as
+
+	$$
+		[[ 1, 1 ; 1, 1 ; 0, 1 ; 0, 1 ]] [[ m ; b ]] = [[ 2 ; 4 ; 0 ; 1 ]].
+	$$
+
+	We know there is no solution to this since the first two equations have equal left sides and different right sides, but we can use least squares to find the best approximation. We solve
+
+	$$
+		[[ 1, 1 ; 1, 1 ; 0, 1 ; 0, 1 ]]^T [[ 1, 1 ; 1, 1 ; 0, 1 ; 0, 1 ]] [[ m ; b ]] &= [[ 1, 1 ; 1, 1 ; 0, 1 ; 0, 1 ]]^T [[ 2 ; 4 ; 0 ; 1 ]]
+
+		[[ 2, 2 ; 2, 4 ]] [[ m ; b ]] &= [[ 6 ; 7 ]].
+	$$
+
+	Solving for $m$ and $b$, $m = 2.5$ and $b = 0.5$. The line looks like it does a good job of fitting the points!
+
+	### desmos bestFitLine
 
 ###
 

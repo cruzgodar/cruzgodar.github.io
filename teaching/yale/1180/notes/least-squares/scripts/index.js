@@ -25,5 +25,17 @@ export default function()
 				{ latex: raw`(3, 0, 5)`, color: desmosColors.orange, hidden: true },
 			]
 		},
+
+		bestFitLine:
+		{
+			bounds: { xmin: -2.5, xmax: 3.5, ymin: -1, ymax: 5 },
+
+			expressions:
+			[
+				{ latex: raw`(1, 2), (1, 4), (0, 0), (0, 1)`, color: desmosColors.purple, pointSize: 15 },
+				
+				{ latex: raw`y = 2.5x + 0.5`, color: desmosColors.blue },
+			]
+		}
 	});
 }
