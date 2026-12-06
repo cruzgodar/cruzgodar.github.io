@@ -50,6 +50,30 @@ The wide-ranging (and often niche) hobby projects I've found time for, outside o
 	</div>
 
 	<div class="project">
+		<h2 class="section-text">Microlens: WebXR on macOS</h2>
+
+		<a href="https://github.com/cruzgodar/Microlens" class="section-text-with-image-link">
+			<h2 class="section-text">Microlens: WebXR on macOS</h2>
+
+			<div class="image-link no-scale">
+				<img src="/graphics/general-icons/placeholder.png" data-src="/projects/microlens/cover.webp" alt="Microlens" tabindex="1"></img>
+			</div>
+		</a>
+
+		<div class="body-text-with-image-link">
+			<p class="body-text">Microlens is a small, free app for viewing WebXR (i.e. virtual reality) content on a Mac with a VR headset connected over USB. It runs a minimal web browser that allows sites to run WebXR code, and entering VR on a site automatically connects to the headset and begins the session. It works great with my applets!</p>
+
+			<a href="https://github.com/cruzgodar/Microlens" class="image-link">
+				<img src="/graphics/general-icons/placeholder.png" data-src="/projects/microlens/cover.webp" alt="Microlens" tabindex="1"></img>
+			</a>
+		</div>
+
+		### buttons
+			microlens
+		###
+	</div>
+
+	<div class="project">
 		<h2 class="section-text">Motion Smoothing: Celeste at 120 FPS in HD</h2>
 
 		<a href="https://www.youtube.com/watch?v=VOn4d2gQaKg" data-in-new-tab="1" class="section-text-with-image-link">

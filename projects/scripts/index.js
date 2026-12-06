@@ -25,6 +25,16 @@ export default function()
 	});
 
 	new Button({
+		element: $("#microlens-button"),
+		name: "Download Microlens",
+		linked: false,
+		onClick: () => redirect({
+			url: "https://github.com/cruzgodar/microlens",
+			inNewTab: true
+		}),
+	});
+
+	new Button({
 		element: $("#motion-smoothing-button"),
 		name: "Watch the Video",
 		linked: false,
