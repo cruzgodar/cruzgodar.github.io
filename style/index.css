@@ -2428,7 +2428,7 @@ option
 	
 	border-radius: 23%;
 	
-	box-shadow: 0px 0px 30px 0px rgba(0, 0, 0, .16);
+	box-shadow: 0px 0px 30px 0px rgba(0, 0, 0, calc((1 - var(--theme)) * .16));
 	outline: 2px solid var(--contrast-border-color);
 
 	user-select: none;
