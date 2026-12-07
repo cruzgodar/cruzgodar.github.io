@@ -2426,7 +2426,7 @@ option
 	width: 100%;
 	aspect-ratio: 1;
 	
-	border-radius: 18%;
+	border-radius: 23%;
 	
 	box-shadow: 0px 0px 30px 0px rgba(0, 0, 0, .16);
 	outline: 2px solid var(--contrast-border-color);

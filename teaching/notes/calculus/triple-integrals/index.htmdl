@@ -103,7 +103,7 @@ $$
 
 ### exc "setting up a triple integral"
 
-	Consider the region $R$ bounded by the inequalities $z \geq x$, $z \leq 2 - y$ $x \leq y^2$, $y \leq 1$, and $x \geq 0$, as shown.
+	Consider the region $R$ bounded by the inequalities $z \geq x$, $z \leq 2 - y$, $x \leq y^2$, $y \leq 1$, and $x \geq 0$, as shown.
 
 	### desmos tripleIntegralRegion
 
@@ -160,7 +160,7 @@ $$
 
 ### exc "setting up a triple integral"
 
-	Let $R$ be the region lying above $z = x^2 + y$, below $z = 1$, and with $y \geq 0$. Set up the integral of $f(x, y, z) = z - 2y$ over $R$ in the orders $\d z\,\d y\,\d x$, $\d x\,\d y\,\d z$, and $\d y\,\d z\,\d x$. Which would you prefer to use to evaluate the integral?
+	Let $R$ be the region lying above $z = x^2 + y$, below $z = 1$, and with $y \geq 0$. Set up the integral of $f(x, y, z) = z - 2y$ over $R$ in the order $\d z\,\d y\,\d x$.
 
 	### solution
 
@@ -171,20 +171,6 @@ $$
 	$$
 		\int_{-1}^1 \int_0^{1 - x^2}\!\! \int_{x^2 + y}^1 (z - 2y)\,\d z\,\d y\,\d x.
 	$$
-
-	For the integral taken $\d x\,\d y\,\d z$, we take the same fundamental approach, but this time start with the $yz$-plane. Now the smallest possible value of $z = x^2 + y$ given $y \geq 0$ is $z = 0$, so $z$ runs from $0$ to $1$. Solving for $y$ results in $y = z - x^2$, so the largest possible value of $y$ for a given $z$-value is $y = z$ (since $-x^2$ is maximized at $x = 0$), and therefore $y$ runs from $0$ to $z$. Finally, solving for $x$ in terms of $y$ and $z$ gives us the final bounds $x = \pm \sqrt{z - y}$, resulting in the integral
-
-	$$
-		\int_0^1 \!\! \int_0^z \!\! \int_{-\sqrt{z - y}}^{\sqrt{z - y}} (z - 2y)\,\d x\,\d y\,\d z.
-	$$
-
-	Finally, the $\d y\,\d z\,\d x$ integral starts in the $xz$-plane. We already know the $x$ bounds are $-1$ to $1$ from the first integral, and for the $z$ bounds, we also know that the upper one should be $1$. For the lower $z$ bound, we find the smallest $z = x^2 + y$ can be in terms of $x$, which is $x^2$, when $y = 0$. Finally, the $y$-values start at $0$ and end at $y = z - x^2$, so the integral is
-
-	$$
-		\int_{-1}^1 \int_{x^2}^1 \int_0^{z - x^2} (z - 2y)\,\d y\,\d z\,\d x.
-	$$
-
-	Of all of these, the first and the last look about equally preferable!
 
 ###
 
