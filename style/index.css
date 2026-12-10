@@ -2531,6 +2531,12 @@ option
 	width: 50px;
 }
 
+.section-text-with-image-link .image-link img
+{
+	/* When the image links are this small, the 22.5% border radius looks too tight. */
+	border-radius: 30%;
+}
+
 @media (max-width: 700px)
 {
 	.body-text-with-image-link .body-text
