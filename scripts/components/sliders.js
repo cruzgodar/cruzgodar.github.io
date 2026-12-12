@@ -645,4 +645,11 @@ export class NumberInput extends AppletInputControl
 			flexShrink: 1,
 		});
 	}
+
+	onResize()
+	{
+		super.onResize();
+
+		this.slider.onResize();
+	}
 }

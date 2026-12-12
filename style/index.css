@@ -1272,6 +1272,13 @@ body:has(#banner)
 	margin-top: 2px;
 	font-family: Menlo, Monaco, Consolas, monospace;
 	border-radius: 4px;
+
+	max-width: 100px;
+}
+
+.applet-input-control:not(.expanded) .applet-input-control-value
+{
+	cursor: pointer;
 }
 
 /* Hides the stepper in Chrome and Safari */

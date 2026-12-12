@@ -188,6 +188,8 @@ export class AppletInputControl extends AppletControl
 		this.valueElement.addEventListener("input", (e) =>
 		{
 			this.onEditValueElement(e);
+
+			this.onResize();
 		});
 
 		this.valueElement.addEventListener("beforeinput", (e) =>
