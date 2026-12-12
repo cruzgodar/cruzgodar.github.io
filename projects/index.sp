@@ -53,6 +53,15 @@
 	})
 
 	@project({
+		id: "microlens",
+		title: "Microlens: WebXR on macOS",
+		shortTitle: "Microlens",
+		url: "https://github.com/cruzgodar/Microlens",
+		cover: "/projects/microlens/cover.webp",
+		description: @[[Microlens is a small, free app for viewing WebXR (i.e. virtual reality) content on a Mac with a VR headset connected over USB. It runs a minimal web browser that allows sites to run WebXR code, and entering VR on a site automatically connects to the headset and begins the session. It works great with my applets!]]
+	})
+
+	@project({
 		id: "motion-smoothing",
 		title: "Motion Smoothing: Celeste at 120 FPS in HD",
 		shortTitle: "Motion Smoothing",
