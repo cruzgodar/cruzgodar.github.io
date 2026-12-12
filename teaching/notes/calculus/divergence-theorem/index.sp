@@ -270,13 +270,17 @@ If $S$ weren't closed, though, we could still make the theorem work; let's see t
 
 ]]
 
-Let's pause here to carefully note the difference between what we just did and the surface-independence that Stokes' Theorem allowed. When we changed surfaces in [Section 6.6](/teaching/notes/calculus/stokes-theorem), we needed to preserve the boundary *and* its orientation in order to keep the curve integral side of Stokes' Theorem constant. In contrast, we need the new surface to have the same boundary, but with the *opposite* orientation, in order to use the Divergence Theorem in this way. That might seem a little contradictory, but we can phrase both of these situations in terms of the Divergence Theorem to straighten things out. In both cases, if we start with a surface $S$ and replace it with a surface $S^*$ whose boundary is equal to $\p S$, but with the opposite orientation, then $S$ and $S^*$ together form an oriented boundary of a region $R$. By the Divergence Theorem,
+Let's pause here to carefully note the difference between what we just did and the surface-independence that Stokes' Theorem allowed. When we changed surfaces in [Section 6.6](/teaching/notes/calculus/stokes-theorem), we needed to preserve the boundary *and* its orientation in order to keep the curve integral side of Stokes' Theorem constant. In contrast, we need the new surface to have the same boundary, but with the *opposite* orientation, in order to use the Divergence Theorem in this way. That might seem a little contradictory, but we can phrase both of these situations in terms of the Divergence Theorem to straighten things out.
+
+Let $S$ be a surface with boundary $\p S$ and let $S^*$ be another surface with boundary $-\p S$ (i.e. the same boundary as $S$, but with the opposite orientation). Then gluing $S$ and $S^*$ together along their boundaries forms a single oriented boundary of a region $R$, and by the Divergence Theorem,
 
 $$
-	\iiint_R \Gbullet \vec{F}\,\d V &= \iint_S \vec{F} \bullet \d\vec{\sigma} + \iint_{S^*} \vec{F} \bullet \d\vec{\sigma}.
+	\iint_S \vec{F} \bullet \d\vec{\sigma} + \iint_{S^*} \vec{F} \bullet \d\vec{\sigma} &= \iiint_R \Gbullet \vec{F}\,\d V
+
+	\iint_S \vec{F} \bullet \d\vec{\sigma} &= \iiint_R \Gbullet \vec{F}\,\d V - \iint_{S^*} \vec{F} \bullet \d\vec{\sigma}.
 $$
 
-In the special case where $\vec{F}$ is incompressible and is therefore equal to $\Gtimes \vec{G}$ for some field $\vec{G}$, $\Gbullet \vec{F} = 0$, and so the triple integral is zero; that means
+This is the manner in which we used the Divergence Theorem in the previous example. However, it also applies to surface-independence. If $\vec{F}$ is incompressible (i.e. equal to $\Gtimes \vec{G}$ for some field $\vec{G}$), then $\Gbullet \vec{F} = 0$, so the triple integral is zero. Then we have
 
 $$
 	\iint_S \vec{F} \bullet \d\vec{\sigma} &= -\iint_{S^*} \vec{F} \bullet \d\vec{\sigma}
@@ -284,7 +288,87 @@ $$
 	&= \iint_{-S^*} \vec{F} \bullet \d\vec{\sigma}.
 $$
 
-The surface $-S^*$ is the same as $S^*$, but with its orientation reversed; its boundary $\p (-S^*)$ then also has its orientation reversed, so it has the same orientation as $\p S$. That's the version of surface-independence we're already familiar with, and so in effect, the divergence integral measures the difference between different surface integrals with the same boundary --- when it's zero, they're exactly equal.
+The surface $-S^*$ is the reversed-orientation version of as $S^*$, which means its boundary's orientation is reversed too. The boundary of $S^*$ had the opposite orientation as $\p S$, so the boundary of $-S^*$ has the same orientation as $\p S$. That's exactly the version of surface independence we saw in <a href="/teaching/notes/calculus/stokes-theorem">Section 6.6</a>: two surface integrals of an incompressible field over two different surfaces with the same oriented boundary are equal.
+
+### exc "closing up a surface"
+
+	Let $F(x, y, z) = \left< x^3z,\ y^3z,\ z \right>$. Find the flux of $\vec{F}$ through the surface $S$ consisting of a cylinder centered on the $z$-axis from $z = 0$ to $z = 1$, oriented inward and capped on the bottom, as shown.
+
+	### desmos cappedCylinder
+
+	### solution
+
+	Computing that flux directly looks possible but tedious, especially since there are two different surfaces. Instead, we can use the Divergence theorem to close up the cylinder with a surface $S^*$. It's usually a good idea to try using surfaces that are as flat as possible to start, which in this case means a flat disk at $z = 1$, oriented downward to match the orientation of the cylinder.
+	
+	### desmos cappedCylinder2
+
+	We can try parameterizing that red surface $S^*$ with
+	
+	$$
+		\vec{r}(u, \v) = \left< u\cos(\v), u\sin(\v), 1 \right>,
+	$$
+
+	but then
+	
+	$$
+		\vec{r}_u \cross \vec{r}_{\v} = \left< 0, 0, u \right>,
+	$$
+
+	so the surface is oriented incorrectly. We can account for that by negating its flux integral; in total, the Divergence Theorem guarantees
+
+	$$
+		\iiint_R \Gbullet \vec{F} = \iint_S \vec{F} \bullet \vec{n}\,\d S + \iint_{S^*} \vec{F} \bullet \vec{n}\,\d S,
+	$$
+
+	where $R$ is the solid cylinder. For that triple integral, we can use cylindrical coordinates. The divergence is
+
+	$$
+		\Gbullet \vec{F} &= 3x^2z + 3y^2z + 1
+
+		&= 3r^2z + 1.
+	$$
+	
+	Now the integral is
+
+	$$
+		\iiint_R \Gbullet \vec{F} &= \int_0^{2\pi} \int_0^1 \int_0^1 \Gbullet \vec{F}\,\d z\,\d y\,\d x
+
+		&= \int_0^{2\pi} \int_0^1 \int_0^1 \left( 3r^2z + 1 \right)\d z\,\d r\,\d \theta
+
+		&= \int_0^{2\pi} \int_0^1 \left| \left[ \frac{3}{2}r^2z^2 + z \right] \right|_0^1\,\d r\,\d \theta
+
+		&= \int_0^{2\pi} \int_0^1 \left( \frac{3}{2}r^2 + 1 \right)\d r\,\d \theta
+
+		&= \int_0^{2\pi} \left| \left[ \frac{1}{2}r^3 + r \right] \right|_0^1\, \d \theta
+
+		&= \int_0^{2\pi} \frac{3}{2} \, \d \theta
+
+		&= 3\pi.
+	$$
+
+	For the surface integral over the top cap, our parameterization had the incorrect orientation, so we add a minus sign:
+
+	$$
+		\iint_{S^*} \vec{F} \bullet \vec{n}\,\d S &= -\int_0^1 \int_0^{2\pi} \left< u^3\cos^3(\v), u^3\sin^3(\v), 1 \right> \bullet \left< 0, 0, u \right>\d\v\,\d u
+
+		&= -\int_0^1 \int_0^{2\pi} u\,\d\v\,\d u
+
+		&= -\int_0^1 2\pi u\,\d u
+
+		&= -\pi.
+	$$
+
+	In total,
+
+	$$
+		\iint_S \vec{F} \bullet \vec{n}\,\d S &= \iiint_R \Gbullet \vec{F} - \iint_{S^*} \vec{F} \bullet \vec{n}\,\d S
+
+		&= 3\pi - (-\pi)
+
+		&= 4\pi.
+	$$
+
+###
 
 
 

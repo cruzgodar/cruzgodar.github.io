@@ -31,6 +31,7 @@ Welcome to Math 1180! We'll use this page for all of the homework and any other 
 	"notes/bases",
 	"notes/linear-transformations",
 	"notes/determinants",
+	"notes/least-squares",
 ])
 
 
@@ -47,6 +48,7 @@ Welcome to Math 1180! We'll use this page for all of the homework and any other 
 	{ url: "homework-7", forCard: true, name: "Problem Set 7" },
 	{ url: "homework-8", forCard: true, name: "Problem Set 8" },
 	{ url: "homework-9", forCard: true, name: "Problem Set 9" },
+	{ url: "homework-10", forCard: true, name: "Problem Set 10" },
 ])
 
 
@@ -63,6 +65,8 @@ Welcome to Math 1180! We'll use this page for all of the homework and any other 
 	{ url: "exams/practice-midterm-2/practice-midterm-2.pdf", name: "Practice Midterm 2" },
 	{ url: "exams/practice-midterm-2-solutions/practice-midterm-2-solutions.pdf", name: "Practice Midterm 2 Solutions" },
 	{ url: "exams/midterm-2-solutions/midterm-2-solutions.pdf", name: "Midterm 2 Solutions" },
+
+	{ url: "exams/practice-final/practice-final.pdf", name: "Practice Final" },
 ])
 
 @externalCard{homework-1}

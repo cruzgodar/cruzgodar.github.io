@@ -17,6 +17,24 @@
 	initial-value: 0;
 }
 
+@font-face
+{
+  font-family: "cRubik";
+  src: url("/fonts/cRubik-VariableFont_wght.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face
+{
+  font-family: "cRubik";
+  src: url("/fonts/cRubik-Italic-VariableFont_wght.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: italic;
+  font-display: swap;
+}
+
 :root
 {
 	--theme: 0;
@@ -93,7 +111,7 @@ html
 	background-color: var(--background);
 
 	font-size: 16px;
-	font-family: "Rubik", sans-serif;
+	font-family: "cRubik", system-ui, sans-serif;
 	
 	-webkit-tap-highlight-color: rgba(0, 0, 0, 0);
 	min-height: 100vh;
@@ -231,9 +249,9 @@ q:before, q:after
 	content: "";
 }
 
-dfn
+dfn, strong
 {
-	font-weight: bold;
+	font-weight: 600;
 	font-style: normal;
 }
 
@@ -854,7 +872,7 @@ mjx-container[display][width="full"]
 .WILSON_button-text
 {
 	filter: invert(calc(.25 + var(--theme)* .5657));
-	font-weight: bold;
+	font-weight: 600;
 }
 
 .fps-canvas
@@ -2424,9 +2442,9 @@ option
 	width: 100%;
 	aspect-ratio: 1;
 	
-	border-radius: 18%;
+	border-radius: 22.5%;
 	
-	box-shadow: 0px 0px 30px 0px rgba(0, 0, 0, .16);
+	box-shadow: 0px 0px 30px 0px rgba(0, 0, 0, calc((1 - var(--theme)) * .16));
 	outline: 2px solid var(--contrast-border-color);
 
 	user-select: none;
@@ -2527,6 +2545,12 @@ option
 .section-text-with-image-link .image-link
 {
 	width: 50px;
+}
+
+.section-text-with-image-link .image-link img
+{
+	/* When the image links are this small, the 22.5% border radius looks too tight. */
+	border-radius: 30%;
 }
 
 @media (max-width: 700px)
@@ -2862,7 +2886,7 @@ to hide them in that case. */
 .notes-title
 {
 	color: rgb(255, 255, 255);
-	font-weight: bold;
+	font-weight: 600;
 	
 	border-radius: 6px;
 	padding: 3px 6px 3px 6px;

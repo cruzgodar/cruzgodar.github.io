@@ -1951,7 +1951,8 @@ export const sitemap =
 			"/teaching/yale/1180/notes/row-reduction",
 			"/teaching/yale/1180/notes/bases",
 			"/teaching/yale/1180/notes/linear-transformations",
-			"/teaching/yale/1180/notes/determinants"
+			"/teaching/yale/1180/notes/determinants",
+			"/teaching/yale/1180/notes/least-squares"
 		],
 
 		"customScript": true
@@ -2101,6 +2102,17 @@ export const sitemap =
 	"/teaching/yale/1180/notes/determinants":
 	{
 		"title": "Section 13: The Determinant",
+		
+		"parent": "/teaching/yale/1180",
+		
+		"children": [],
+
+		"customScript": true
+	},
+	
+	"/teaching/yale/1180/notes/least-squares":
+	{
+		"title": "Section 14: Least-Squares Approximations",
 		
 		"parent": "/teaching/yale/1180",
 		

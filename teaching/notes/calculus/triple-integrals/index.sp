@@ -107,7 +107,64 @@ $$
 
 @exc[setting up a triple integral][[
 
-	Let $R$ be the region lying above $z = x^2 + y$, below $z = 1$, and with $y \geq 0$. Set up the integral of $f(x, y, z) = z - 2y$ over $R$ in the orders $\d z\,\d y\,\d x$, $\d x\,\d y\,\d z$, and $\d y\,\d z\,\d x$. Which would you prefer to use to evaluate the integral?
+	Consider the region $R$ bounded by the inequalities $z \geq x$, $z \leq 2 - y$, $x \leq y^2$, $y \leq 1$, and $x \geq 0$, as shown.
+
+	### desmos tripleIntegralRegion
+
+	Set up $\iiint_R (x + y - z)\,\d V$ as an iterated integral in the following orders:
+
+	> a) $\d z\,\d y\,\d x$
+	> b) $\d z\,\d x\,\d y$
+	> c) $\d y\,\d z\,\d x$
+	> d) $\d x\,\d y\,\d z$
+
+	### solution
+
+	> a) Let's start with $\d z\,\d y\,\d x$: we're given the $z$ bounds, and looking from above, $\sqrt{x} \leq y \leq 1$, so the integral is
+
+	$$
+		\int_0^1 \int_{\sqrt{x}}^{1} \int_x^{2 - y} (x + y - z) \d z\,\d y\,\d x.
+	$$
+
+	> b) The order $\d z\,\d x\,\d y$ only requires us to change the order of integration of the outer two integrals:
+	
+	$$
+		\int_0^1 \int_0^{y^2} \int_x^{2 - y} (x + y - z) \d z\,\d x\,\d y.
+	$$
+
+	> c) Now for the other orders of integration. These require us to visualize a different shadow of the region: let's start with $\d y\,\d z\,\d x$. Here, $y$ is always bounded below by $y = \sqrt{x}$, but it is bounded above by two different functions: either $y = 1$ or $z = 2 - y$, so $y = 2 - z$.
+
+	The $y = 1$ bound applies whenever $z \leq 1$, and so we're going to have to split up the triple integral into two. The first is
+
+	$$
+		\int_0^1 \int_x^1 \int_{\sqrt{x}}^1 (x + y - z) \d y\,\d z\,\d x.
+	$$
+
+	For the second, the maximum value of $z$ is given by the intersection of $z = 2 - y$ with $y = \sqrt{x}$, so $z = 2 - \sqrt{x}$, so it is
+
+	$$
+		\int_0^1 \int_1^{2 - \sqrt{x}} \int_{\sqrt{x}}^{2 - z} (x + y - z) \d y\,\d z\,\d x,
+	$$
+
+	making the total triple integral
+
+	$$
+		\int_0^1 \int_x^1 \int_{\sqrt{x}}^1 (x + y - z) \d y\,\d z\,\d x + \int_0^1 \int_1^{2 - \sqrt{x}} \int_{\sqrt{x}}^{2 - z} (x + y - z) \d y\,\d z\,\d x.
+	$$
+
+	> d) Finally, this order asks us to treat $x$ as the moving variable. $x$ is always bounded below by $0$, but it is sometimes bounded above by $z = x$, so $x = z$, and sometimes by $x = y^2$. The boundary between the two is the curve given by the intersection of those surfaces, so $z = y^2$. We're integrating $\d x\,\d y\,\d z$, so we need to express the region's shadow in the $yz$-plane by expressing the bounds on $y$ in terms of $z$. Unfortunately, this comes with its own complication: while $y$ is always bounded below by $0$, it is bounded above by $y = 1$ when $z \leq 1$ and $y = 2 - z$ when $z \geq 1$. That means the outer integral must be split into two, and the $z \leq 1$ integral *also* needs to be split up, because the $x$ bounds change throughout. In total, our integral is
+
+	$$
+		& \int_0^1 \int_{z^2}^1 \int_0^z (x + y - z) \d x\,\d y\,\d z
+		+ & \int_0^1 \int_{0}^{z^2} \int_0^{y^2} (x + y - z) \d x\,\d y\,\d z
+		+ & \int_1^2 \int_{0}^{2 - z} \int_0^{y^2} (x + y - z) \d x\,\d y\,\d z.
+	$$
+
+###
+
+### exc "setting up a triple integral"
+
+	Let $R$ be the region lying above $z = x^2 + y$, below $z = 1$, and with $y \geq 0$. Set up the integral of $f(x, y, z) = z - 2y$ over $R$ in the order $\d z\,\d y\,\d x$.
 
 	@solution[[
 
@@ -118,20 +175,6 @@ $$
 		$$
 			\int_{-1}^1 \int_0^{1 - x^2}\!\! \int_{x^2 + y}^1 (z - 2y)\,\d z\,\d y\,\d x.
 		$$
-
-		For the integral taken $\d x\,\d y\,\d z$, we take the same fundamental approach, but this time start with the $yz$-plane. Now the smallest possible value of $z = x^2 + y$ given $y \geq 0$ is $z = 0$, so $z$ runs from $0$ to $1$. Solving for $y$ results in $y = z - x^2$, so the largest possible value of $y$ for a given $z$-value is $y = z$ (since $-x^2$ is maximized at $x = 0$), and therefore $y$ runs from $0$ to $z$. Finally, solving for $x$ in terms of $y$ and $z$ gives us the final bounds $x = \pm \sqrt{z - y}$, resulting in the integral
-
-		$$
-			\int_0^1 \!\! \int_0^z \!\! \int_{-\sqrt{z - y}}^{\sqrt{z - y}} (z - 2y)\,\d x\,\d y\,\d z.
-		$$
-
-		Finally, the $\d y\,\d z\,\d x$ integral starts in the $xz$-plane. We already know the $x$ bounds are $-1$ to $1$ from the first integral, and for the $z$ bounds, we also know that the upper one should be $1$. For the lower $z$ bound, we find the smallest $z = x^2 + y$ can be in terms of $x$, which is $x^2$, when $y = 0$. Finally, the $y$-values start at $0$ and end at $y = z - x^2$, so the integral is
-
-		$$
-			\int_{-1}^1 \int_{x^2}^1 \int_0^{z - x^2} (z - 2y)\,\d y\,\d z\,\d x.
-		$$
-
-		Of all of these, the first and the last look about equally preferable!
 	]]
 ]]
 
@@ -323,9 +366,9 @@ That approximation becomes better and better as all three side lengths limit to 
 
 ]]
 
-@exc[spherical coordinates][[
+@exc[graphs in spherical coordinates][[
 
-	1. What do the following graphs look like in spherical coordinates?
+	What do the following graphs look like in spherical coordinates?
 
 	- $\rho = 3$.
 
@@ -333,17 +376,49 @@ That approximation becomes better and better as all three side lengths limit to 
 
 	- $\theta = \frac{\pi}{4}$.
 
-	2. Let $R$ be the region above $\sqrt{x^2 + y^2 + z^2} + z = 1$ and below $x^2 + y^2 + z^2 = 1$. Set up the integral of $f(x, y, z) = 2x - z$ in spherical coordinates over $R$, but do not solve it.
+	@solution[[
+		These are a sphere, cone, and half plane, respectively. Toggle them all on to see!
 
-	3. Find the volume of the region below $x^2 + y^2 + z^2 = 4$, above $z = \sqrt{3x^2 + 3y^2}$, and with $y \geq 0$.
+		@desmos{sphericalGraphs}
+	]]
+]]
+
+@ex[an integral in spherical coordinates][[
+	
+	Find the volume of the region below $x^2 + y^2 + z^2 = 4$, above $z = \sqrt{3x^2 + 3y^2}$, and with $y \geq 0$.
+
+	The first surface is $\rho = 2$ in spherical coordinates, but the second is harder. Plugging in all three spherical expressions for $x$, $y$, and $z$ would work, but we can also write it as $z^2 = 3r^2$ in cylindrical coordinates, so that $\frac{r}{z} = \frac{1}{\sqrt{3}}$. Since $\tan\left( \varphi \right) = \frac{r}{z}$, we have
+
+	$$
+		\varphi = \arctan\left( \frac{1}{\sqrt{3}} \right) = \frac{\pi}{6}.
+	$$
+
+	Now we can set up the integral. Since we're above the cone $\varphi = \frac{\pi}{6}$, we want $0 \leq \varphi \leq \frac{\pi}{6}$. We have $0 \leq \rho \leq 2$, since $\rho$ can get all the way down to zero on that cone, and $0 \leq \theta \leq \pi$, since only those values have $y \geq 0$. Finally, if we want to find the volume, we want to integrate the function $1$. In total, the integral becomes
+
+	$$
+		\int_0^\pi \int_0^{\pi / 6} \int_0^2 1\,\rho^2\sin(\varphi)\,\d\rho\,\d\varphi\,\d\theta &= \int_0^\pi \int_0^{\pi / 6} \left. \left[ \frac{\rho^3}{3}\sin(\varphi) \right] \right|_0^2\d\varphi\,\d\theta
+
+		&= \int_0^\pi \int_0^{\pi / 6} \frac{8}{3}\sin(\varphi)\,\d\varphi\,\d\theta
+
+		&= \int_0^\pi \left. \left[ -\frac{8}{3}\cos(\varphi) \right] \right|_0^{\pi / 6}\d\theta
+
+		&= \int_0^\pi -\frac{8}{3} \left( \frac{\sqrt{3}}{2} - 1 \right)\d\theta
+
+		&= \frac{8\pi}{3} \left( 1 - \frac{\sqrt{3}}{2} \right).
+	$$
+
+	This region looks a little like an ice cream cone cut in half!
+
+	@desmos{iceCreamCone}
+]]
+
+@exc[an integral in spherical coordinates][[
+
+	Let $R$ be the region above $\sqrt{x^2 + y^2 + z^2} + z = 1$ and below $x^2 + y^2 + z^2 = 1$. Set up the integral of $f(x, y, z) = 2x - z$ in spherical coordinates over $R$, but do not solve it.
 
 	@solution[[
 
-		1. These are a sphere, cone, and half plane, respectively. Toggle them all on to see!
-
-		@desmos{sphericalGraphs}
-
-		2. The outer region is $\rho^2 = 1$, so $\rho = 1$, and the inner one is $\rho + \rho\cos(\varphi) = 1$. Solving for $\rho$,
+		The outer region is $\rho^2 = 1$, so $\rho = 1$, and the inner one is $\rho + \rho\cos(\varphi) = 1$. Solving for $\rho$,
 
 		$$
 			\rho = \frac{1}{1 + \cos(\varphi)}.
@@ -366,30 +441,6 @@ That approximation becomes better and better as all three side lengths limit to 
 		$$
 			\int_0^{2\pi} \int_0^{\pi / 2} \int_{1/(1 + \cos(\varphi))}^1 \left( 2\rho\sin(\varphi)\cos(\theta) - \rho\cos(\varphi) \right)\,\rho^2\sin(\varphi)\,\d\rho\,\d\varphi\,\d\theta.
 		$$
-
-		3. The first surface is $\rho = 2$ in spherical coordinates, but the second is harder. Plugging in all three spherical expressions for $x$, $y$, and $z$ would work, but we can also write it as $z^2 = 3r^2$ in cylindrical coordinates, so that $\frac{r}{z} = \frac{1}{\sqrt{3}}$. Since $\tan\left( \varphi \right) = \frac{r}{z}$, we have
-
-		$$
-			\varphi = \arctan\left( \frac{1}{\sqrt{3}} \right) = \frac{\pi}{6}.
-		$$
-
-		Now we can set up the integral. Since we're above the cone $\varphi = \frac{\pi}{6}$, we want $0 \leq \varphi \leq \frac{\pi}{6}$. We have $0 \leq \rho \leq 2$, since $\rho$ can get all the way down to zero on that cone, and $0 \leq \theta \leq \pi$, since only those values have $y \geq 0$. Finally, if we want to find the volume, we want to integrate the function $1$. In total, the integral becomes
-
-		$$
-			\int_0^\pi \int_0^{\pi / 6} \int_0^2 1\,\rho^2\sin(\varphi)\,\d\rho\,\d\varphi\,\d\theta &= \int_0^\pi \int_0^{\pi / 6} \left. \left[ \frac{\rho^3}{3}\sin(\varphi) \right] \right|_0^2\d\varphi\,\d\theta
-
-			&= \int_0^\pi \int_0^{\pi / 6} \frac{8}{3}\sin(\varphi)\,\d\varphi\,\d\theta
-
-			&= \int_0^\pi \left. \left[ -\frac{8}{3}\cos(\varphi) \right] \right|_0^{\pi / 6}\d\theta
-
-			&= \int_0^\pi -\frac{8}{3} \left( \frac{\sqrt{3}}{2} - 1 \right)\d\theta
-
-			&= \frac{8\pi}{3} \left( 1 - \frac{\sqrt{3}}{2} \right).
-		$$
-
-		This region looks a little like an ice cream cone cut in half!
-
-		@desmos{iceCreamCone}
 	]]
 ]]
 

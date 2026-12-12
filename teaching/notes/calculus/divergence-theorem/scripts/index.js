@@ -104,6 +104,52 @@ export default function()
 
 				{ latex: raw`z = 0 \{ x^2 + y^2 \leq 1 \}`, color: desmosColors.red, hidden: true },
 			]
-		}
+		},
+
+		cappedCylinder:
+		{
+			use3d: true,
+
+			options: {
+				showPlane3D: false,
+				translucentSurfaces: true,
+				worldRotation3D: [-0.76, 0.26, -0.6, -0.2, -0.97, -0.16, -0.62, 0, 0.78]
+			},
+
+			bounds: { xmin: -1.5, xmax: 1.5, ymin: -1.5, ymax: 1.5, zmin: -1.5, zmax: 1.5 },
+
+			expressions:
+			[
+				{ latex: raw`r = 1\{ 0 \leq z \leq 1 \}`, color: desmosColors.purple },
+				{ latex: raw`z = 0\{ 0 \leq r \leq 1 \}`, color: desmosColors.purple },
+			]
+		},
+
+		cappedCylinder2:
+		{
+			use3d: true,
+
+			options: {
+				showPlane3D: false,
+				translucentSurfaces: true,
+				worldRotation3D: [-0.76, 0.26, -0.6, -0.2, -0.97, -0.16, -0.62, 0, 0.78]
+			},
+
+			bounds: { xmin: -1.5, xmax: 1.5, ymin: -1.5, ymax: 1.5, zmin: -1.5, zmax: 1.5 },
+
+			expressions:
+			[
+				{ latex: raw`r = 1\{ 0 \leq z \leq 1 \}`, color: desmosColors.purple },
+				{ latex: raw`z = 0\{ 0 \leq r \leq 1 \}`, color: desmosColors.purple },
+
+				{ latex: raw`s(t) = (\cos(-t), \sin(-t), 1)`, secret: true },
+				{ latex: raw`s(t)`, color: desmosColors.blue, parametricDomain: { min: 0, max: "2\\pi" }, secret: true },
+
+				{ latex: raw`T = [\frac{\pi}{4}, \frac{3\pi}{4}, \frac{5\pi}{4}, \frac{7\pi}{4}]`, secret: true },
+				{ latex: raw`\vector(s(T), s(T) + 0.2\frac{s'(T)}{\left| s'(T) \right|})`, lineWidth: 10, color: desmosColors.blue, secret: true },
+
+				{ latex: raw`z = 1 \{ 0 \leq r \leq 1 \}`, color: desmosColors.red },
+			]
+		},
 	});
 }
