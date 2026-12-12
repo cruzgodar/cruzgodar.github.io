@@ -20,7 +20,7 @@ export class AppletControl
 	}
 }
 
-const expandAnimationTime = 1700;
+const expandAnimationTime = 170;
 
 const expandedControlBoxShadow = "0px 0px 12px 2px rgba(0, 0, 0, 0.25)";
 

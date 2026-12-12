@@ -1272,6 +1272,7 @@ body:has(#banner)
 	font-family: Menlo, Monaco, Consolas, monospace;
 	border-radius: 4px;
 
+	/* Keeps the element the same height when expanded, even if the font is shrunk. */
 	height: 19px;
 }
 
