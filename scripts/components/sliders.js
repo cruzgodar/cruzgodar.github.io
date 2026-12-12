@@ -472,7 +472,7 @@ export class NumberInput extends AppletInputControl
 			this.valueElement.value = this.value.toFixed(this.slider.precision);
 		}
 
-		this.valueElement.style.width = `${this.valueElement.value.length}ch`;
+		this.setValueElementFontSize();
 	}
 
 	
@@ -500,10 +500,34 @@ export class NumberInput extends AppletInputControl
 		}
 	}
 
+	setValueElementFontSize()
+	{
+		const valueElementMinWidth = 25;
+		const valueElementMaxWidth = 100;
+
+		// 8px due to 4px of horizontal padding, plus 2 for the extra amount we give for the cursor
+		// on iOS.
+		const valueElementExtraWidth = 10;
+
+		this.valueElement.style.fontSize = "100%";
+		this.valueElement.style.minWidth = "";
+		this.valueElement.style.width = `calc(${this.valueElement.value.length}ch + 2px)`;
+
+		const valueElementTextRequestedWidth = this.valueElement.getBoundingClientRect().width
+			- valueElementExtraWidth;
+
+		const valueElementTextPercentage = 100 * Math.min(
+			(valueElementMaxWidth - valueElementExtraWidth) / valueElementTextRequestedWidth,
+			1
+		);
+
+		this.valueElement.style.fontSize = `${valueElementTextPercentage}%`;
+		this.valueElement.style.minWidth = `${valueElementMinWidth - valueElementExtraWidth}px`;
+	}
+
 	onEditValueElement()
 	{
-		// The extra 2px leaves room for the cursor on iOS.
-		this.valueElement.style.width = `calc(${this.valueElement.value.length}ch + 2px)`;
+		this.setValueElementFontSize();
 
 		this.setValue({
 			value: parseFloat(this.valueElement.value || this.defaultValue),

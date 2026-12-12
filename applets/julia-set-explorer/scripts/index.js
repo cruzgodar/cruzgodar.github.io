@@ -13,7 +13,7 @@ export default function()
 		name: "Iterations",
 		value: 500,
 		min: 100,
-		max: 10000,
+		max: 100000000000,
 		snapPoints: [500, 1000, 2000],
 		exponential: true,
 		integer: true,

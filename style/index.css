@@ -1268,12 +1268,11 @@ body:has(#banner)
 	color: inherit;
 	text-align: inherit;
 
-	min-width: 15px;
 	margin-top: 2px;
 	font-family: Menlo, Monaco, Consolas, monospace;
 	border-radius: 4px;
 
-	max-width: 100px;
+	height: 19px;
 }
 
 .applet-input-control:not(.expanded) .applet-input-control-value
