@@ -41,7 +41,7 @@ let lastT = 0;
 
 
 // When the browser supports scroll-driven animations, the banner fade and card
-// expansion are left to CSS (see the banner-scroll-driven rules in index.css)
+// expansion are left to CSS (see the banner-scroll-driven rules in main.css)
 // instead of being written here every frame. That isn't about the cost of this
 // loop -- it's tiny -- but about its input: while the browser chrome animates
 // (iOS Safari collapsing its toolbar, for instance), scrollY only updates a few
