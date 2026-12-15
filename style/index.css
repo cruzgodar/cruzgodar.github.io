@@ -37,6 +37,9 @@
 
 :root
 {
+	/* Prevents auto dark themes from having an effect. */
+	color-scheme: only light;
+
 	--theme: 0;
 	--contrast: 0;
 
@@ -104,6 +107,15 @@
 	--safe-area-inset-bottom: env(safe-area-inset-bottom);
 	--safe-area-inset-left: env(safe-area-inset-left);
 	--safe-area-inset-right: env(safe-area-inset-right);
+}
+
+@media(prefers-color-scheme: dark)
+{
+	/* This will get set to 1 regardless, but this prevents a possible white flash. */
+	:root
+	{
+		--theme: 1;
+	}
 }
 
 html
