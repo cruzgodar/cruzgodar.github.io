@@ -3,10 +3,87 @@ import { addTemporaryListener } from "../src/main.js";
 import { siteSettings } from "../src/settings.js";
 import { clamp } from "../src/utils.js";
 
-// Includes both input elements and buttons
+// To avoid needing to manually construct the class for the parent elements,
+// which need their own logic, each AppletControl tries to construct its parent
+// and only succeeds if it's the first one to do so.
+const appletControlParentElements = new Map();
+
+export function resetAppletControlParentElements()
+{
+	for (const [, appletControlParentElement] of appletControlParentElements)
+	{
+		clearTimeout(appletControlParentElement.timeoutId);
+	}
+
+	appletControlParentElements.clear();
+}
+
+class AppletControlParentElement
+{
+	element;
+	timeoutId;
+
+	constructor(element)
+	{
+		this.element = element;
+
+		addTemporaryListener({
+			object: window,
+			event: "resize",
+			callback: () => this.onResize()
+		});
+
+		this.onResize();
+	}
+
+	onResize()
+	{
+		this.element.style.gridTemplateColumns = "";
+		this.element.style.width = "100%";
+
+		const columns = getComputedStyle(this.element).gridTemplateColumns
+			.replace(/\[[^\]]*\]/g, "")	// Strip line names, e.g. "[a] 100px [b]".
+			.trim();
+
+		const numColumns = (!columns || columns === "none") ? 0 : columns.split(/\s+/).length;
+
+		if (numColumns === 0)
+		{
+			this.timeoutId = setTimeout(this.onResize, 100);
+		}
+
+		const children = Array.from(this.element.children)
+			.filter(e => !e.classList.contains("expanded"));
+
+		const firstChildRect = children[0].getBoundingClientRect();
+		const lastChildRect = children[children.length - 1].getBoundingClientRect();
+
+		if (firstChildRect.top !== lastChildRect.top)
+		{
+			// The controls take up more than one row.
+			return;
+		}
+
+		const containerRect = this.element.getBoundingClientRect();
+
+		if (Math.abs(containerRect.width - (lastChildRect.right - firstChildRect.left)) < 10)
+		{
+			// The controls take up the full row.
+			return;
+		}
+
+		this.element.style.gridTemplateColumns = `repeat(${children.length}, 100px)`;
+		this.element.style.width = "fit-content";
+	}
+}
+
+
+
+// Includes both input elements and buttons.
 export class AppletControl
 {
 	element;
+	appletControlParentElement;
 	name;
 	disabled = false;
 	loaded;
@@ -17,8 +94,24 @@ export class AppletControl
 		this.element = element;
 		this.name = name;
 		this.loaded = new Promise(resolve => this.loadResolve = resolve);
+
+		const parentElement = this.element.parentElement;
+
+		if (appletControlParentElements.has(parentElement))
+		{
+			this.appletControlParentElement = appletControlParentElements.get(parentElement);
+		}
+
+		else
+		{
+			this.appletControlParentElement = new AppletControlParentElement(parentElement);
+
+			appletControlParentElements.set(parentElement, this.appletControlParentElement);
+		}
 	}
 }
+
+
 
 const expandAnimationTime = 170;
 
