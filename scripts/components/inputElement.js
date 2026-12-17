@@ -324,7 +324,7 @@ export class AppletInputControl extends AppletControl
 
 	async expand(animationTime = expandAnimationTime)
 	{
-		if (this.#isExpanded)
+		if (this.#isExpanded || expandedElements.size > 0)
 		{
 			return;
 		}
