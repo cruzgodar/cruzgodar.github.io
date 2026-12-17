@@ -84,6 +84,8 @@ export class AppletControl
 {
 	element;
 	appletControlParentElement;
+	// The previous sibling to the parent element. May be null.
+	canvasElement;
 	name;
 	disabled = false;
 	loaded;
@@ -108,10 +110,14 @@ export class AppletControl
 
 			appletControlParentElements.set(parentElement, this.appletControlParentElement);
 		}
+
+		this.canvasElement = parentElement.previousElementSibling;
 	}
 }
 
 
+
+const maxExpandedWidth = 500;
 
 const expandAnimationTime = 170;
 
@@ -322,6 +328,43 @@ export class AppletInputControl extends AppletControl
 		setTimeout(() => this.valueElement.select(), 0);
 	}
 
+	getExpandedLeftAndWidth()
+	{
+		// Figure out the left/right positioning.
+		const parentRect = this.appletControlParentElement.element.getBoundingClientRect();
+		const canvasRect = this.canvasElement !== null
+			? this.canvasElement.getBoundingClientRect()
+			: undefined;
+		
+		const expandedCenter = parentRect.left + parentRect.width / 2;
+
+		const expandedLeft = Math.max(
+			expandedCenter - maxExpandedWidth / 2,
+			Math.max(
+				// The window edge
+				16,
+				// The canvas edge, but only in landscape.
+				canvasRect && canvasRect.right <= parentRect.left
+					? canvasRect.right + 16
+					: -Infinity
+			)
+		);
+
+		const expandedRight = Math.min(
+			expandedCenter + maxExpandedWidth / 2,
+			// The window edge
+			window.innerWidth - 16
+		);
+
+		// Ensure the expansion is symmetric.
+		const expandedWidth = expandedRight - expandedLeft;
+
+		return [
+			expandedLeft,
+			expandedWidth,
+		];
+	}
+
 	async expand(animationTime = expandAnimationTime)
 	{
 		if (this.#isExpanded || expandedElements.size > 0)
@@ -381,11 +424,15 @@ export class AppletInputControl extends AppletControl
 		// Move the expanded rect beow the rest of the controls, including the 8px padding.
 		const expandedAppletControlTop = window.scrollY + controlContainerRect.bottom + 8;
 
+		const expandedLeftAndWidth = this.getExpandedLeftAndWidth();
+		
+
+
 		Object.assign(this.appletControlElement.style, {
 			position: "absolute",
 			top: `${expandedAppletControlTop}px`,
-			left: `${controlContainerRect.left}px`,
-			width: `${controlContainerRect.width}px`,
+			left: `${expandedLeftAndWidth[0]}px`,
+			width: `${expandedLeftAndWidth[1]}px`,
 			maxWidth: "none",
 			height: "auto",
 			margin: "0",
@@ -414,9 +461,9 @@ export class AppletInputControl extends AppletControl
 			.getBoundingClientRect().height;
 
 		// Move the name-value element to its final position.
-
+		// TODO: fix this
 		const nameValueElementFinalLeft = this.nameValueElement.getBoundingClientRect().left
-			- controlContainerRect.left;
+			- expandedLeftAndWidth[0];
 
 		const nameValueElementDistance = nameValueElementLeft - nameValueElementFinalLeft;
 
@@ -449,8 +496,8 @@ export class AppletInputControl extends AppletControl
 			},
 			{
 				top: `${expandedAppletControlTopClamped}px`,
-				left: `${controlContainerRect.left}px`,
-				width: `${controlContainerRect.width}px`,
+				left: `${expandedLeftAndWidth[0]}px`,
+				width: `${expandedLeftAndWidth[1]}px`,
 				height: `${expandedAppletControlHeight}px`,
 				boxShadow: expandedControlBoxShadow,
 				transform: "none",
@@ -688,12 +735,14 @@ export class AppletInputControl extends AppletControl
 			return;
 		}
 
+		const expandedLeftAndWidth = this.getExpandedLeftAndWidth();
+
 		const controlContainerRect = this.appletControlElement.parentElement
 			.getBoundingClientRect();
 
 		Object.assign(this.appletControlElement.style, {
-			left: `${controlContainerRect.left}px`,
-			width: `${controlContainerRect.width}px`,
+			left: `${expandedLeftAndWidth[0]}px`,
+			width: `${expandedLeftAndWidth[1]}px`,
 			height: "auto",
 		});
 

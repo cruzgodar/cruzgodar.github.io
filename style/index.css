@@ -1281,6 +1281,12 @@ body:has(#banner)
 	cursor: pointer;
 }
 
+.applet-input-control:not(.expanded) .applet-input-control-value::selection
+{
+	background: transparent;
+	color: inherit;
+}
+
 /* Hides the stepper in Chrome and Safari */
 .applet-input-control-value::-webkit-inner-spin-button,
 .applet-input-control-value::-webkit-outer-spin-button
