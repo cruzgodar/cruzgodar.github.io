@@ -5,7 +5,8 @@ import { clamp } from "../src/utils.js";
 
 const maxColumnsInLandscape = 3;
 const nonStretchyAppletControlSize = 120;
-const maxCanvasSize = 800;
+const maxCanvasSizePortrait = 800;
+const maxCanvasSizeLandscape = 1000;
 const minCanvasSize = 200;
 
 // To avoid needing to manually construct the class for the parent elements,
@@ -109,21 +110,23 @@ class AppletControlParentElement
 			return;
 		}
 
+		const margin = window.innerWidth >= 500 ? 64 : 32;
+
 		const inLandscape = window.innerWidth >= window.innerHeight;
 
 		const headerHeight = headerElement.getBoundingClientRect().height;
-		const maxLandscapeWidth = window.innerHeight - headerHeight - 32;
+		const maxLandscapeWidth = window.innerHeight - headerHeight - margin;
 
 		if (inLandscape)
 		{
-			this.canvasElement.style.maxWidth = `${clamp(maxLandscapeWidth, minCanvasSize, maxCanvasSize)}px`;
+			this.canvasElement.style.maxWidth = `${clamp(maxLandscapeWidth, minCanvasSize, maxCanvasSizeLandscape)}px`;
 			return;
 		}
 
 		const maxPortraitWidth = maxLandscapeWidth
 			- this.element.getBoundingClientRect().height - 100;
 
-		this.canvasElement.style.maxWidth = `${clamp(maxPortraitWidth, minCanvasSize, maxCanvasSize)}px`;
+		this.canvasElement.style.maxWidth = `${clamp(maxPortraitWidth, minCanvasSize, maxCanvasSizePortrait)}px`;
 	}
 }
 
