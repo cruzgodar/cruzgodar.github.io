@@ -541,7 +541,7 @@ function getIndexHTML(pageTitle, firstParagraphText)
 
 	<link rel="stylesheet" type="text/css" href="/style/wilson.min.css">
 	
-	<link id="INDEXCSS" rel="stylesheet" type="text/css" href="/style/index.min.css">
+	<link id="INDEXCSS" rel="stylesheet" type="text/css" href="/style/main.min.css">
 
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -596,7 +596,7 @@ function getIndexHTML(pageTitle, firstParagraphText)
 			const style = document.createElement("link");
 			style.setAttribute("rel", "stylesheet");
 			style.setAttribute("type", "text/css");
-			style.setAttribute("href", "/style/index.css");
+			style.setAttribute("href", "/style/main.css");
 
 			const oldStyle = document.head.querySelector("#INDEXCSS");
 			oldStyle.before(style);
