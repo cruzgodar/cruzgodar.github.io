@@ -541,7 +541,7 @@ function getIndexHTML(pageTitle, firstParagraphText)
 
 	<link rel="stylesheet" type="text/css" href="/style/wilson.min.css">
 	
-	<link rel="stylesheet" type="text/css" href="/style/main.min.css">
+	<link id="INDEXCSS" rel="stylesheet" type="text/css" href="/style/main.min.css">
 
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
