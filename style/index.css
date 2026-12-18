@@ -1170,7 +1170,6 @@ body:has(#banner)
 #canvas-and-controls > *:first-child
 {
 	width: 100%;
-	max-width: 65vh;
 }
 
 .applet-controls
@@ -1189,11 +1188,6 @@ body:has(#banner)
 	#canvas-and-controls
 	{
 		flex-direction: row;
-	}
-
-	#canvas-and-controls > *:first-child
-	{
-		max-width: 75vh;
 	}
 
 	.applet-controls

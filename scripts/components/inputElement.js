@@ -5,6 +5,8 @@ import { clamp } from "../src/utils.js";
 
 const maxColumnsInLandscape = 3;
 const nonStretchyAppletControlSize = 120;
+const maxCanvasSize = 800;
+const minCanvasSize = 200;
 
 // To avoid needing to manually construct the class for the parent elements,
 // which need their own logic, each AppletControl tries to construct its parent
@@ -23,12 +25,17 @@ export function resetAppletControlParentElements()
 
 class AppletControlParentElement
 {
+	// The previous sibling. May be null.
+	canvasElement;
+
 	element;
 	timeoutId;
 
 	constructor(element)
 	{
 		this.element = element;
+
+		this.canvasElement = this.element.previousElementSibling;
 
 		addTemporaryListener({
 			object: window,
@@ -40,6 +47,12 @@ class AppletControlParentElement
 	}
 
 	onResize()
+	{
+		this.updateAppletControlElement();
+		this.updateCanvasElement();
+	}
+
+	updateAppletControlElement()
 	{
 		const inLandscape = window.innerWidth >= window.innerHeight;
 
@@ -88,6 +101,30 @@ class AppletControlParentElement
 		this.element.style.gridTemplateColumns = `repeat(${children.length}, ${nonStretchyAppletControlSize}px)`;
 		this.element.style.width = "fit-content";
 	}
+
+	updateCanvasElement()
+	{
+		if (!this.canvasElement)
+		{
+			return;
+		}
+
+		const inLandscape = window.innerWidth >= window.innerHeight;
+
+		const headerHeight = headerElement.getBoundingClientRect().height;
+		const maxLandscapeWidth = window.innerHeight - headerHeight - 32;
+
+		if (inLandscape)
+		{
+			this.canvasElement.style.maxWidth = `${clamp(maxLandscapeWidth, minCanvasSize, maxCanvasSize)}px`;
+			return;
+		}
+
+		const maxPortraitWidth = maxLandscapeWidth
+			- this.element.getBoundingClientRect().height - 100;
+
+		this.canvasElement.style.maxWidth = `${clamp(maxPortraitWidth, minCanvasSize, maxCanvasSize)}px`;
+	}
 }
 
 
@@ -97,8 +134,6 @@ export class AppletControl
 {
 	element;
 	appletControlParentElement;
-	// The previous sibling to the parent element. May be null.
-	canvasElement;
 	name;
 	disabled = false;
 	loaded;
@@ -123,8 +158,6 @@ export class AppletControl
 
 			appletControlParentElements.set(parentElement, this.appletControlParentElement);
 		}
-
-		this.canvasElement = parentElement.previousElementSibling;
 	}
 }
 
@@ -347,8 +380,8 @@ export class AppletInputControl extends AppletControl
 
 		// Figure out the left/right positioning.
 		const parentRect = this.appletControlParentElement.element.getBoundingClientRect();
-		const canvasRect = this.canvasElement !== null
-			? this.canvasElement.getBoundingClientRect()
+		const canvasRect = this.appletControlParentElement.canvasElement !== null
+			? this.appletControlParentElement.canvasElement.getBoundingClientRect()
 			: undefined;
 		
 		const expandedCenter = parentRect.left + parentRect.width / 2;
