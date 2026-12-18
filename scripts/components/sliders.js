@@ -1,5 +1,5 @@
 import { addHoverEvent } from "../src/hoverEvents.js";
-import { addStyle, addTemporaryListener } from "../src/main.js";
+import { addStyle, addTemporaryListener, addTemporaryParam } from "../src/main.js";
 import { setPersistedState } from "../src/navigation.js";
 import { animate, clamp } from "../src/utils.js";
 import { AppletInputControl, appletControlEasing } from "./inputElement.js";
@@ -8,6 +8,8 @@ const thumbWidth = 24;
 
 export class Slider
 {
+	appletControlId;
+
 	#proportion;
 	value;
 	min;
@@ -62,6 +64,8 @@ export class Slider
 		{
 			throw new Error("Cannot find slider elements");
 		}
+
+
 
 		this.exponentialMode = exponentialMode;
 		this.integerMode = integerMode;
@@ -151,35 +155,6 @@ export class Slider
 		});
 
 		this.addTickMarks();
-
-
-
-		// setTimeout(() =>
-		// {
-		// 	if (this.persistState)
-		// 	{
-		// 		const value = new URLSearchParams(window.location.search).get(this.element.id);
-				
-		// 		if (value)
-		// 		{
-		// 			this.setValue(parseFloat(decodeURIComponent(value)), true);
-		// 		}
-
-		// 		else
-		// 		{
-		// 			this.setValue(this.value);
-		// 		}
-
-		// 		addTemporaryParam(this.element.id);
-		// 	}
-
-		// 	else
-		// 	{
-		// 		this.setValue(this.value);
-		// 	}
-
-		// 	this.loadResolve();
-		// }, 50);
 	}
 
 
@@ -317,8 +292,6 @@ export class Slider
 		{
 			this.onReleaseThumb();
 
-			this.updatePersistedState();
-
 			this.onRelease();
 		}
 	}
@@ -348,14 +321,6 @@ export class Slider
 		{
 			const left = proportion * usableWidth + (thumbWidth + 5) / 2 - 2.5 / 2;
 			tickElement.style.left = `${left}px`;
-		}
-	}
-
-	updatePersistedState()
-	{
-		if (this.persistState)
-		{
-			setPersistedState({ [this.element.id]: this.value });
 		}
 	}
 
@@ -423,6 +388,7 @@ export class NumberInput extends AppletInputControl
 		});
 
 		this.slider = new Slider({
+			appletControlId: this.id,
 			containerElement: this.appletControlElement.querySelector(".slider-container"),
 			trackElement: this.appletControlElement.querySelector(".slider-track"),
 			thumbElement: this.appletControlElement.querySelector(".slider-thumb"),
@@ -441,10 +407,37 @@ export class NumberInput extends AppletInputControl
 			this.slider.integerMode ? "numeric" : "decimal"
 		);
 
-		this.setValue({
-			value: this.value,
-			callOnInput: false,
-		});
+		
+
+		if (this.persistState)
+		{
+			const value = new URLSearchParams(window.location.search).get(this.id);
+			
+			if (value)
+			{
+				this.setValue({
+					value: decodeURIComponent(value)
+				});
+			}
+
+			else
+			{
+				this.setValue({
+					value: this.value,
+					callOnInput: false,
+				});
+			};
+
+			addTemporaryParam(this.id);
+		}
+
+		else
+		{
+			this.setValue({
+				value: this.value,
+				callOnInput: false,
+			});
+		};
 	}
 
 	onDragSlider()
@@ -458,6 +451,11 @@ export class NumberInput extends AppletInputControl
 	onReleaseSlider()
 	{
 		this.onEnter();
+
+		if (this.persistState)
+		{
+			setPersistedState({ [this.id]: this.slider.value });
+		}
 	}
 
 	updateValueElement()
@@ -534,6 +532,11 @@ export class NumberInput extends AppletInputControl
 			callOnInput: true,
 			updateValueElement: false,
 		});
+
+		if (this.persistState)
+		{
+			setPersistedState({ [this.id]: this.slider.value });
+		}
 	}
 
 

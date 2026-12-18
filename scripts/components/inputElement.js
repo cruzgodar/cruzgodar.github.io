@@ -191,6 +191,7 @@ export function resetExpandedAppletControls()
 
 export class AppletInputControl extends AppletControl
 {
+	id;
 	appletControlElement;
 
 	nameElement;
@@ -213,12 +214,15 @@ export class AppletInputControl extends AppletControl
 	#boundOnPointerdown;
 	#boundOnKeydown;
 
+	persistState;
+
 	constructor({
 		element,
 		name,
 		value,
 		onInput = () => {},
 		onEnter = () => {},
+		persistState = true,
 		appletControlElement
 	}) {
 		super({ element, name });
@@ -226,7 +230,11 @@ export class AppletInputControl extends AppletControl
 		this.onInput = onInput;
 		this.onEnter = onEnter;
 
+		this.persistState = persistState;
+
 		this.appletControlElement = appletControlElement;
+
+		this.id = this.appletControlElement.getAttribute("data-control-id");
 		this.valueElement = this.appletControlElement.querySelector(".applet-input-control-value");
 		this.nameElement = this.appletControlElement.querySelector(".applet-input-control-name");
 
