@@ -3,6 +3,9 @@ import { addTemporaryListener } from "../src/main.js";
 import { siteSettings } from "../src/settings.js";
 import { clamp } from "../src/utils.js";
 
+const maxColumnsInLandscape = 3;
+const nonStretchyAppletControlSize = 120;
+
 // To avoid needing to manually construct the class for the parent elements,
 // which need their own logic, each AppletControl tries to construct its parent
 // and only succeeds if it's the first one to do so.
@@ -38,6 +41,8 @@ class AppletControlParentElement
 
 	onResize()
 	{
+		const inLandscape = window.innerWidth >= window.innerHeight;
+
 		this.element.style.gridTemplateColumns = "";
 		this.element.style.width = "100%";
 
@@ -58,6 +63,14 @@ class AppletControlParentElement
 		const firstChildRect = children[0].getBoundingClientRect();
 		const lastChildRect = children[children.length - 1].getBoundingClientRect();
 
+		if (inLandscape && numColumns > maxColumnsInLandscape)
+		{
+			this.element.style.gridTemplateColumns = `repeat(${maxColumnsInLandscape}, ${nonStretchyAppletControlSize}px)`;
+			this.element.style.width = "fit-content";
+
+			return;
+		}
+
 		if (firstChildRect.top !== lastChildRect.top)
 		{
 			// The controls take up more than one row.
@@ -72,7 +85,7 @@ class AppletControlParentElement
 			return;
 		}
 
-		this.element.style.gridTemplateColumns = `repeat(${children.length}, 100px)`;
+		this.element.style.gridTemplateColumns = `repeat(${children.length}, ${nonStretchyAppletControlSize}px)`;
 		this.element.style.width = "fit-content";
 	}
 }
@@ -117,7 +130,7 @@ export class AppletControl
 
 
 
-const maxExpandedWidth = 500;
+const maxExpandedWidth = 425;
 
 const expandAnimationTime = 170;
 
@@ -330,6 +343,8 @@ export class AppletInputControl extends AppletControl
 
 	getExpandedLeftAndWidth()
 	{
+		const margin = window.innerWidth >= 500 ? 32 : 16;
+
 		// Figure out the left/right positioning.
 		const parentRect = this.appletControlParentElement.element.getBoundingClientRect();
 		const canvasRect = this.canvasElement !== null
@@ -342,10 +357,10 @@ export class AppletInputControl extends AppletControl
 			expandedCenter - maxExpandedWidth / 2,
 			Math.max(
 				// The window edge
-				16,
+				margin,
 				// The canvas edge, but only in landscape.
 				canvasRect && canvasRect.right <= parentRect.left
-					? canvasRect.right + 16
+					? canvasRect.right + margin
 					: -Infinity
 			)
 		);
@@ -353,14 +368,15 @@ export class AppletInputControl extends AppletControl
 		const expandedRight = Math.min(
 			expandedCenter + maxExpandedWidth / 2,
 			// The window edge
-			window.innerWidth - 16
+			window.innerWidth - margin
 		);
 
 		// Ensure the expansion is symmetric.
-		const expandedWidth = expandedRight - expandedLeft;
+		const expandedX = Math.min(expandedRight - expandedCenter, expandedCenter - expandedLeft);
+		const expandedWidth = 2 * expandedX;
 
 		return [
-			expandedLeft,
+			expandedCenter - expandedX,
 			expandedWidth,
 		];
 	}
