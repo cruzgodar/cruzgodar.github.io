@@ -6,7 +6,7 @@ import { clamp } from "../src/utils.js";
 const maxColumnsInLandscape = 3;
 const nonStretchyAppletControlSize = 120;
 const maxCanvasSizePortrait = 800;
-const maxCanvasSizeLandscape = 1000;
+const maxCanvasSizeLandscape = 800;
 const minCanvasSize = 200;
 
 // To avoid needing to manually construct the class for the parent elements,
