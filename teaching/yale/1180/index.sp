@@ -66,7 +66,9 @@ Welcome to Math 1180! We'll use this page for all of the homework and any other 
 	{ url: "exams/practice-midterm-2-solutions/practice-midterm-2-solutions.pdf", name: "Practice Midterm 2 Solutions" },
 	{ url: "exams/midterm-2-solutions/midterm-2-solutions.pdf", name: "Midterm 2 Solutions" },
 
-	{ url: "exams/practice-final/practice-final.pdf", name: "Practice Final" },
+	{ url: "exams/final-note-sheet/final-note-sheet.pdf", name: "Final Exam Formula Sheet" },
+	{ url: "exams/practice-final/practice-final.pdf", name: "Practice Final Exam" },
+	{ url: "exams/practice-final-solutions/practice-final-solutions.pdf", name: "Practice Final Exam Solutions" },
 ])
 
 @externalCard{homework-1}
