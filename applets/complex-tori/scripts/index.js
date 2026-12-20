@@ -1,6 +1,6 @@
+import { Slider } from "../../../scripts/components/numberInput.js";
 import { ComplexMaps } from "../../complex-maps/scripts/class.js";
 import { EllipticCurve } from "./class.js";
-import { Slider } from "/scripts/components/sliders.js";
 import { TextBox } from "/scripts/components/textBoxes.js";
 import { $ } from "/scripts/src/main.js";
 

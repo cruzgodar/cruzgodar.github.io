@@ -203,7 +203,7 @@ export class AppletInputControl extends AppletControl
 
 	value;
 	defaultValue;
-	focusValueOnTouch = false;
+	focusValueOnTouch = () => false;
 
 	onInput;
 	onEnter;
@@ -335,7 +335,7 @@ export class AppletInputControl extends AppletControl
 				this.#isExpanded
 				&& !this.#isAnimating
 				&& this.#lastPointerType === "touch"
-				&& this.focusValueOnTouch
+				&& this.focusValueOnTouch()
 			) {
 				this.focusEntireValueElement();
 			}
@@ -380,7 +380,7 @@ export class AppletInputControl extends AppletControl
 
 	focusEntireValueElement()
 	{
-		this.valueElement.focus();
+		this.valueElement.focus({ preventScroll: true });
 
 		setTimeout(() => this.valueElement.select(), 0);
 	}
@@ -520,8 +520,6 @@ export class AppletInputControl extends AppletControl
 		const expandedAppletControlHeight = this.appletControlElement
 			.getBoundingClientRect().height;
 
-		// Move the name-value element to its final position.
-		// TODO: fix this
 		const nameValueElementFinalLeft = this.nameValueElement.getBoundingClientRect().left
 			- expandedLeftAndWidth[0];
 

@@ -1,3 +1,4 @@
+import { Slider } from "../../../scripts/components/numberInput.js";
 import { ThurstonGeometries, rotateVectors } from "./class.js";
 import { E3Rooms } from "./geometries/e3.js";
 import { H2xERooms } from "./geometries/h2xe.js";
@@ -10,7 +11,6 @@ import { SL2RRooms } from "./geometries/sl2r.js";
 import { SolRooms } from "./geometries/sol.js";
 import { DownloadHighResButton, ToggleButton } from "/scripts/components/buttons.js";
 import { Dropdown } from "/scripts/components/dropdowns.js";
-import { Slider } from "/scripts/components/sliders.js";
 import { TextBox } from "/scripts/components/textBoxes.js";
 import { equalizeAppletColumns } from "/scripts/src/layout.js";
 import { $, $$ } from "/scripts/src/main.js";

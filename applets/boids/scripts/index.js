@@ -1,6 +1,6 @@
+import { Slider } from "../../../scripts/components/numberInput.js";
 import { Boids } from "./class.js";
 import { DownloadButton } from "/scripts/components/buttons.js";
-import { Slider } from "/scripts/components/sliders.js";
 import { TextBox } from "/scripts/components/textBoxes.js";
 import { $ } from "/scripts/src/main.js";
 

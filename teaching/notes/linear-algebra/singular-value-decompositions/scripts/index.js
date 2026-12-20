@@ -1,6 +1,6 @@
+import { Slider } from "../../../../../scripts/components/numberInput.js";
 import { eigendata, numPixels, numVectors, uAlphas } from "./data.js";
 import { VSingularValues, VU, VW } from "./vData.js";
-import { Slider } from "/scripts/components/sliders.js";
 import { $ } from "/scripts/src/main.js";
 import { WilsonCPU } from "/scripts/wilson.js";
 

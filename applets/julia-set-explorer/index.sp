@@ -27,7 +27,7 @@ again. The function will flip-flop between those two numbers forever, and what's
 
 	@controls({
 		"num-iterations": "number",
-		"num-iterations-2": "number",
+		"num-iterations-2": "string",
 		"num-iterations-3": "number"
 	})
 </div>

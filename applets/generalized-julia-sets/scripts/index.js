@@ -1,14 +1,14 @@
+import { Slider } from "../../../scripts/components/numberInput.js";
+import { Textarea } from "../../../scripts/components/stringInput.js";
 import { JuliaSetExplorer } from "/applets/julia-set-explorer/scripts/class.js";
 import { getRandomGlsl } from "/scripts/applets/applet.js";
 import {
-	DownloadHighResButton,
-	GenerateButton,
-	ToggleButton
+    DownloadHighResButton,
+    GenerateButton,
+    ToggleButton
 } from "/scripts/components/buttons.js";
 import { Checkbox } from "/scripts/components/checkboxes.js";
 import { Dropdown } from "/scripts/components/dropdowns.js";
-import { Slider } from "/scripts/components/sliders.js";
-import { Textarea } from "/scripts/components/textareas.js";
 import { TextBox } from "/scripts/components/textBoxes.js";
 import { changeOpacity } from "/scripts/src/animation.js";
 import { $ } from "/scripts/src/main.js";

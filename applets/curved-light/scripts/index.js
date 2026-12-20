@@ -1,8 +1,8 @@
+import { Slider } from "../../../scripts/components/numberInput.js";
 import { CurvedLight } from "./class.js";
 import { DownloadHighResButton } from "/scripts/components/buttons.js";
 import { Checkbox } from "/scripts/components/checkboxes.js";
 import { Dropdown } from "/scripts/components/dropdowns.js";
-import { Slider } from "/scripts/components/sliders.js";
 import { TextBox } from "/scripts/components/textBoxes.js";
 import { $, $$ } from "/scripts/src/main.js";
 import { animate } from "/scripts/src/utils.js";

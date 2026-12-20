@@ -1,3 +1,4 @@
+import { Slider } from "../../../scripts/components/numberInput.js";
 import { GameOfLife } from "./class.js";
 import { acorn } from "./startingStates/acorn.js";
 import { expansion } from "./startingStates/expansion.js";
@@ -12,7 +13,6 @@ import { verticalLine } from "./startingStates/verticalLine.js";
 import { Button, DownloadButton } from "/scripts/components/buttons.js";
 import { Checkbox } from "/scripts/components/checkboxes.js";
 import { Dropdown } from "/scripts/components/dropdowns.js";
-import { Slider } from "/scripts/components/sliders.js";
 import { TextBox } from "/scripts/components/textBoxes.js";
 import { $ } from "/scripts/src/main.js";
 

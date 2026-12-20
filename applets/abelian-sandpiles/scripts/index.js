@@ -1,7 +1,7 @@
+import { Slider } from "../../../scripts/components/numberInput.js";
 import { AbelianSandpiles } from "./class.js";
 import { DownloadButton, GenerateButton } from "/scripts/components/buttons.js";
 import { Dropdown } from "/scripts/components/dropdowns.js";
-import { Slider } from "/scripts/components/sliders.js";
 import { TextBox } from "/scripts/components/textBoxes.js";
 import { $ } from "/scripts/src/main.js";
 

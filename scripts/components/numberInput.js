@@ -416,7 +416,7 @@ export class NumberInput extends AppletInputControl
 			if (value)
 			{
 				this.setValue({
-					value: decodeURIComponent(value)
+					value: parseFloat(decodeURIComponent(value))
 				});
 			}
 

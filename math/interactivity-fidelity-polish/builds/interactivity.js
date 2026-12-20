@@ -1,5 +1,5 @@
+import { Slider } from "../../../scripts/components/numberInput.js";
 import { VoronoiDiagrams } from "/applets/voronoi-diagrams/scripts/class.js";
-import { Slider } from "/scripts/components/sliders.js";
 
 let applet;
 

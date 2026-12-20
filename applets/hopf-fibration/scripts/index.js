@@ -1,7 +1,7 @@
+import { Slider } from "../../../scripts/components/numberInput.js";
 import { HopfFibration } from "./class.js";
 import { Button, ToggleButton } from "/scripts/components/buttons.js";
 import { Checkbox } from "/scripts/components/checkboxes.js";
-import { Slider } from "/scripts/components/sliders.js";
 import { TextBox } from "/scripts/components/textBoxes.js";
 import { $ } from "/scripts/src/main.js";
 

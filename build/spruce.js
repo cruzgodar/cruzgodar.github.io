@@ -248,12 +248,11 @@ function number(id)
 function string(id)
 {
 	return /* html */`
-		<div class="text-field-container">
-			<div class="textarea-wrapper">
-				<textarea cols="16" rows="4" name="${id}Textarea" id="${id}-textarea" class="text-field" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
-				<div class="textarea-overlay"></div>
+		<div id="${id}-input" data-control-id="${id}" class="applet-input-control">
+			<div class="name-value">
+				<div id="${id}-name" class="applet-input-control-name"></div>
+				<div id="${id}-value" class="applet-input-control-value">
 			</div>
-			<p class="body-text" style="text-align: center"></p>
 		</div>
 	`;
 }

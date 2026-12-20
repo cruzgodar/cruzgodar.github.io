@@ -1,7 +1,7 @@
+import { Textarea } from "../../../scripts/components/stringInput.js";
 import { ComplexMaps } from "./class.js";
 import { DownloadHighResButton, GenerateButton } from "/scripts/components/buttons.js";
 import { Dropdown } from "/scripts/components/dropdowns.js";
-import { Textarea } from "/scripts/components/textareas.js";
 import { TextBox } from "/scripts/components/textBoxes.js";
 import { $ } from "/scripts/src/main.js";
 

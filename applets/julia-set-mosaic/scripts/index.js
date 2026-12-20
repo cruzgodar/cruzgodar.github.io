@@ -1,6 +1,6 @@
+import { Slider } from "../../../scripts/components/numberInput.js";
 import { JuliaSetMosaic } from "./class.js";
 import { DownloadHighResButton } from "/scripts/components/buttons.js";
-import { Slider } from "/scripts/components/sliders.js";
 import { TextBox } from "/scripts/components/textBoxes.js";
 import { $ } from "/scripts/src/main.js";
 
