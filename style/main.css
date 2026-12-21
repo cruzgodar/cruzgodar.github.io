@@ -1278,6 +1278,8 @@ body:has(#banner)
 {
 	appearance: textfield; /* hides the stepper in Firefox */
 	resize: none;
+	/* Scrollbars shouldn't ever appear, but this is just to be safe. */
+	overflow: hidden;
 	-webkit-appearance: none;
 	margin: 0;
 	padding: 0;
@@ -1287,9 +1289,9 @@ body:has(#banner)
 	box-shadow: none;
 	font: inherit;
 	color: inherit;
-	text-align: inherit;
 	line-height: 19px;
 	caret-color: var(--high-contrast);
+	word-break: break-all;
 
 	margin-top: 4px;
 	font-family: Menlo, Monaco, Consolas, monospace;
@@ -1300,6 +1302,10 @@ body:has(#banner)
 
 	/* Makes the empty state a square. */
 	min-width: 15px;
+
+	letter-spacing: normal;
+	text-align: inherit;
+	tab-size: 4;
 }
 
 .applet-input-control-value-overlay
@@ -1314,9 +1320,20 @@ body:has(#banner)
 
 	line-height: 19px;
 
+	min-width: 15px;
+
 	pointer-events: none;
 
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+	word-break: break-all;
+	
+	font-size: inherit;
 	font-family: Menlo, Monaco, Consolas, monospace;
+
+	letter-spacing: normal;
+	text-align: inherit;
+	tab-size: 4;
 }
 
 .applet-input-control:not(.expanded) .applet-input-control-value

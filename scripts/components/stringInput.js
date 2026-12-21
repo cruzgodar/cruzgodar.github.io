@@ -98,8 +98,14 @@ export class StringInput extends AppletInputControl
 	onEditValueElement()
 	{
 		this.setValue({
-			value: this.valueElement.value || this.defaultValue,
+			value: this.valueElement.value,
+			callOnInput: false,
 		});
+
+		// Ensures the default value takes effect, but not visually.
+		this.value = this.value || this.defaultValue;
+
+		this.onInput();
 
 		if (this.persistState)
 		{
@@ -163,7 +169,11 @@ export class StringInput extends AppletInputControl
 
 	beforeContract()
 	{
-		
+		this.setValue({
+			value: this.value || this.defaultValue,
+			callOnInput: false,
+			updateValueElement: true,
+		});
 	}
 
 	resetToContractedState()
