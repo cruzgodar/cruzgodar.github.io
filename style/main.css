@@ -1289,6 +1289,7 @@ body:has(#banner)
 	color: inherit;
 	text-align: inherit;
 	line-height: 19px;
+	caret-color: var(--high-contrast);
 
 	margin-top: 4px;
 	font-family: Menlo, Monaco, Consolas, monospace;
@@ -1303,14 +1304,19 @@ body:has(#banner)
 
 .applet-input-control-value-overlay
 {
-	width: 100%;
-	height: 100%;
+	position: absolute;
+	top: 0;
+	left: 0;
+
+	margin-top: 4px;
+	padding: 0;
+	border-radius: 4px;
+
+	line-height: 19px;
 
 	pointer-events: none;
 
-	margin-top: 2px;
 	font-family: Menlo, Monaco, Consolas, monospace;
-	border-radius: 4px;
 }
 
 .applet-input-control:not(.expanded) .applet-input-control-value

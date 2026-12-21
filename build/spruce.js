@@ -252,7 +252,7 @@ function string(id)
 			<div class="name-value">
 				<div id="${id}-name" class="applet-input-control-name"></div>
 				<div class="applet-input-control-value-container">
-					<textarea id="${id}-value" class="applet-input-control-value" enterkeyhint="done"></textarea>
+					<textarea id="${id}-value" class="applet-input-control-value" enterkeyhint="done" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
 					<div class="applet-input-control-value-overlay"></div>
 				</div>
 			</div>

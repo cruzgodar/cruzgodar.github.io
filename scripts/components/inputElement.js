@@ -172,10 +172,10 @@ const expandAnimationTime = 170;
 
 const expandedControlBoxShadow = "0px 0px 12px 2px rgba(0, 0, 0, 0.25)";
 
-const valueElementBoxShadow = "0px 0px 4px 0px inset rgba(0, 0, 0, calc(1 - var(--theme)))";
-const valueElementBoxShadowOff = "0px 0px 4px 0px inset rgba(0, 0, 0, 0)";
-const valueElementOutline = "1px solid rgba(255, 255, 255, var(--theme))";
-const valueElementOutlineOff = "1px solid rgba(255, 255, 255, 0)";
+export const valueElementBoxShadow = "0px 0px 4px 0px inset rgba(0, 0, 0, calc(1 - var(--theme)))";
+export const valueElementBoxShadowOff = "0px 0px 4px 0px inset rgba(0, 0, 0, 0)";
+export const valueElementOutline = "1px solid rgba(255, 255, 255, var(--theme))";
+export const valueElementOutlineOff = "1px solid rgba(255, 255, 255, 0)";
 
 export const appletControlEasing = "cubic-bezier(0.5, 1, 0.75, 1)";
 
@@ -204,6 +204,7 @@ export class AppletInputControl extends AppletControl
 	value;
 	defaultValue;
 	focusValueOnTouch = false;
+	selectEntireValueOnFocus = true;
 
 	onInput;
 	onEnter;
@@ -384,7 +385,10 @@ export class AppletInputControl extends AppletControl
 	{
 		this.valueElement.focus({ preventScroll: true });
 
-		setTimeout(() => this.valueElement.select(), 0);
+		if (this.selectEntireValueOnFocus)
+		{
+			setTimeout(() => this.valueElement.select(), 0);
+		}
 	}
 
 	getExpandedLeftAndWidth()
