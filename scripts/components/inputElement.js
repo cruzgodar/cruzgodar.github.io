@@ -204,9 +204,6 @@ export class AppletInputControl extends AppletControl
 	value;
 	defaultValue;
 
-	// When true, expanding with a touch event focuses the value element.
-	focusValueOnTouchExpand = false;
-
 	// When true, focusing the value element selects the whole thing.
 	selectEntireValueOnFocus = true;
 
@@ -306,7 +303,7 @@ export class AppletInputControl extends AppletControl
 			{
 				if (document.startViewTransition && siteSettings.reduceMotion)
 				{
-					const transition = document.startViewTransition(() =>
+					document.startViewTransition(() =>
 					{
 						for (const [, data] of expandedElements)
 						{
@@ -320,37 +317,15 @@ export class AppletInputControl extends AppletControl
 					{
 						this.focusValueElement(true);
 					}
-
-					else if (this.focusValueOnTouchExpand)
-					{
-						const proxy = this.focusProxyElement();
-						
-						transition.finished.then(() =>
-						{
-							this.focusValueElement(false);
-							proxy.remove();
-						});
-					}
 				}
 
 				else
 				{
-					const expandPromise = this.expand();
+					this.expand();
 
 					if (this.#lastPointerType === "mouse")
 					{
 						this.focusValueElement(true);
-					}
-
-					else if (this.focusValueOnTouchExpand)
-					{
-						const proxy = this.focusProxyElement();
-
-						expandPromise.then(() =>
-						{
-							this.focusValueElement(false);
-							proxy.remove();
-						});
 					}
 				}
 			}

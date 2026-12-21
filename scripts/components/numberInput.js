@@ -365,8 +365,6 @@ export class NumberInput extends AppletInputControl
 	#nameValueElementDistance;
 	#nameValueElementLeft;
 
-	focusValueOnTouchExpand = false;
-
 	constructor({
 		element,
 		name,
