@@ -251,7 +251,10 @@ function string(id)
 		<div id="${id}-input" data-control-id="${id}" class="applet-input-control">
 			<div class="name-value">
 				<div id="${id}-name" class="applet-input-control-name"></div>
-				<div id="${id}-value" class="applet-input-control-value"></div>
+				<div class="applet-input-control-value-container">
+					<textarea id="${id}-value" class="applet-input-control-value" enterkeyhint="done"></textarea>
+					<div class="applet-input-control-value-overlay"></div>
+				</div>
 			</div>
 		</div>
 	`;

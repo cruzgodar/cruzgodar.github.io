@@ -203,7 +203,7 @@ export class AppletInputControl extends AppletControl
 
 	value;
 	defaultValue;
-	focusValueOnTouch = () => false;
+	focusValueOnTouch = false;
 
 	onInput;
 	onEnter;
@@ -337,7 +337,7 @@ export class AppletInputControl extends AppletControl
 				this.#isExpanded
 				&& !this.#isAnimating
 				&& this.#lastPointerType === "touch"
-				&& this.focusValueOnTouch()
+				&& this.focusValueOnTouch
 			) {
 				this.focusEntireValueElement();
 			}

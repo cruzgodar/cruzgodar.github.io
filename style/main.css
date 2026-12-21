@@ -1254,15 +1254,30 @@ body:has(#banner)
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	margin-left: 8px;
-	margin-right: 8px;
+	margin-left: 4px;
+	margin-right: 4px;
 	margin-top: 4px;
 	margin-bottom: 4px;
+}
+
+.applet-input-control-name
+{
+	margin-left: 4px;
+	margin-right: 4px;
+}
+
+.applet-input-control-value-container
+{
+	position: relative;
+	width: fit-content;
+	height: fit-content;
+	line-height: 0;
 }
 
 .applet-input-control-value
 {
 	appearance: textfield; /* hides the stepper in Firefox */
+	resize: none;
 	-webkit-appearance: none;
 	margin: 0;
 	padding: 0;
@@ -1273,13 +1288,29 @@ body:has(#banner)
 	font: inherit;
 	color: inherit;
 	text-align: inherit;
+	line-height: 19px;
 
-	margin-top: 2px;
+	margin-top: 4px;
 	font-family: Menlo, Monaco, Consolas, monospace;
 	border-radius: 4px;
 
 	/* Keeps the element the same height when expanded, even if the font is shrunk. */
 	height: 19px;
+
+	/* Makes the empty state a square. */
+	min-width: 15px;
+}
+
+.applet-input-control-value-overlay
+{
+	width: 100%;
+	height: 100%;
+
+	pointer-events: none;
+
+	margin-top: 2px;
+	font-family: Menlo, Monaco, Consolas, monospace;
+	border-radius: 4px;
 }
 
 .applet-input-control:not(.expanded) .applet-input-control-value

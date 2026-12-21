@@ -151,9 +151,8 @@ export class Textarea extends AppletControl
 export class StringInput extends AppletInputControl
 {
 	justifyContent = "center";
-	
-	// TODO: this needs to be fixed
-	focusValueOnTouch = () => true;
+
+	focusValueOnTouch = false;
 
 	constructor({
 		element,
@@ -206,7 +205,19 @@ export class StringInput extends AppletInputControl
 
 	updateValueElement()
 	{
-		
+		const valueElementMaxWidth = this.appletControlElement.getBoundingClientRect().width - 20;
+
+		this.valueElement.style.width = `calc(${this.valueElement.value.length}ch + 2px)`;
+		this.valueElement.style.maxWidth = `${valueElementMaxWidth}px`;
+
+		// Figure out how many rows this is.
+		const style = getComputedStyle(this.valueElement);
+
+		const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+
+		this.valueElement.style.height = "0";
+		const contentHeight = this.valueElement.scrollHeight - padding;
+		this.valueElement.style.height = `${Math.max(contentHeight, 19)}px`;
 	}
 
 	onEditValueElement()
@@ -214,7 +225,7 @@ export class StringInput extends AppletInputControl
 		this.setValue({
 			value: this.valueElement.value || this.defaultValue,
 			callOnInput: true,
-			updateValueElement: false,
+			updateValueElement: true,
 		});
 
 		if (this.persistState)

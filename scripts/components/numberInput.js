@@ -669,7 +669,7 @@ export class NumberInput extends AppletInputControl
 
 		const nameValueElementFinalLeft = this.nameValueElement.getBoundingClientRect().left
 			- appletControlFinalRect.left;
-			
+
 		this.#nameValueElementDistance = nameValueElementFinalLeft - this.#nameValueElementLeft;
 	}
 
