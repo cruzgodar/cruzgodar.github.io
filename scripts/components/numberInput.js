@@ -363,6 +363,8 @@ export class NumberInput extends AppletInputControl
 
 	#expandedSliderWidth;
 	#nameValueElementDistance;
+	#appletControlFinalRect;
+	#nameValueElementLeft;
 
 	focusValueOnTouch = true;
 
@@ -642,6 +644,10 @@ export class NumberInput extends AppletInputControl
 	beforeContract()
 	{
 		this.#expandedSliderWidth = this.slider.containerElement.getBoundingClientRect().width;
+		
+		this.#appletControlFinalRect = this.appletControlElement.getBoundingClientRect();
+		this.#nameValueElementLeft = this.nameValueElement.getBoundingClientRect().left
+			- this.#appletControlFinalRect.left;
 
 		this.setValue({
 			value: this.value,
@@ -659,9 +665,13 @@ export class NumberInput extends AppletInputControl
 			transform: "translateX(0)",
 			flexShrink: 1,
 		});
+
+		const nameValueElementFinalLeft = this.nameValueElement.getBoundingClientRect().left
+			- this.#appletControlFinalRect.left;
+		this.#nameValueElementDistance = nameValueElementFinalLeft - this.#nameValueElementLeft;
 	}
 
-	async onContract(animationTime, nameValueElementDistance)
+	async onContract(animationTime)
 	{
 		Object.assign(this.slider.containerElement.style, {
 			width: `${this.#expandedSliderWidth}px`,
@@ -673,12 +683,21 @@ export class NumberInput extends AppletInputControl
 
 		const hideSliderAnimation = this.slider.containerElement.animate([
 			{ left: "0", opacity: 1 },
-			{ left: `${nameValueElementDistance}px`, opacity: 0 },
+			{ left: `${this.#nameValueElementDistance}px`, opacity: 0 },
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
-		await hideSliderAnimation.finished;
+		const moveNameValueElementAnimation = this.nameValueElement.animate([
+			{ left: "0" },
+			{ left: `${this.#nameValueElementDistance}px` }
+		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
+
+		await Promise.all([
+			hideSliderAnimation.finished,
+			moveNameValueElementAnimation.finished
+		]);
 
 		hideSliderAnimation.cancel();
+		moveNameValueElementAnimation.cancel();
 
 		// Make it gone.
 		Object.assign(this.slider.containerElement.style, {

@@ -340,99 +340,27 @@ export class StringInput extends AppletInputControl
 
 	resetToExpandedState()
 	{
-		Object.assign(this.slider.containerElement.style, {
-			width: "100%",
-			marginLeft: "8px",
-			marginRight: "8px",
-			display: "block",
-			transform: "translateX(0)",
-		});
-
-		this.#expandedSliderWidth = this.slider.containerElement.getBoundingClientRect().width;
-
-		this.slider.onResize();
+		
 	}
 
-	async onExpand(animationTime, nameValueElementDistance)
+	async onExpand(animationTime)
 	{
-		Object.assign(this.slider.containerElement.style, {
-			// We explicitly *don't* animate width here, since it should start at full width and be
-			// progressively revealed.
-			width: `${this.#expandedSliderWidth}px`,
-			// This ensures the whole width is present, so it appears to be revealed rather than
-			// expanded.
-			flexShrink: 0,
-			opacity: 1,
-		});
-
-		// The nameValueElementDistance transform is because this
-		// whole thing is expanded with absolute positioning and transforms, and the initial
-		// transform on the name-value element is nameValueElementDistance.
-		const showSliderAnimation = this.slider.containerElement.animate([
-			{ left: `${nameValueElementDistance}px`, opacity: 0 },
-			{ left: "0", opacity: 1 }
-		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
-
-		await showSliderAnimation.finished;
-
-		showSliderAnimation.cancel();
-
-		// Make it resizable again.
-		Object.assign(this.slider.containerElement.style, {
-			width: "100%",
-			flexShrink: 1,
-		});
+		
 	}
 
 	beforeContract()
 	{
-		this.#expandedSliderWidth = this.slider.containerElement.getBoundingClientRect().width;
-
-		this.setValue({
-			value: this.value,
-			callOnInput: false,
-			updateValueElement: true,
-		});
+		
 	}
 
 	resetToContractedState()
 	{
-		// We need to make the element disappear here so the measurements taken are correct.
-		Object.assign(this.slider.containerElement.style, {
-			width: "0",
-			margin: "0",
-			transform: "translateX(0)",
-			flexShrink: 1,
-		});
+		
 	}
 
-	async onContract(animationTime, nameValueElementDistance)
+	async onContract(animationTime)
 	{
-		Object.assign(this.slider.containerElement.style, {
-			width: `${this.#expandedSliderWidth}px`,
-			marginLeft: "8px",
-			marginRight: "8px",
-			transform: "translateX(0)",
-			flexShrink: 0,
-		});
-
-		const hideSliderAnimation = this.slider.containerElement.animate([
-			{ left: "0", opacity: 1 },
-			{ left: `${nameValueElementDistance}px`, opacity: 0 },
-		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
-
-		await hideSliderAnimation.finished;
-
-		hideSliderAnimation.cancel();
-
-		// Make it gone.
-		Object.assign(this.slider.containerElement.style, {
-			width: "0",
-			margin: "0",
-			display: "none",
-			transform: "translateX(0)",
-			flexShrink: 1,
-		});
+		
 	}
 
 	onResize()

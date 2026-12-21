@@ -641,8 +641,6 @@ export class AppletInputControl extends AppletControl
 		expandedElements.delete(this.appletControlElement);
 
 		const appletControlRect = this.appletControlElement.getBoundingClientRect();
-		const nameValueElementLeft = this.nameValueElement.getBoundingClientRect().left
-			- appletControlRect.left;
 
 		// If the document had scrolled and the element is now position sticky, it needs to
 		// go back to absolute at its current position so it can animate properly.
@@ -675,10 +673,6 @@ export class AppletInputControl extends AppletControl
 
 
 		const appletControlFinalRect = this.appletControlElement.getBoundingClientRect();
-		const nameValueElementFinalLeft = this.nameValueElement.getBoundingClientRect().left
-			- appletControlFinalRect.left;
-
-		const nameValueElementDistance = nameValueElementFinalLeft - nameValueElementLeft;
 
 		// Now put it all back so the animation works.
 		this.appletControlElement.style.cssText = cssText;
@@ -706,11 +700,6 @@ export class AppletInputControl extends AppletControl
 			fill: "forwards"
 		});
 
-		const moveNameValueElementAnimation = this.nameValueElement.animate([
-			{ left: "0" },
-			{ left: `${nameValueElementDistance}px` }
-		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
-
 		const contractValueElementAnimation = this.valueElement.animate([
 			{
 				boxShadow: valueElementBoxShadow,
@@ -732,9 +721,8 @@ export class AppletInputControl extends AppletControl
 
 		await Promise.all([
 			contractAppletControlAnimation.finished,
-			moveNameValueElementAnimation.finished,
 			contractValueElementAnimation.finished,
-			this.onContract(animationTime, nameValueElementDistance)
+			this.onContract(animationTime)
 		]);
 
 		// And finally restore the inline styles.
@@ -750,7 +738,6 @@ export class AppletInputControl extends AppletControl
 
 		
 		contractAppletControlAnimation.cancel();
-		moveNameValueElementAnimation.cancel();
 		contractValueElementAnimation.cancel();
 
 		this.#isExpanded = false;
