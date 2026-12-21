@@ -203,7 +203,11 @@ export class AppletInputControl extends AppletControl
 
 	value;
 	defaultValue;
-	focusValueOnTouch = false;
+
+	// When true, expanding with a touch event focuses the value element.
+	focusValueOnTouchExpand = false;
+
+	// When true, focusing the value element selects the whole thing.
 	selectEntireValueOnFocus = true;
 
 	onInput;
@@ -302,29 +306,51 @@ export class AppletInputControl extends AppletControl
 			{
 				if (document.startViewTransition && siteSettings.reduceMotion)
 				{
-					document.startViewTransition(() =>
+					const transition = document.startViewTransition(() =>
 					{
 						for (const [, data] of expandedElements)
 						{
 							data.appletInputControl.#contract(0);
 						}
 
-						this.expand(0);
-
-						if (this.#lastPointerType === "mouse")
-						{
-							this.focusEntireValueElement();
-						}
+						return this.expand(0);
 					});
+
+					if (this.#lastPointerType === "mouse")
+					{
+						this.focusValueElement(true);
+					}
+
+					else if (this.focusValueOnTouchExpand)
+					{
+						const proxy = this.focusProxyElement();
+						
+						transition.finished.then(() =>
+						{
+							this.focusValueElement(false);
+							proxy.remove();
+						});
+					}
 				}
 
 				else
 				{
-					this.expand();
+					const expandPromise = this.expand();
 
 					if (this.#lastPointerType === "mouse")
 					{
-						this.focusEntireValueElement();
+						this.focusValueElement(true);
+					}
+
+					else if (this.focusValueOnTouchExpand)
+					{
+						const proxy = this.focusProxyElement();
+
+						expandPromise.then(() =>
+						{
+							this.focusValueElement(false);
+							proxy.remove();
+						});
 					}
 				}
 			}
@@ -338,9 +364,8 @@ export class AppletInputControl extends AppletControl
 				this.#isExpanded
 				&& !this.#isAnimating
 				&& this.#lastPointerType === "touch"
-				&& this.focusValueOnTouch
 			) {
-				this.focusEntireValueElement();
+				this.focusValueElement(false);
 			}
 		});
 
@@ -379,11 +404,36 @@ export class AppletInputControl extends AppletControl
 		});
 	}
 
-
-
-	focusEntireValueElement()
+	
+	// Gets around the requirement of programmatic focus only being allowed in synchronous event
+	// handlers by focusing a different element synchronously and then transfering focus to the
+	// actual element later. inputmode="none" makes the keyboard not come up.
+	focusProxyElement()
 	{
-		this.valueElement.focus({ preventScroll: true });
+		const proxy = document.createElement("input");
+
+		Object.assign(proxy.style, {
+			position: "fixed",
+			top: "0",
+			left: "0",
+			opacity: "0",
+			pointerEvents: "none",
+			fontSize: "16px", // Below 16px, iOS zooms the page.
+		});
+
+		proxy.setAttribute("aria-hidden", "true");
+		proxy.setAttribute("inputmode", "none");
+		proxy.tabIndex = -1;
+
+		document.body.append(proxy);
+		proxy.focus({ preventScroll: true });
+
+		return proxy;
+	}
+
+	focusValueElement(preventScroll)
+	{
+		this.valueElement.focus({ preventScroll });
 
 		if (this.selectEntireValueOnFocus)
 		{

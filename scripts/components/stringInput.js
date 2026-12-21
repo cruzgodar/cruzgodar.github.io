@@ -6,8 +6,8 @@ export class StringInput extends AppletInputControl
 {
 	justifyContent = "center";
 
-	focusValueOnTouch = false;
 	selectEntireValueOnFocus = false;
+	focusValueOnTouchExpand = true;
 
 	overlayElement;
 
