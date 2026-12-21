@@ -362,6 +362,7 @@ export class NumberInput extends AppletInputControl
 	slider;
 
 	#expandedSliderWidth;
+	#nameValueElementDistance;
 
 	focusValueOnTouch = true;
 
@@ -576,8 +577,10 @@ export class NumberInput extends AppletInputControl
 
 
 
-	resetToExpandedState()
-	{
+	resetToExpandedState({
+		expandedAppletControlLeft,
+		nameValueElementInitialLeft
+	}) {
 		Object.assign(this.slider.containerElement.style, {
 			width: "100%",
 			marginLeft: "8px",
@@ -588,10 +591,15 @@ export class NumberInput extends AppletInputControl
 
 		this.#expandedSliderWidth = this.slider.containerElement.getBoundingClientRect().width;
 
+		const nameValueElementFinalLeft = this.nameValueElement.getBoundingClientRect().left
+			- expandedAppletControlLeft;
+
+		this.#nameValueElementDistance = nameValueElementInitialLeft - nameValueElementFinalLeft;
+
 		this.slider.onResize();
 	}
 
-	async onExpand(animationTime, nameValueElementDistance)
+	async onExpand(animationTime)
 	{
 		Object.assign(this.slider.containerElement.style, {
 			// We explicitly *don't* animate width here, since it should start at full width and be
@@ -607,13 +615,22 @@ export class NumberInput extends AppletInputControl
 		// whole thing is expanded with absolute positioning and transforms, and the initial
 		// transform on the name-value element is nameValueElementDistance.
 		const showSliderAnimation = this.slider.containerElement.animate([
-			{ left: `${nameValueElementDistance}px`, opacity: 0 },
+			{ left: `${this.#nameValueElementDistance}px`, opacity: 0 },
 			{ left: "0", opacity: 1 }
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
-		await showSliderAnimation.finished;
+		const moveNameValueElementAnimation = this.nameValueElement.animate([
+			{ left: `${this.#nameValueElementDistance}px` },
+			{ left: "0" }
+		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
+
+		await Promise.all([
+			showSliderAnimation.finished,
+			moveNameValueElementAnimation.finished
+		]);
 
 		showSliderAnimation.cancel();
+		moveNameValueElementAnimation.cancel();
 
 		// Make it resizable again.
 		Object.assign(this.slider.containerElement.style, {

@@ -456,7 +456,7 @@ export class AppletInputControl extends AppletControl
 		clearTimeout(this.appletControlElement.getAttribute("data-scale-timeout-id"));
 
 		const appletControlRect = this.appletControlElement.getBoundingClientRect();
-		const nameValueElementLeft = this.nameValueElement.getBoundingClientRect().left
+		const nameValueElementInitialLeft = this.nameValueElement.getBoundingClientRect().left
 			- appletControlRect.left;
 
 		// Now find the control container's rect, which has to happen *before* the placeholder
@@ -484,15 +484,15 @@ export class AppletInputControl extends AppletControl
 		// Move the expanded rect beow the rest of the controls, including the 8px padding.
 		const expandedAppletControlTop = window.scrollY + controlContainerRect.bottom + 8;
 
-		const expandedLeftAndWidth = this.getExpandedLeftAndWidth();
+		const expandedAppletControlLeftAndWidth = this.getExpandedLeftAndWidth();
 		
 
 
 		Object.assign(this.appletControlElement.style, {
 			position: "absolute",
 			top: `${expandedAppletControlTop}px`,
-			left: `${expandedLeftAndWidth[0]}px`,
-			width: `${expandedLeftAndWidth[1]}px`,
+			left: `${expandedAppletControlLeftAndWidth[0]}px`,
+			width: `${expandedAppletControlLeftAndWidth[1]}px`,
 			maxWidth: "none",
 			height: "auto",
 			margin: "0",
@@ -514,16 +514,15 @@ export class AppletInputControl extends AppletControl
 			paddingBottom: "2px",
 		});
 
-		this.resetToExpandedState();
+		this.resetToExpandedState({
+			expandedAppletControlLeft: expandedAppletControlLeftAndWidth[0],
+			expandedAppletControlWidth: expandedAppletControlLeftAndWidth[1],
+			nameValueElementInitialLeft
+		});
 
 		// Natural height at full width.
 		const expandedAppletControlHeight = this.appletControlElement
 			.getBoundingClientRect().height;
-
-		const nameValueElementFinalLeft = this.nameValueElement.getBoundingClientRect().left
-			- expandedLeftAndWidth[0];
-
-		const nameValueElementDistance = nameValueElementLeft - nameValueElementFinalLeft;
 
 		this.appletControlElement.style.pointerEvents = "none";
 
@@ -554,18 +553,13 @@ export class AppletInputControl extends AppletControl
 			},
 			{
 				top: `${expandedAppletControlTopClamped}px`,
-				left: `${expandedLeftAndWidth[0]}px`,
-				width: `${expandedLeftAndWidth[1]}px`,
+				left: `${expandedAppletControlLeftAndWidth[0]}px`,
+				width: `${expandedAppletControlLeftAndWidth[1]}px`,
 				height: `${expandedAppletControlHeight}px`,
 				boxShadow: expandedControlBoxShadow,
 				transform: "none",
 				scale: "none"
 			}
-		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
-
-		const moveNameValueElementAnimation = this.nameValueElement.animate([
-			{ left: `${nameValueElementDistance}px` },
-			{ left: "0" }
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
 		const expandValueElementAnimation = this.valueElement.animate([
@@ -589,13 +583,11 @@ export class AppletInputControl extends AppletControl
 
 		await Promise.all([
 			expandAppletControlAnimation.finished,
-			moveNameValueElementAnimation.finished,
 			expandValueElementAnimation.finished,
-			this.onExpand(animationTime, nameValueElementDistance)
+			this.onExpand(animationTime)
 		]);
 
 		expandAppletControlAnimation.cancel();
-		moveNameValueElementAnimation.cancel();
 		expandValueElementAnimation.cancel();
 
 		this.afterExpand();
