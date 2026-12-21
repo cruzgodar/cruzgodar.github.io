@@ -11,7 +11,7 @@ export default function()
 {
 	const numIterationsInput = new NumberInput({
 		element: $("#num-iterations-input"),
-		name: "Iterations",
+		name: "Number",
 		value: 500,
 		min: 100,
 		max: 10000,
@@ -23,7 +23,7 @@ export default function()
 
 	const numIterationsInput2 = new StringInput({
 		element: $("#num-iterations-2-input"),
-		name: "Iterations",
+		name: "String",
 		value: 500,
 		onInput: () => {}
 	});

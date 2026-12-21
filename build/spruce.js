@@ -251,7 +251,7 @@ function string(id)
 		<div id="${id}-input" data-control-id="${id}" class="applet-input-control">
 			<div class="name-value">
 				<div id="${id}-name" class="applet-input-control-name"></div>
-				<div id="${id}-value" class="applet-input-control-value">
+				<div id="${id}-value" class="applet-input-control-value"></div>
 			</div>
 		</div>
 	`;

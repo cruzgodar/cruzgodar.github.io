@@ -363,7 +363,6 @@ export class NumberInput extends AppletInputControl
 
 	#expandedSliderWidth;
 	#nameValueElementDistance;
-	#appletControlFinalRect;
 	#nameValueElementLeft;
 
 	focusValueOnTouch = true;
@@ -645,9 +644,9 @@ export class NumberInput extends AppletInputControl
 	{
 		this.#expandedSliderWidth = this.slider.containerElement.getBoundingClientRect().width;
 		
-		this.#appletControlFinalRect = this.appletControlElement.getBoundingClientRect();
+		const appletControlRect = this.appletControlElement.getBoundingClientRect();
 		this.#nameValueElementLeft = this.nameValueElement.getBoundingClientRect().left
-			- this.#appletControlFinalRect.left;
+			- appletControlRect.left;
 
 		this.setValue({
 			value: this.value,
@@ -666,8 +665,11 @@ export class NumberInput extends AppletInputControl
 			flexShrink: 1,
 		});
 
+		const appletControlFinalRect = this.appletControlElement.getBoundingClientRect();
+
 		const nameValueElementFinalLeft = this.nameValueElement.getBoundingClientRect().left
-			- this.#appletControlFinalRect.left;
+			- appletControlFinalRect.left;
+			
 		this.#nameValueElementDistance = nameValueElementFinalLeft - this.#nameValueElementLeft;
 	}
 

@@ -150,6 +150,8 @@ export class Textarea extends AppletControl
 
 export class StringInput extends AppletInputControl
 {
+	justifyContent = "center";
+	
 	// TODO: this needs to be fixed
 	focusValueOnTouch = () => true;
 
@@ -202,102 +204,22 @@ export class StringInput extends AppletInputControl
 		};
 	}
 
-	onDragSlider()
-	{
-		this.setValue({
-			value: this.slider.value,
-			updateSlider: false
-		});
-	}
-
-	onReleaseSlider()
-	{
-		this.onEnter();
-
-		if (this.persistState)
-		{
-			setPersistedState({ [this.id]: this.slider.value });
-		}
-	}
-
 	updateValueElement()
 	{
-		if (this.slider.integerMode)
-		{
-			this.valueElement.value = `${this.value}`;
-		}
-
-		else
-		{
-			this.valueElement.value = this.value.toFixed(this.slider.precision);
-		}
-
-		this.setValueElementFontSize();
-	}
-
-	
-	beforeEditValueElement(e)
-	{
-		const allowed = this.slider.integerMode
-			? /^-?[0-9]*$/
-			: /^-?[0-9]*(\.[0-9]*)?$/;
-
-		const text = e.data ?? e.dataTransfer?.getData("text/plain");
-
-		// Deleting from a valid value always leaves a valid value.
-		if (!text)
-		{
-			return;
-		}
-
-		const next = this.valueElement.value.slice(0, this.valueElement.selectionStart)
-			+ text
-			+ this.valueElement.value.slice(this.valueElement.selectionEnd);
-
-		if (!allowed.test(next))
-		{
-			e.preventDefault();
-		}
-	}
-
-	setValueElementFontSize()
-	{
-		const valueElementMinWidth = 25;
-		const valueElementMaxWidth = 100;
-
-		// 8px due to 4px of horizontal padding, plus 2 for the extra amount we give for the cursor
-		// on iOS.
-		const valueElementExtraWidth = 10;
-
-		this.valueElement.style.fontSize = "100%";
-		this.valueElement.style.minWidth = "";
-		this.valueElement.style.width = `calc(${this.valueElement.value.length}ch + 2px)`;
-
-		const valueElementTextRequestedWidth = this.valueElement.getBoundingClientRect().width
-			- valueElementExtraWidth;
-
-		const valueElementTextPercentage = 100 * Math.min(
-			(valueElementMaxWidth - valueElementExtraWidth) / valueElementTextRequestedWidth,
-			1
-		);
-
-		this.valueElement.style.fontSize = `${valueElementTextPercentage}%`;
-		this.valueElement.style.minWidth = `${valueElementMinWidth - valueElementExtraWidth}px`;
+		
 	}
 
 	onEditValueElement()
 	{
-		this.setValueElementFontSize();
-
 		this.setValue({
-			value: parseFloat(this.valueElement.value || this.defaultValue),
+			value: this.valueElement.value || this.defaultValue,
 			callOnInput: true,
 			updateValueElement: false,
 		});
 
 		if (this.persistState)
 		{
-			setPersistedState({ [this.id]: this.slider.value });
+			setPersistedState({ [this.id]: this.value });
 		}
 	}
 
@@ -307,24 +229,9 @@ export class StringInput extends AppletInputControl
 		value,
 		callOnInput = true,
 		updateValueElement = true,
-		updateSlider = true
 	}) {
 		this.value = value;
 
-		if (isNaN(this.value))
-		{
-			this.value = this.defaultValue;
-		}
-
-		this.value = clamp(this.value, this.slider.min, this.slider.max);
-
-		if (updateSlider)
-		{
-			this.slider.value = this.value;
-			this.slider.updateProportion();
-			this.value = this.slider.value;
-		}
-		
 		if (updateValueElement)
 		{
 			this.updateValueElement();
@@ -366,7 +273,5 @@ export class StringInput extends AppletInputControl
 	onResize()
 	{
 		super.onResize();
-
-		this.slider.onResize();
 	}
 }

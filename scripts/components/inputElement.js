@@ -214,6 +214,8 @@ export class AppletInputControl extends AppletControl
 	#boundOnPointerdown;
 	#boundOnKeydown;
 
+	justifyContent = "flex-start";
+
 	persistState;
 
 	constructor({
@@ -498,7 +500,7 @@ export class AppletInputControl extends AppletControl
 			margin: "0",
 			boxSizing: "border-box",
 			zIndex: 51,
-			justifyContent: "flex-start",
+			justifyContent: this.justifyContent,
 			boxShadow: expandedControlBoxShadow,
 			transition: "none",
 			transform: "none",
