@@ -1,4 +1,5 @@
 import { headerElement } from "../src/header.js";
+import { addHoverEventWithScale } from "../src/hoverEvents.js";
 import { addTemporaryListener } from "../src/main.js";
 import { siteSettings } from "../src/settings.js";
 import { clamp } from "../src/utils.js";
@@ -120,14 +121,6 @@ class AppletControlParentElement
 		{
 			e.style.gridColumn = `span ${Math.min(numColumns, stringInputSpanAmount)}`;
 		}
-
-		// const controls = this.element.querySelectorAll(".applet-input-control");
-		// const maxWidth = numColumns === 1 ? "" : "200px";
-
-		// for (const e of stringInputs)
-		// {
-		// 	e.style.maxWidth = "";
-		// }
 	}
 
 	updateCanvasElement()
@@ -391,7 +384,15 @@ export class AppletInputControl extends AppletControl
 			}
 		});
 
-
+		addHoverEventWithScale({
+			element: this.element,
+			scale: () =>
+			{
+				const rect = this.element.getBoundingClientRect();
+				const d = Math.sqrt(rect.height * rect.height + rect.width * rect.width);
+				return (d + 9) / d;
+			}
+		});
 
 		addTemporaryListener({
 			object: window,
