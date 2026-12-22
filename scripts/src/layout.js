@@ -16,7 +16,7 @@ let appletColumnsAreEqualized = false;
 
 // A somewhat hack to make the content not have wildly varying margins
 // between e.g. desktop Chrome and iOS Safari.
-const heightMeasurerElement = document.body.querySelector("#height-measurer");
+export const heightMeasurerElement = document.body.querySelector("#height-measurer");
 
 export let viewportHeight = heightMeasurerElement
 	? 100 * heightMeasurerElement.getBoundingClientRect().height

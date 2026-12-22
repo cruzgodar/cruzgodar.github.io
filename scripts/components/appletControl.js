@@ -1,8 +1,11 @@
 import { headerElement } from "../src/header.js";
 import { addHoverEventWithScale } from "../src/hoverEvents.js";
+import { heightMeasurerElement } from "../src/layout.js";
 import { addTemporaryListener } from "../src/main.js";
 import { siteSettings } from "../src/settings.js";
 import { clamp } from "../src/utils.js";
+
+export const appletControlEasing = "cubic-bezier(0.5, 1, 0.75, 1)";
 
 const maxColumnsInLandscape = 3;
 const stringInputSpanAmount = 3;
@@ -157,19 +160,19 @@ class AppletControlParentElement
 
 		const inLandscape = window.innerWidth >= window.innerHeight;
 
+		// Measured from vh so that it doesn't change abruptly on iOS when scrolling.
 		const headerHeight = headerElement.getBoundingClientRect().height;
-		const maxLandscapeWidth = window.innerHeight - headerHeight - margin;
-
-		if (inLandscape)
-		{
-			this.canvasElement.style.maxWidth = `${clamp(maxLandscapeWidth, minCanvasSize, maxCanvasSizeLandscape)}px`;
-			return;
-		}
+		const maxLandscapeWidth = heightMeasurerElement.getBoundingClientRect().height * 100
+			- headerHeight - margin;
 
 		const maxPortraitWidth = maxLandscapeWidth
 			- this.element.getBoundingClientRect().height - 100;
 
-		this.canvasElement.style.maxWidth = `${clamp(maxPortraitWidth, minCanvasSize, maxCanvasSizePortrait)}px`;
+		const maxWidth = inLandscape
+			? clamp(maxLandscapeWidth, minCanvasSize, maxCanvasSizeLandscape)
+			: clamp(maxPortraitWidth, minCanvasSize, maxCanvasSizePortrait);
+
+		this.canvasElement.style.maxWidth = `${maxWidth}px`;
 	}
 }
 
@@ -217,8 +220,6 @@ export const valueElementBoxShadow = "0px 0px 4px 0px inset rgba(0, 0, 0, calc(1
 export const valueElementBoxShadowOff = "0px 0px 4px 0px inset rgba(0, 0, 0, 0)";
 export const valueElementOutline = "1px solid rgba(255, 255, 255, var(--theme))";
 export const valueElementOutlineOff = "1px solid rgba(255, 255, 255, 0)";
-
-export const appletControlEasing = "cubic-bezier(0.5, 1, 0.75, 1)";
 
 export const expandedValueElementMarginTop = 8;
 

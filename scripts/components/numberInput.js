@@ -581,11 +581,12 @@ export class NumberInput extends AppletInputControl
 		nameValueElementInitialLeft
 	}) {
 		Object.assign(this.slider.containerElement.style, {
-			width: "100%",
-			marginLeft: "8px",
-			marginRight: "8px",
-			display: "block",
-			transform: "translateX(0)",
+			"width": "100%",
+			"marginLeft": "8px",
+			"marginRight": "8px",
+			"display": "block",
+			"transform": "translateX(0)",
+			"--slider-padding": openSliderPadding
 		});
 
 		this.#expandedSliderWidth = this.slider.containerElement.getBoundingClientRect().width;
@@ -674,11 +675,12 @@ export class NumberInput extends AppletInputControl
 	async onContract(animationTime)
 	{
 		Object.assign(this.slider.containerElement.style, {
-			width: `${this.#expandedSliderWidth}px`,
-			marginLeft: "8px",
-			marginRight: "8px",
-			transform: "translateX(0)",
-			flexShrink: 0,
+			"width": `${this.#expandedSliderWidth}px`,
+			"marginLeft": "8px",
+			"marginRight": "8px",
+			"transform": "translateX(0)",
+			"flexShrink": 0,
+			"--slider-padding": "0px"
 		});
 
 		const hideSliderAnimation = this.slider.containerElement.animate([
