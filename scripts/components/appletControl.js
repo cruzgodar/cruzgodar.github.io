@@ -15,6 +15,21 @@ const maxCanvasSizePortrait = 800;
 const maxCanvasSizeLandscape = 800;
 const minCanvasSize = 200;
 
+
+
+const expandAnimationTime = 170;
+
+const expandedControlBoxShadow = "0px 0px 12px 2px rgba(0, 0, 0, 0.25)";
+
+export const valueElementBoxShadow = "0px 0px 4px 0px inset rgba(0, 0, 0, calc(1 - var(--theme)))";
+export const valueElementBoxShadowOff = "0px 0px 4px 0px inset rgba(0, 0, 0, 0)";
+export const valueElementOutline = "1px solid rgba(255, 255, 255, var(--theme))";
+export const valueElementOutlineOff = "1px solid rgba(255, 255, 255, 0)";
+
+export const expandedValueElementMarginTop = 6;
+
+
+
 // To avoid needing to manually construct the class for the parent elements,
 // which need their own logic, each AppletControl tries to construct its parent
 // and only succeeds if it's the first one to do so.
@@ -211,17 +226,6 @@ export class AppletControl
 }
 
 
-
-const expandAnimationTime = 170;
-
-const expandedControlBoxShadow = "0px 0px 12px 2px rgba(0, 0, 0, 0.25)";
-
-export const valueElementBoxShadow = "0px 0px 4px 0px inset rgba(0, 0, 0, calc(1 - var(--theme)))";
-export const valueElementBoxShadowOff = "0px 0px 4px 0px inset rgba(0, 0, 0, 0)";
-export const valueElementOutline = "1px solid rgba(255, 255, 255, var(--theme))";
-export const valueElementOutlineOff = "1px solid rgba(255, 255, 255, 0)";
-
-export const expandedValueElementMarginTop = 8;
 
 // The base class for number, string, boolean, and dropdown inputs. Those all handle the specifics
 // of what elements they put in, what events they listen for, etc. This class handles the resizing.

@@ -5,7 +5,7 @@ import { animate, clamp } from "../src/utils.js";
 import { AppletInputControl, appletControlEasing } from "./appletControl.js";
 
 const thumbWidth = 24;
-const openSliderPadding = "27px";
+const openSliderPadding = "26px";
 
 export class Slider
 {
@@ -581,13 +581,15 @@ export class NumberInput extends AppletInputControl
 		nameValueElementInitialLeft
 	}) {
 		Object.assign(this.slider.containerElement.style, {
-			"width": "100%",
-			"marginLeft": "8px",
-			"marginRight": "8px",
-			"display": "block",
-			"transform": "translateX(0)",
-			"--slider-padding": openSliderPadding
+			width: "100%",
+			marginLeft: "8px",
+			marginRight: "8px",
+			display: "block",
+			transform: "translateX(0)",
 		});
+
+		// CSS variables can't be set with Object.assign.
+		this.slider.containerElement.style.setProperty("--slider-padding", openSliderPadding);
 
 		this.#expandedSliderWidth = this.slider.containerElement.getBoundingClientRect().width;
 
@@ -664,6 +666,9 @@ export class NumberInput extends AppletInputControl
 			flexShrink: 1,
 		});
 
+		// The padding would otherwise stretch the grid rows and throw off the measurements.
+		this.slider.containerElement.style.setProperty("--slider-padding", "0px");
+
 		const appletControlFinalRect = this.appletControlElement.getBoundingClientRect();
 
 		const nameValueElementFinalLeft = this.nameValueElement.getBoundingClientRect().left
@@ -675,12 +680,11 @@ export class NumberInput extends AppletInputControl
 	async onContract(animationTime)
 	{
 		Object.assign(this.slider.containerElement.style, {
-			"width": `${this.#expandedSliderWidth}px`,
-			"marginLeft": "8px",
-			"marginRight": "8px",
-			"transform": "translateX(0)",
-			"flexShrink": 0,
-			"--slider-padding": "0px"
+			width: `${this.#expandedSliderWidth}px`,
+			marginLeft: "8px",
+			marginRight: "8px",
+			transform: "translateX(0)",
+			flexShrink: 0,
 		});
 
 		const hideSliderAnimation = this.slider.containerElement.animate([
