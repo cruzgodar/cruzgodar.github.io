@@ -199,6 +199,8 @@ export const valueElementOutlineOff = "1px solid rgba(255, 255, 255, 0)";
 
 export const appletControlEasing = "cubic-bezier(0.5, 1, 0.75, 1)";
 
+export const expandedValueElementMarginTop = 8;
+
 // The base class for number, string, boolean, and dropdown inputs. Those all handle the specifics
 // of what elements they put in, what events they listen for, etc. This class handles the resizing.
 
@@ -547,6 +549,7 @@ export class AppletInputControl extends AppletControl
 			paddingRight: "4px",
 			paddingTop: "2px",
 			paddingBottom: "2px",
+			marginTop: `${expandedValueElementMarginTop}px`
 		});
 
 		this.resetToExpandedState({
@@ -605,6 +608,7 @@ export class AppletInputControl extends AppletControl
 				paddingRight: "0",
 				paddingTop: "0",
 				paddingBottom: "0",
+				marginTop: "2px",
 			},
 			{
 				boxShadow: valueElementBoxShadow,
@@ -613,6 +617,7 @@ export class AppletInputControl extends AppletControl
 				paddingRight: "4px",
 				paddingTop: "2px",
 				paddingBottom: "2px",
+				marginTop: `${expandedValueElementMarginTop}px`
 			},
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
@@ -701,6 +706,7 @@ export class AppletInputControl extends AppletControl
 			paddingRight: "0",
 			paddingTop: "0",
 			paddingBottom: "0",
+			marginTop: "2px"
 		});
 
 		this.resetToContractedState();
@@ -743,6 +749,7 @@ export class AppletInputControl extends AppletControl
 				paddingRight: "4px",
 				paddingTop: "2px",
 				paddingBottom: "2px",
+				marginTop: `${expandedValueElementMarginTop}px`
 			},
 			{
 				boxShadow: valueElementBoxShadowOff,
@@ -751,6 +758,7 @@ export class AppletInputControl extends AppletControl
 				paddingRight: "0",
 				paddingTop: "0",
 				paddingBottom: "0",
+				marginTop: "2px"
 			}
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 

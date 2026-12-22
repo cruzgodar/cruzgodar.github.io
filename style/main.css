@@ -1300,7 +1300,7 @@ body:has(#banner)
 	caret-color: var(--high-contrast);
 	word-break: break-all;
 
-	margin-top: 4px;
+	margin-top: 2px;
 	font-family: Menlo, Monaco, Consolas, monospace;
 	border-radius: 6px;
 
@@ -1321,7 +1321,7 @@ body:has(#banner)
 	top: 0;
 	left: 0;
 
-	margin-top: 4px;
+	margin-top: 2px;
 	padding: 0;
 	border-radius: 6px;
 
@@ -1364,14 +1364,23 @@ body:has(#banner)
 
 
 
+@property --slider-padding
+{
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 27px;
+}
+
 .slider-container
 {
 	position: relative;
+
+	--slider-padding: 27px;
 	
 	width: 0;
 	margin: 0;
-	padding-top: 21px;
-	padding-bottom: 21px;
+	padding-top: var(--slider-padding);
+	padding-bottom: var(--slider-padding);
 	display: none;
 
 	touch-action: none;
@@ -1393,14 +1402,13 @@ body:has(#banner)
 	border-radius: 2.5px;
 
 	position: absolute;
-	/* (21 + (21 - 10 + 2.5)) / 2 */
-	top: 17.25px;
+	top: calc((var(--slider-padding) + (var(--slider-padding) - 10px + 2.5px)) / 2);
 }
 
 .slider-thumb
 {
 	position: absolute;
-	top: 7.75px; /* (21 + (21 - 24 - 2.5)) / 2 */
+	top: calc((var(--slider-padding) + (var(--slider-padding) - 24px - 2.5px)) / 2);
 	left: 0;
 
 	background: var(--background);

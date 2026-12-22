@@ -1,6 +1,6 @@
 import { addTemporaryParam } from "../src/main.js";
 import { setPersistedState } from "../src/navigation.js";
-import { appletControlEasing, AppletInputControl } from "./appletControl.js";
+import { appletControlEasing, AppletInputControl, expandedValueElementMarginTop } from "./appletControl.js";
 
 export class StringInput extends AppletInputControl
 {
@@ -143,6 +143,7 @@ export class StringInput extends AppletInputControl
 			paddingRight: "4px",
 			paddingTop: "2px",
 			paddingBottom: "2px",
+			marginTop: `${expandedValueElementMarginTop}px`,
 		});
 
 		const appletControlFinalRect = this.appletControlElement.getBoundingClientRect();
@@ -166,13 +167,15 @@ export class StringInput extends AppletInputControl
 				paddingTop: "0",
 				paddingBottom: "0",
 				maxWidth,
+				marginTop: "2px",
 			},
 			{
 				paddingLeft: "4px",
 				paddingRight: "4px",
 				paddingTop: "2px",
 				paddingBottom: "2px",
-				maxWidth: `${this.#valueElementMaxWidth}px`
+				maxWidth: `${this.#valueElementMaxWidth}px`,
+				marginTop: `${expandedValueElementMarginTop}px`
 			},
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
@@ -204,6 +207,7 @@ export class StringInput extends AppletInputControl
 			paddingRight: "0",
 			paddingTop: "0",
 			paddingBottom: "0",
+			marginTop: "2px",
 		});
 
 		const appletControlFinalRect = this.appletControlElement.getBoundingClientRect();
@@ -226,14 +230,16 @@ export class StringInput extends AppletInputControl
 				paddingRight: "4px",
 				paddingTop: "2px",
 				paddingBottom: "2px",
-				maxWidth
+				maxWidth,
+				marginTop: `${expandedValueElementMarginTop}px`
 			},
 			{
 				paddingLeft: "0",
 				paddingRight: "0",
 				paddingTop: "0",
 				paddingBottom: "0",
-				maxWidth: `${this.#valueElementMaxWidth}px`
+				maxWidth: `${this.#valueElementMaxWidth}px`,
+				marginTop: "2px",
 			}
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 

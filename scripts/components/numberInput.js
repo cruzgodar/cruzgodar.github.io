@@ -5,6 +5,7 @@ import { animate, clamp } from "../src/utils.js";
 import { AppletInputControl, appletControlEasing } from "./appletControl.js";
 
 const thumbWidth = 24;
+const openSliderPadding = "27px";
 
 export class Slider
 {
@@ -374,7 +375,6 @@ export class NumberInput extends AppletInputControl
 		snapPoints = [],
 		exponential = false,
 		integer = false,
-		persistState = true,
 		onInput = () => {},
 		onEnter = () => {}
 	}) {
@@ -614,8 +614,8 @@ export class NumberInput extends AppletInputControl
 		// whole thing is expanded with absolute positioning and transforms, and the initial
 		// transform on the name-value element is nameValueElementDistance.
 		const showSliderAnimation = this.slider.containerElement.animate([
-			{ left: `${this.#nameValueElementDistance}px`, opacity: 0 },
-			{ left: "0", opacity: 1 }
+			{ "left": `${this.#nameValueElementDistance}px`, "opacity": 0,  "--slider-padding": "0px" },
+			{ "left": "0", "opacity": 1, "--slider-padding": openSliderPadding }
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
 		const moveNameValueElementAnimation = this.nameValueElement.animate([
@@ -682,8 +682,8 @@ export class NumberInput extends AppletInputControl
 		});
 
 		const hideSliderAnimation = this.slider.containerElement.animate([
-			{ left: "0", opacity: 1 },
-			{ left: `${this.#nameValueElementDistance}px`, opacity: 0 },
+			{ "left": "0", "opacity": 1, "--slider-padding": openSliderPadding },
+			{ "left": `${this.#nameValueElementDistance}px`, "opacity": 0, "--slider-padding": "0px" },
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
 		const moveNameValueElementAnimation = this.nameValueElement.animate([
