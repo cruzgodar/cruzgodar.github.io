@@ -8,6 +8,8 @@ export class StringInput extends AppletInputControl
 
 	selectEntireValueOnFocus = false;
 
+	#valueElementMaxWidth;
+
 	overlayElement;
 
 	constructor({
@@ -142,28 +144,48 @@ export class StringInput extends AppletInputControl
 			paddingTop: "2px",
 			paddingBottom: "2px",
 		});
+
+		const appletControlFinalRect = this.appletControlElement.getBoundingClientRect();
+
+		this.#valueElementMaxWidth = appletControlFinalRect.width - 20;
 	}
 
 	async onExpand(animationTime)
 	{
+		const maxWidth = getComputedStyle(this.overlayElement).maxWidth;
+
+		const expandValueElementAnimation = this.valueElement.animate([
+			{ maxWidth },
+			{ maxWidth: `${this.#valueElementMaxWidth}px` }
+		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
+
 		const expandOverlayElementAnimation = this.overlayElement.animate([
 			{
 				paddingLeft: "0",
 				paddingRight: "0",
 				paddingTop: "0",
 				paddingBottom: "0",
+				maxWidth,
 			},
 			{
 				paddingLeft: "4px",
 				paddingRight: "4px",
 				paddingTop: "2px",
 				paddingBottom: "2px",
+				maxWidth: `${this.#valueElementMaxWidth}px`
 			},
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
-		await expandOverlayElementAnimation.finished;
+		await Promise.all([
+			expandValueElementAnimation.finished,
+			expandOverlayElementAnimation.finished,
+		]);
 
+		expandValueElementAnimation.cancel();
 		expandOverlayElementAnimation.cancel();
+
+		this.valueElement.style.maxWidth = `${this.#valueElementMaxWidth}px`;
+		this.overlayElement.style.maxWidth = `${this.#valueElementMaxWidth}px`;
 	}
 
 	beforeContract()
@@ -183,28 +205,48 @@ export class StringInput extends AppletInputControl
 			paddingTop: "0",
 			paddingBottom: "0",
 		});
+
+		const appletControlFinalRect = this.appletControlElement.getBoundingClientRect();
+
+		this.#valueElementMaxWidth = appletControlFinalRect.width - 20;
 	}
 
 	async onContract(animationTime)
 	{
+		const maxWidth = getComputedStyle(this.overlayElement).maxWidth;
+
+		const contractValueElementAnimation = this.valueElement.animate([
+			{ maxWidth },
+			{ maxWidth: `${this.#valueElementMaxWidth}px` }
+		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
+
 		const contractOverlayElementAnimation = this.overlayElement.animate([
 			{
 				paddingLeft: "4px",
 				paddingRight: "4px",
 				paddingTop: "2px",
 				paddingBottom: "2px",
+				maxWidth
 			},
 			{
 				paddingLeft: "0",
 				paddingRight: "0",
 				paddingTop: "0",
 				paddingBottom: "0",
+				maxWidth: `${this.#valueElementMaxWidth}px`
 			}
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
-		await contractOverlayElementAnimation.finished;
+		await Promise.all([
+			contractValueElementAnimation.finished,
+			contractOverlayElementAnimation.finished,
+		]);
 
+		contractValueElementAnimation.cancel();
 		contractOverlayElementAnimation.cancel();
+
+		this.valueElement.style.maxWidth = `${this.#valueElementMaxWidth}px`;
+		this.overlayElement.style.maxWidth = `${this.#valueElementMaxWidth}px`;
 	}
 
 	onResize()
