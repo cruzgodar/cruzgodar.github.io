@@ -34,6 +34,8 @@ class AppletControlParentElement
 
 	element;
 
+	maxExpandedControlWidth;
+
 	constructor(element)
 	{
 		this.element = element;
@@ -100,6 +102,7 @@ class AppletControlParentElement
 
 		this.element.style.gridTemplateColumns = `repeat(${numUsedColumns}, ${nonStretchyAppletControlSize}px)`;
 		this.element.style.width = "fit-content";
+		this.updateStringInputSpansAndMaxWidths();
 	}
 
 	updateStringInputSpansAndMaxWidths()
@@ -120,6 +123,26 @@ class AppletControlParentElement
 		for (const e of stringInputs)
 		{
 			e.style.gridColumn = `span ${Math.min(numColumns, stringInputSpanAmount)}`;
+		}
+
+
+
+		// Figure out the max width of an expanded element.
+		const firstChild = this.element.firstElementChild;
+
+		const span = getComputedStyle(firstChild).gridColumn.match(/span (\d+)/);
+		const numCols = (span ? parseInt(span[1]) : 1);
+		const width = firstChild.getBoundingClientRect().width;
+
+		if (numCols === 1)
+		{
+			this.maxExpandedControlWidth = width * Math.min(numColumns, stringInputSpanAmount)
+				+ 8 * (Math.min(numColumns, stringInputSpanAmount) - 1);
+		}
+
+		else
+		{
+			this.maxExpandedControlWidth = width;
 		}
 	}
 
@@ -185,8 +208,6 @@ export class AppletControl
 }
 
 
-
-const maxExpandedWidth = 425;
 
 const expandAnimationTime = 170;
 
@@ -432,6 +453,8 @@ export class AppletInputControl extends AppletControl
 			: undefined;
 		
 		const expandedCenter = parentRect.left + parentRect.width / 2;
+
+		const maxExpandedWidth = this.appletControlParentElement.maxExpandedControlWidth;
 
 		const expandedLeft = Math.max(
 			expandedCenter - maxExpandedWidth / 2,

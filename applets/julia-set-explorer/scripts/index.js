@@ -40,6 +40,42 @@ export default function()
 		onInput: () => {}
 	});
 
+	const numIterationsInput4 = new NumberInput({
+		element: $("#num-iterations-4-input"),
+		name: "Number",
+		value: 500,
+		min: 100,
+		max: 10000,
+		snapPoints: [500, 1000, 2000],
+		exponential: true,
+		integer: true,
+		onInput: () => {}
+	});
+
+	const numIterationsInput5 = new NumberInput({
+		element: $("#num-iterations-5-input"),
+		name: "Iterations",
+		value: 500,
+		min: 100,
+		max: 10000,
+		snapPoints: [500, 1000, 2000],
+		exponential: true,
+		integer: true,
+		onInput: () => {}
+	});
+
+	const numIterationsInput6 = new NumberInput({
+		element: $("#num-iterations-6-input"),
+		name: "Iterations",
+		value: 500,
+		min: 100,
+		max: 10000,
+		snapPoints: [500, 1000, 2000],
+		exponential: true,
+		integer: true,
+		onInput: () => {}
+	});
+
 	return;
 	const switchJuliaModeButton = new ToggleButton({
 		element: $("#switch-julia-mode-button"),
