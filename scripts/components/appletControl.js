@@ -83,7 +83,7 @@ class AppletControlParentElement
 		{
 			this.element.style.gridTemplateColumns = `repeat(${maxColumnsInLandscape}, ${nonStretchyAppletControlSize}px)`;
 			this.element.style.width = "fit-content";
-
+			this.updateStringInputSpansAndMaxWidths();
 			return;
 		}
 
