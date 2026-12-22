@@ -1,6 +1,6 @@
 import { clearCurrentlyLoadedApplets, currentlyLoadedApplets } from "../applets/applet.js";
+import { resetAppletControlParentElements, resetExpandedAppletControls } from "../components/appletControl.js";
 import { destroyCarousels } from "../components/carousels.js";
-import { resetAppletControlParentElements, resetExpandedAppletControls } from "../components/inputElement.js";
 import {
 	fadeDownOut,
 	fadeLeftOut,

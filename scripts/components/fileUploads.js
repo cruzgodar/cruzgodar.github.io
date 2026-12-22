@@ -1,4 +1,4 @@
-import { AppletControl } from "./inputElement.js";
+import { AppletControl } from "./appletControl.js";
 
 export class FileUpload extends AppletControl
 {

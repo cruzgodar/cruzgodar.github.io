@@ -5,7 +5,7 @@ import { addHoverEvent } from "../src/hoverEvents.js";
 import { addTemporaryParam } from "../src/main.js";
 import { setPersistedState } from "../src/navigation.js";
 import { siteSettings } from "../src/settings.js";
-import { AppletControl } from "./inputElement.js";
+import { AppletControl } from "./appletControl.js";
 
 const maxSingleColumnOptions = 7;
 

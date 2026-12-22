@@ -389,8 +389,8 @@ export class AppletInputControl extends AppletControl
 			scale: () =>
 			{
 				const rect = this.element.getBoundingClientRect();
-				const d = Math.sqrt(rect.height * rect.height + rect.width * rect.width);
-				return (d + 9) / d;
+				const d = rect.height + rect.width * 0.5;
+				return (d + 7) / d;
 			}
 		});
 
@@ -406,33 +406,8 @@ export class AppletInputControl extends AppletControl
 			callback: () => this.onResize(true)
 		});
 	}
-
 	
-	// Gets around the requirement of programmatic focus only being allowed in synchronous event
-	// handlers by focusing a different element synchronously and then transfering focus to the
-	// actual element later. inputmode="none" makes the keyboard not come up.
-	focusProxyElement()
-	{
-		const proxy = document.createElement("input");
 
-		Object.assign(proxy.style, {
-			position: "fixed",
-			top: "0",
-			left: "0",
-			opacity: "0",
-			pointerEvents: "none",
-			fontSize: "16px", // Below 16px, iOS zooms the page.
-		});
-
-		proxy.setAttribute("aria-hidden", "true");
-		proxy.setAttribute("inputmode", "none");
-		proxy.tabIndex = -1;
-
-		document.body.append(proxy);
-		proxy.focus({ preventScroll: true });
-
-		return proxy;
-	}
 
 	focusValueElement(preventScroll)
 	{

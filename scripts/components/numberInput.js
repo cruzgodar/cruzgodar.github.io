@@ -2,7 +2,7 @@ import { addHoverEvent } from "../src/hoverEvents.js";
 import { addStyle, addTemporaryListener, addTemporaryParam } from "../src/main.js";
 import { setPersistedState } from "../src/navigation.js";
 import { animate, clamp } from "../src/utils.js";
-import { AppletInputControl, appletControlEasing } from "./inputElement.js";
+import { AppletInputControl, appletControlEasing } from "./appletControl.js";
 
 const thumbWidth = 24;
 

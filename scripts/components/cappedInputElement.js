@@ -3,8 +3,8 @@ import { addHoverEventWithScale } from "../src/hoverEvents.js";
 import { $$, addTemporaryListener, pageElement } from "../src/main.js";
 import { siteSettings } from "../src/settings.js";
 import { clamp } from "../src/utils.js";
+import { AppletControl } from "./appletControl.js";
 import { Checkbox } from "./checkboxes.js";
-import { AppletControl } from "./inputElement.js";
 
 export let uncapEverything = false;
 

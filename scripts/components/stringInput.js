@@ -1,6 +1,6 @@
 import { addTemporaryParam } from "../src/main.js";
 import { setPersistedState } from "../src/navigation.js";
-import { appletControlEasing, AppletInputControl } from "./inputElement.js";
+import { appletControlEasing, AppletInputControl } from "./appletControl.js";
 
 export class StringInput extends AppletInputControl
 {
