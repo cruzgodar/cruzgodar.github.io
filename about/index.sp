@@ -1,5 +1,7 @@
 @@@
 	import { bannerDocument as document, carousel, link } from "../build/spruce.js";
+
+	stdlib[stdlibKeys.document] = document;
 @@@
 
 <div class="justify">

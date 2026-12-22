@@ -1,12 +1,11 @@
 import { convertColor } from "../src/browser.js";
 import { openZoomCard } from "../src/cards.js";
 import { addHoverEventWithScale } from "../src/hoverEvents.js";
-import { equalizeAppletColumns } from "../src/layout.js";
 import {
-    $,
-    $$,
-    addTemporaryInterval,
-    addTemporaryListener
+	$,
+	$$,
+	addTemporaryInterval,
+	addTemporaryListener
 } from "../src/main.js";
 import { siteSettings } from "../src/settings.js";
 import { WilsonCPU, WilsonGL } from "../wilson.js";
@@ -84,8 +83,6 @@ export class Applet
 		this.setReduceMotionOnWilsons();
 
 		currentlyLoadedApplets.push(this);
-
-		requestAnimationFrame(equalizeAppletColumns);
 	}
 
 	destroy()

@@ -12,7 +12,6 @@ import { SolRooms } from "./geometries/sol.js";
 import { DownloadHighResButton, ToggleButton } from "/scripts/components/buttons.js";
 import { Dropdown } from "/scripts/components/dropdowns.js";
 import { TextBox } from "/scripts/components/textBoxes.js";
-import { equalizeAppletColumns } from "/scripts/src/layout.js";
 import { $, $$ } from "/scripts/src/main.js";
 
 export default function()
@@ -191,8 +190,6 @@ export default function()
 		{
 			element.style.display = "none";
 		}
-
-		requestAnimationFrame(equalizeAppletColumns);
 
 		demoCanvasContainer.style.display = "none";
 

@@ -61,7 +61,7 @@ export async function loadPage(noFadeIn = false)
 	}
 
 	const promises = [loadCustomStyle()];
-
+	
 	initBanner();
 
 	setLinks(pageElement);

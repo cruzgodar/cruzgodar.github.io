@@ -1,6 +1,6 @@
 import { headerElement } from "../src/header.js";
 import { addHoverEventWithScale } from "../src/hoverEvents.js";
-import { heightMeasurerElement } from "../src/layout.js";
+import { viewportHeight } from "../src/layout.js";
 import { addTemporaryListener } from "../src/main.js";
 import { siteSettings } from "../src/settings.js";
 import { clamp } from "../src/utils.js";
@@ -177,8 +177,7 @@ class AppletControlParentElement
 
 		// Measured from vh so that it doesn't change abruptly on iOS when scrolling.
 		const headerHeight = headerElement.getBoundingClientRect().height;
-		const maxLandscapeWidth = heightMeasurerElement.getBoundingClientRect().height * 100
-			- headerHeight - margin;
+		const maxLandscapeWidth = viewportHeight - headerHeight - margin;
 
 		const maxPortraitWidth = maxLandscapeWidth
 			- this.element.getBoundingClientRect().height - 100;

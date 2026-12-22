@@ -1,6 +1,6 @@
 import { changeOpacity } from "./animation.js";
 import { headerElement } from "./header.js";
-import { likelyWindowChromeHeight, pageWidth, viewportHeight } from "./layout.js";
+import { likelyWindowChromeHeight, onResize, pageWidth, viewportHeight } from "./layout.js";
 import {
 	$,
 	addStyle,
@@ -460,6 +460,8 @@ async function loadBanner({
 // The function called by pageLoad to load a small banner that fades into a large one when ready.
 export function initBanner()
 {
+	onResize();
+
 	// This page has no banner, so drop the outgoing page's elements -- they've
 	// just been removed from the dom -- and let the loop stop. This has to
 	// happen here rather than at the start of the transition: fadeOutPage still
