@@ -9,8 +9,15 @@ import { $ } from "/scripts/src/main.js";
 
 export default function()
 {
-	const numIterationsInput = new NumberInput({
+	const numIterationsInput = new StringInput({
 		element: $("#num-iterations-input"),
+		name: "String",
+		value: 500,
+		onInput: () => {}
+	});
+
+	const numIterationsInput2 = new NumberInput({
+		element: $("#num-iterations-2-input"),
 		name: "Number",
 		value: 500,
 		min: 100,
@@ -18,13 +25,6 @@ export default function()
 		snapPoints: [500, 1000, 2000],
 		exponential: true,
 		integer: true,
-		onInput: () => {}
-	});
-
-	const numIterationsInput2 = new StringInput({
-		element: $("#num-iterations-2-input"),
-		name: "String",
-		value: 500,
 		onInput: () => {}
 	});
 

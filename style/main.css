@@ -1196,7 +1196,7 @@ body:has(#banner)
 	width: 100%;
 	max-width: var(--text-width);
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
 	grid-auto-rows: 1fr;
 	gap: 8px;
 	margin-top: 8px;
@@ -1217,9 +1217,9 @@ body:has(#banner)
 	}
 }
 
-.applet-controls > *
+.applet-controls > .applet-string-input
 {
-	max-width: 200px;
+	grid-column: span 3;
 }
 
 .applet-input-control

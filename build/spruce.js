@@ -248,7 +248,7 @@ function number(id)
 function string(id)
 {
 	return /* html */`
-		<div id="${id}-input" data-control-id="${id}" class="applet-input-control">
+		<div id="${id}-input" data-control-id="${id}" class="applet-input-control applet-string-input">
 			<div class="name-value">
 				<div id="${id}-name" class="applet-input-control-name"></div>
 				<div class="applet-input-control-value-container">

@@ -4,7 +4,9 @@ import { siteSettings } from "../src/settings.js";
 import { clamp } from "../src/utils.js";
 
 const maxColumnsInLandscape = 3;
-const nonStretchyAppletControlSize = 120;
+const stringInputSpanAmount = 3;
+// Must be kept in sync with the grid-template-columns attribute of .applet-controls
+const nonStretchyAppletControlSize = 115;
 const maxCanvasSizePortrait = 800;
 const maxCanvasSizeLandscape = 800;
 const minCanvasSize = 200;
@@ -30,7 +32,6 @@ class AppletControlParentElement
 	canvasElement;
 
 	element;
-	timeoutId;
 
 	constructor(element)
 	{
@@ -60,24 +61,19 @@ class AppletControlParentElement
 		this.element.style.gridTemplateColumns = "";
 		this.element.style.width = "100%";
 
-		const columns = getComputedStyle(this.element).gridTemplateColumns
-			.replace(/\[[^\]]*\]/g, "")	// Strip line names, e.g. "[a] 100px [b]".
-			.trim();
-
-		const numColumns = (!columns || columns === "none") ? 0 : columns.split(/\s+/).length;
-
-		if (numColumns === 0)
-		{
-			this.timeoutId = setTimeout(this.onResize, 100);
-		}
-
 		const children = Array.from(this.element.children)
 			.filter(e => !e.classList.contains("expanded"));
+
+		const numUsedColumns = children.reduce((total, child) =>
+		{
+			const span = getComputedStyle(child).gridColumn.match(/span (\d+)/);
+			return total + (span ? parseInt(span[1]) : 1);
+		}, 0);
 
 		const firstChildRect = children[0].getBoundingClientRect();
 		const lastChildRect = children[children.length - 1].getBoundingClientRect();
 
-		if (inLandscape && numColumns > maxColumnsInLandscape)
+		if (inLandscape && numUsedColumns > maxColumnsInLandscape)
 		{
 			this.element.style.gridTemplateColumns = `repeat(${maxColumnsInLandscape}, ${nonStretchyAppletControlSize}px)`;
 			this.element.style.width = "fit-content";
@@ -88,6 +84,7 @@ class AppletControlParentElement
 		if (firstChildRect.top !== lastChildRect.top)
 		{
 			// The controls take up more than one row.
+			this.updateStringInputSpansAndMaxWidths();
 			return;
 		}
 
@@ -96,11 +93,41 @@ class AppletControlParentElement
 		if (Math.abs(containerRect.width - (lastChildRect.right - firstChildRect.left)) < 10)
 		{
 			// The controls take up the full row.
+			this.updateStringInputSpansAndMaxWidths();
 			return;
 		}
 
-		this.element.style.gridTemplateColumns = `repeat(${children.length}, ${nonStretchyAppletControlSize}px)`;
+		this.element.style.gridTemplateColumns = `repeat(${numUsedColumns}, ${nonStretchyAppletControlSize}px)`;
 		this.element.style.width = "fit-content";
+	}
+
+	updateStringInputSpansAndMaxWidths()
+	{
+		const stringInputs = this.element.querySelectorAll(".applet-string-input");
+		
+		for (const e of stringInputs)
+		{
+			e.style.gridColumn = "span 1";
+		}
+
+		const columns = getComputedStyle(this.element).gridTemplateColumns
+			.replace(/\[[^\]]*\]/g, "")	// Strip line names, e.g. "[a] 100px [b]".
+			.trim();
+
+		const numColumns = (!columns || columns === "none") ? 0 : columns.split(/\s+/).length;
+		
+		for (const e of stringInputs)
+		{
+			e.style.gridColumn = `span ${Math.min(numColumns, stringInputSpanAmount)}`;
+		}
+
+		// const controls = this.element.querySelectorAll(".applet-input-control");
+		// const maxWidth = numColumns === 1 ? "" : "200px";
+
+		// for (const e of stringInputs)
+		// {
+		// 	e.style.maxWidth = "";
+		// }
 	}
 
 	updateCanvasElement()
@@ -499,6 +526,7 @@ export class AppletInputControl extends AppletControl
 		const placeholder = document.createElement("div");
 		placeholder.style.gridColumn = computed.gridColumn;
 		placeholder.style.gridRow = computed.gridRow;
+		placeholder.style.maxWidth = computed.maxWidth;
 		placeholder.style.height = `${appletControlRect.height}px`;
 		placeholder.style.borderRadius = "10px";
 		placeholder.style.boxShadow =
