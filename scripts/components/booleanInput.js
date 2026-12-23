@@ -4,7 +4,12 @@ import {
 	AppletInputControl
 } from "./appletControl.js";
 
-const toggleAnimationTime = 1200;
+const toggleAnimationTime = 210;
+
+const scaleUpEasing = "cubic-bezier(0.5, 1, 0.75, 1)";
+const scaleDownEasing = "cubic-bezier(0.25, 0, 0.5, 0)";
+
+const bounceScale = 1.075;
 
 export class BooleanInput extends AppletInputControl
 {
@@ -13,6 +18,7 @@ export class BooleanInput extends AppletInputControl
 	toggleSwitchElement;
 	toggleThumbElement;
 	toggleSwitchAnimation;
+	toggleSwitchScaleAnimation;
 
 	constructor({
 		element,
@@ -104,22 +110,46 @@ export class BooleanInput extends AppletInputControl
 	async updateValueElement(animationTime)
 	{
 		// Read before canceling, since that reverts the thumb's position.
-		const currentLeft = getComputedStyle(this.toggleThumbElement).left;
+		const currentStyle = getComputedStyle(this.toggleThumbElement);
+		const currentLeft = currentStyle.left;
+		const currentScale = currentStyle.scale;
 		const newLeft = this.value ? "15px" : "2px";
 
 		this.toggleSwitchAnimation?.cancel?.();
+		this.toggleSwitchScaleAnimation?.cancel?.();
 
 		this.toggleSwitchAnimation = this.toggleThumbElement.animate([
 			{ left: currentLeft },
 			{ left: newLeft },
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
-		try { await this.toggleSwitchAnimation.finished; }
+		this.toggleSwitchScaleAnimation = this.toggleSwitchElement.animate([
+			{ scale: currentScale },
+			{ scale: bounceScale },
+		], { duration: animationTime / 2, easing: scaleUpEasing, fill: "forwards" });
+
+		try { await this.toggleSwitchScaleAnimation.finished; }
+		catch { return; }
+
+		this.toggleSwitchScaleAnimation.cancel();
+		this.toggleSwitchScaleAnimation = this.toggleSwitchElement.animate([
+			{ scale: bounceScale },
+			{ scale: 1 },
+		], { duration: animationTime / 2, easing: scaleDownEasing, fill: "forwards" });
+
+		try
+		{
+			await Promise.all([
+				this.toggleSwitchAnimation.finished,
+				this.toggleSwitchScaleAnimation.finished
+			]);
+		}
 		catch { return; }
 
 		this.toggleThumbElement.style.left = newLeft;
 
 		// Cancel the alias in case multiple presses have happened.
+		this.toggleSwitchScaleAnimation.cancel();
 		this.toggleSwitchAnimation.cancel();
 	}
 
