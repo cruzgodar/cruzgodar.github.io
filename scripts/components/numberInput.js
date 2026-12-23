@@ -671,7 +671,15 @@ export class NumberInput extends AppletInputControl
 	{
 		if (this.persistState)
 		{
-			setPersistedState({ [this.id]: this.slider.value });
+			if (this.slider.value !== this.defaultValue)
+			{
+				setPersistedState({ [this.id]: this.slider.value });
+			}
+
+			else
+			{
+				setPersistedState({ [this.id]: undefined });
+			}
 		}
 		
 		Object.assign(this.slider.containerElement.style, {

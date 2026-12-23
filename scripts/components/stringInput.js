@@ -76,8 +76,7 @@ export class StringInput extends AppletInputControl
 
 	updateValueElement()
 	{
-		this.valueElement.value = this.value;
-		this.overlayElement.innerHTML = this.value;
+		this.overlayElement.innerHTML = this.valueElement.value;
 
 		const appletControlRect = this.appletControlElement.getBoundingClientRect();
 
@@ -112,6 +111,7 @@ export class StringInput extends AppletInputControl
 		this.setValue({
 			value: this.valueElement.value,
 			callOnInput: false,
+			updateValueElement: false,
 		});
 
 		// Ensures the default value takes effect, but not visually.
@@ -131,6 +131,7 @@ export class StringInput extends AppletInputControl
 
 		if (updateValueElement)
 		{
+			this.valueElement.value = this.value;
 			this.updateValueElement();
 		}
 
@@ -194,7 +195,7 @@ export class StringInput extends AppletInputControl
 	beforeContract()
 	{
 		this.setValue({
-			value: this.value || this.defaultValue,
+			value: this.value,
 			callOnInput: false,
 			updateValueElement: true,
 		});
@@ -218,7 +219,15 @@ export class StringInput extends AppletInputControl
 	{
 		if (this.persistState)
 		{
-			setPersistedState({ [this.id]: this.value });
+			if (this.value !== this.defaultValue)
+			{
+				setPersistedState({ [this.id]: this.value });
+			}
+
+			else
+			{
+				setPersistedState({ [this.id]: undefined });
+			}
 		}
 
 		const contractValueElementAnimation = this.valueElement.animate([

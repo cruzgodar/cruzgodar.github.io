@@ -1,4 +1,5 @@
 import { addTemporaryParam } from "../src/main.js";
+import { setPersistedState } from "../src/navigation.js";
 import { siteSettings } from "../src/settings.js";
 import {
 	appletControlEasing,
@@ -18,8 +19,9 @@ export class BooleanInput extends AppletInputControl
 
 	toggleSwitchElement;
 	toggleThumbElement;
-	toggleSwitchAnimation;
+	toggleThumbAnimation;
 	toggleSwitchScaleAnimation;
+	toggleSwitchBackgroundAnimation;
 
 	constructor({
 		element,
@@ -106,32 +108,63 @@ export class BooleanInput extends AppletInputControl
 		{
 			this.onInput();
 		}
+
+		if (this.persistState)
+		{
+			if (this.value !== this.defaultValue)
+			{
+				setPersistedState({ [this.id]: this.value ? "1" : "0" });
+			}
+
+			else
+			{
+				setPersistedState({ [this.id]: undefined });
+			}
+		}
 	}
 
 	async updateValueElement(animationTime)
 	{
 		const newLeft = this.value ? "15px" : "2px";
+		const newThumbBackground = this.value ? "var(--high-contrast)" : "var(--normal-contrast)";
+		const newToggleSwitchBackground = `rgba(calc(var(--theme) * 255), calc(var(--theme) * 255), calc(var(--theme) * 255), ${this.value * 0.25})`;
 
 		if (siteSettings.reduceMotion)
 		{
 			this.toggleThumbElement.style.left = newLeft;
+			this.toggleThumbElement.style.background = newThumbBackground;
+			this.toggleSwitchElement.style.background = newToggleSwitchBackground;
 			return;
 		}
 
 		// Read before canceling, since that reverts the thumb's position.
-		const currentStyle = getComputedStyle(this.toggleThumbElement);
-		const currentLeft = currentStyle.left;
-		const currentScale = currentStyle.scale;
+		const thumbStyle = getComputedStyle(this.toggleThumbElement);
+		const currentLeft = thumbStyle.left;
+		const currentThumbBackground = thumbStyle.background;
 
-		this.toggleSwitchAnimation?.cancel?.();
+		const toggleSwitchStyle = getComputedStyle(this.toggleSwitchElement);
+		const currentScale = toggleSwitchStyle.scale;
+		const currentToggleSwitchBackground = toggleSwitchStyle.background;
+
+		this.toggleThumbAnimation?.cancel?.();
 		this.toggleSwitchScaleAnimation?.cancel?.();
+		this.toggleSwitchBackgroundAnimation?.cancel?.();
 
-		this.toggleSwitchAnimation = this.toggleThumbElement.animate([
-			{ left: currentLeft },
-			{ left: newLeft },
+		this.toggleThumbAnimation = this.toggleThumbElement.animate([
+			{ left: currentLeft, background: currentThumbBackground },
+			{ left: newLeft, background: newThumbBackground },
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
+
+		this.toggleSwitchBackgroundAnimation = this.toggleSwitchElement.animate([
+			{ background: currentToggleSwitchBackground },
+			{ background: newToggleSwitchBackground },
+		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
+
 		
-		if (this.lastPointerType === "mouse")
+
+		const bounceSwitch = this.lastPointerType === "mouse";
+		
+		if (bounceSwitch)
 		{
 			this.toggleSwitchScaleAnimation = this.toggleSwitchElement.animate([
 				{ scale: currentScale },
@@ -146,34 +179,29 @@ export class BooleanInput extends AppletInputControl
 				{ scale: bounceScale },
 				{ scale: 1 },
 			], { duration: animationTime / 2, easing: scaleDownEasing, fill: "forwards" });
-
-			try
-			{
-				await Promise.all([
-					this.toggleSwitchAnimation.finished,
-					this.toggleSwitchScaleAnimation.finished
-				]);
-			}
-			catch { return; }
-
-			this.toggleThumbElement.style.left = newLeft;
-
-			this.toggleSwitchScaleAnimation.cancel();
-			this.toggleSwitchAnimation.cancel();
 		}
 
-		else
+		try
 		{
-			try
-			{
-				await this.toggleSwitchAnimation.finished;
-			}
-			catch { return; }
-
-			this.toggleThumbElement.style.left = newLeft;
-
-			this.toggleSwitchAnimation.cancel();
+			await Promise.all([
+				bounceSwitch ? this.toggleSwitchScaleAnimation.finished : Promise.resolve(),
+				this.toggleThumbAnimation.finished,
+				this.toggleSwitchBackgroundAnimation.finished
+			]);
 		}
+		catch { return; }
+
+		this.toggleThumbElement.style.left = newLeft;
+		this.toggleThumbElement.style.background = newThumbBackground;
+		this.toggleSwitchElement.style.background = newToggleSwitchBackground;
+
+		if (bounceSwitch)
+		{
+			this.toggleSwitchScaleAnimation.cancel();
+		}
+		
+		this.toggleThumbAnimation.cancel();
+		this.toggleSwitchBackgroundAnimation.cancel();
 	}
 
 
