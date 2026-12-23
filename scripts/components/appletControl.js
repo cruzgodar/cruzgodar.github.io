@@ -123,7 +123,8 @@ class AppletControlParentElement
 
 	updateStringInputSpansAndMaxWidths()
 	{
-		const stringInputs = this.element.querySelectorAll(".applet-string-input");
+		const stringInputs = this.element
+			.querySelectorAll(".applet-string-input, .applet-string-input-placeholder");
 		
 		for (const e of stringInputs)
 		{
@@ -351,6 +352,8 @@ export class AppletInputControl extends AppletControl
 			{
 				if (document.startViewTransition && siteSettings.reduceMotion)
 				{
+					this.isExpanded = true;
+
 					document.startViewTransition(() =>
 					{
 						for (const [, data] of expandedElements)
@@ -491,7 +494,7 @@ export class AppletInputControl extends AppletControl
 
 	async expand(animationTime = expandAnimationTime)
 	{
-		if (this.isExpanded || expandedElements.size > 0)
+		if (expandedElements.size > 0)
 		{
 			return;
 		}
@@ -538,6 +541,12 @@ export class AppletInputControl extends AppletControl
 		placeholder.style.boxShadow =
 			"0 0 calc(var(--theme) * 2px + 8px) calc(var(--theme) * 3px) inset #000";
 		placeholder.style.opacity = 1;
+		
+		if (this.appletControlElement.classList.contains("applet-string-input"))
+		{
+			placeholder.classList.add("applet-string-input-placeholder");
+		}
+
 		this.appletControlElement.before(placeholder);
 
 		expandedElements.set(this.appletControlElement, {
@@ -720,15 +729,26 @@ export class AppletInputControl extends AppletControl
 
 		const { placeholder, originalCssText } = expandedData;
 
+		// We copy these off the placeholder because they may have changed since opening.
+		const gridRow = placeholder.style.gridRow;
+		const gridColumn = placeholder.style.gridColumn;
+
 		// First measure where everything should go.
 		placeholder.remove();
 
-		const cssText = this.appletControlElement.style.cssText;
+		this.appletControlElement.style.gridRow = gridRow;
+		this.appletControlElement.style.gridColumn = gridColumn;
 
+		const cssText = this.appletControlElement.style.cssText;
 		this.appletControlElement.style.cssText = originalCssText;
-		this.appletControlElement.style.transform = "";
-		this.appletControlElement.style.scale = "";
-		this.appletControlElement.style.transition = "";
+
+		Object.assign(this.appletControlElement.style, {
+			transform: "",
+			scale: "",
+			transition: "",
+			gridRow,
+			gridColumn
+		});
 
 		Object.assign(this.valueElement.style, {
 			boxShadow: valueElementBoxShadowOff,
@@ -748,6 +768,7 @@ export class AppletInputControl extends AppletControl
 
 		// Now put it all back so the animation works.
 		this.appletControlElement.style.cssText = cssText;
+
 		this.appletControlElement.before(placeholder);
 
 		this.appletControlElement.style.pointerEvents = "none";
@@ -803,6 +824,10 @@ export class AppletInputControl extends AppletControl
 
 		// And finally restore the inline styles.
 		this.appletControlElement.style.cssText = originalCssText;
+		Object.assign(this.appletControlElement.style, {
+			gridRow,
+			gridColumn
+		});
 		placeholder.remove();
 
 		this.appletControlElement.classList.remove(

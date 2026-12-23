@@ -72,12 +72,13 @@ export class StringInput extends AppletInputControl
 				callOnInput: false,
 			});
 		};
-
-		this.updateValueElement();
 	}
 
 	updateValueElement()
 	{
+		this.valueElement.value = this.value;
+		this.overlayElement.innerHTML = this.value;
+
 		const appletControlRect = this.appletControlElement.getBoundingClientRect();
 
 		const maxWidth = appletControlRect.width - 20;
@@ -104,10 +105,6 @@ export class StringInput extends AppletInputControl
 		// Copy everything over to the overlay.
 		this.overlayElement.style.width = `calc(${this.valueElement.value.length}ch + 2px)`;
 		this.overlayElement.style.height = `${height}px`;
-
-		this.overlayElement.innerHTML = this.value;
-
-		console.log(height);
 	}
 
 	onEditValueElement()
@@ -116,8 +113,6 @@ export class StringInput extends AppletInputControl
 			value: this.valueElement.value,
 			callOnInput: false,
 		});
-
-		this.updateValueElement();
 
 		// Ensures the default value takes effect, but not visually.
 		this.value = this.value || this.defaultValue;
