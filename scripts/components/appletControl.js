@@ -244,6 +244,7 @@ export class AppletInputControl extends AppletControl
 	nameValueElement;
 
 	expandedValueElementMarginTop = 4;
+	expandedAppletControlPaddingTop = 4;
 
 	beforeEditValueElement() {};
 	onEditValueElement() {};
@@ -557,6 +558,7 @@ export class AppletInputControl extends AppletControl
 			top: `${expandedAppletControlTop}px`,
 			left: `${expandedAppletControlLeftAndWidth[0]}px`,
 			width: `${expandedAppletControlLeftAndWidth[1]}px`,
+			paddingTop: `${this.expandedAppletControlPaddingTop}px`,
 			maxWidth: "none",
 			height: "auto",
 			margin: "0",
@@ -612,6 +614,7 @@ export class AppletInputControl extends AppletControl
 				left: `${appletControlRect.left}px`,
 				width: `${appletControlRect.width}px`,
 				height: `${appletControlRect.height}px`,
+				paddingTop: "0",
 				boxShadow: "none",
 				transform: originalTransform,
 				scale: originalScale
@@ -621,6 +624,7 @@ export class AppletInputControl extends AppletControl
 				left: `${expandedAppletControlLeftAndWidth[0]}px`,
 				width: `${expandedAppletControlLeftAndWidth[1]}px`,
 				height: `${expandedAppletControlHeight}px`,
+				paddingTop: `${this.expandedAppletControlPaddingTop}px`,
 				boxShadow: expandedControlBoxShadow,
 				transform: "none",
 				scale: "none"
@@ -754,12 +758,14 @@ export class AppletInputControl extends AppletControl
 				top: `${appletControlRect.top + window.scrollY}px`,
 				left: `${appletControlRect.left}px`,
 				width: `${appletControlRect.width}px`,
+				paddingTop: `${this.expandedAppletControlPaddingTop}px`,
 				boxShadow: expandedControlBoxShadow,
 			},
 			{
 				top: `${appletControlFinalRect.top + window.scrollY}px`,
 				left: `${appletControlFinalRect.left}px`,
 				width: `${appletControlFinalRect.width}px`,
+				paddingTop: "0",
 				boxShadow: "none",
 			}
 		], {

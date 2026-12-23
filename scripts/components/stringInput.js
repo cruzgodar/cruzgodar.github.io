@@ -15,6 +15,7 @@ export class StringInput extends AppletInputControl
 	#openHeight;
 
 	expandedValueElementMarginTop = 8;
+	expandedAppletControlPaddingTop = 2;
 
 	constructor({
 		element,
