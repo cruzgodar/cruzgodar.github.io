@@ -11,8 +11,6 @@ export class StringInput extends AppletInputControl
 
 	selectEntireValueOnFocus = false;
 
-	#valueElementMaxWidth;
-
 	overlayElement;
 
 	expandedValueElementMarginTop = 8;
@@ -72,14 +70,20 @@ export class StringInput extends AppletInputControl
 				callOnInput: false,
 			});
 		};
+
+		this.updateValueElement();
 	}
 
 	updateValueElement()
 	{
-		const valueElementMaxWidth = this.appletControlElement.getBoundingClientRect().width - 20;
+		const appletControlRect = this.appletControlElement.getBoundingClientRect();
+
+		const maxWidth = appletControlRect.width - 20;
+
+		this.valueElement.style.maxWidth = `${maxWidth}px`;
+		this.overlayElement.style.maxWidth = `${maxWidth}px`;
 
 		this.valueElement.style.width = `calc(${this.valueElement.value.length}ch + 2px)`;
-		this.valueElement.style.maxWidth = `${valueElementMaxWidth}px`;
 
 		// Figure out how many rows this is.
 		const style = getComputedStyle(this.valueElement);
@@ -95,7 +99,6 @@ export class StringInput extends AppletInputControl
 
 		// Copy everything over to the overlay.
 		this.overlayElement.style.width = `calc(${this.valueElement.value.length}ch + 2px)`;
-		this.overlayElement.style.maxWidth = `${valueElementMaxWidth}px`;
 		this.overlayElement.style.height = `${height}px`;
 
 		this.overlayElement.innerHTML = this.value;
@@ -145,28 +148,16 @@ export class StringInput extends AppletInputControl
 			paddingBottom: "2px",
 			marginTop: `${this.expandedValueElementMarginTop}px`,
 		});
-
-		const appletControlFinalRect = this.appletControlElement.getBoundingClientRect();
-
-		this.#valueElementMaxWidth = appletControlFinalRect.width - 20;
 	}
 
 	async onExpand(animationTime)
 	{
-		const maxWidth = getComputedStyle(this.overlayElement).maxWidth;
-
-		const expandValueElementAnimation = this.valueElement.animate([
-			{ maxWidth },
-			{ maxWidth: `${this.#valueElementMaxWidth}px` }
-		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
-
 		const expandOverlayElementAnimation = this.overlayElement.animate([
 			{
 				paddingLeft: "0",
 				paddingRight: "0",
 				paddingTop: "0",
 				paddingBottom: "0",
-				maxWidth,
 				marginTop: "2px",
 			},
 			{
@@ -174,21 +165,15 @@ export class StringInput extends AppletInputControl
 				paddingRight: "4px",
 				paddingTop: "2px",
 				paddingBottom: "2px",
-				maxWidth: `${this.#valueElementMaxWidth}px`,
 				marginTop: `${this.expandedValueElementMarginTop}px`
 			},
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
 		await Promise.all([
-			expandValueElementAnimation.finished,
 			expandOverlayElementAnimation.finished,
 		]);
 
-		expandValueElementAnimation.cancel();
 		expandOverlayElementAnimation.cancel();
-
-		this.valueElement.style.maxWidth = `${this.#valueElementMaxWidth}px`;
-		this.overlayElement.style.maxWidth = `${this.#valueElementMaxWidth}px`;
 	}
 
 	beforeContract()
@@ -209,10 +194,6 @@ export class StringInput extends AppletInputControl
 			paddingBottom: "0",
 			marginTop: "2px",
 		});
-
-		const appletControlFinalRect = this.appletControlElement.getBoundingClientRect();
-
-		this.#valueElementMaxWidth = appletControlFinalRect.width - 20;
 	}
 
 	async onContract(animationTime)
@@ -222,20 +203,12 @@ export class StringInput extends AppletInputControl
 			setPersistedState({ [this.id]: this.value });
 		}
 
-		const maxWidth = getComputedStyle(this.overlayElement).maxWidth;
-
-		const contractValueElementAnimation = this.valueElement.animate([
-			{ maxWidth },
-			{ maxWidth: `${this.#valueElementMaxWidth}px` }
-		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
-
 		const contractOverlayElementAnimation = this.overlayElement.animate([
 			{
 				paddingLeft: "4px",
 				paddingRight: "4px",
 				paddingTop: "2px",
 				paddingBottom: "2px",
-				maxWidth,
 				marginTop: `${this.expandedValueElementMarginTop}px`
 			},
 			{
@@ -243,25 +216,21 @@ export class StringInput extends AppletInputControl
 				paddingRight: "0",
 				paddingTop: "0",
 				paddingBottom: "0",
-				maxWidth: `${this.#valueElementMaxWidth}px`,
 				marginTop: "2px",
 			}
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
 		await Promise.all([
-			contractValueElementAnimation.finished,
 			contractOverlayElementAnimation.finished,
 		]);
 
-		contractValueElementAnimation.cancel();
 		contractOverlayElementAnimation.cancel();
-
-		this.valueElement.style.maxWidth = `${this.#valueElementMaxWidth}px`;
-		this.overlayElement.style.maxWidth = `${this.#valueElementMaxWidth}px`;
 	}
 
 	onResize()
 	{
 		super.onResize();
+
+		this.updateValueElement();
 	}
 }
