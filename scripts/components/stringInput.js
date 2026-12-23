@@ -1,4 +1,3 @@
-import { addTemporaryParam } from "../src/main.js";
 import { setPersistedState } from "../src/navigation.js";
 import {
 	appletControlEasing,
@@ -43,35 +42,7 @@ export class StringInput extends AppletInputControl
 
 		this.valueElement.style.color = "transparent";
 
-		if (this.persistState)
-		{
-			const value = new URLSearchParams(window.location.search).get(this.id);
-			
-			if (value)
-			{
-				this.setValue({
-					value: decodeURIComponent(value)
-				});
-			}
-
-			else
-			{
-				this.setValue({
-					value: this.value,
-					callOnInput: false,
-				});
-			}
-
-			addTemporaryParam(this.id);
-		}
-
-		else
-		{
-			this.setValue({
-				value: this.value,
-				callOnInput: false,
-			});
-		};
+		this.loadInitialValue();
 	}
 
 	updateValueElement()

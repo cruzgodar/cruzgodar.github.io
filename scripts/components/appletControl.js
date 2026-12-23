@@ -1,7 +1,7 @@
 import { headerElement } from "../src/header.js";
 import { addHoverEventWithScale } from "../src/hoverEvents.js";
 import { viewportHeight } from "../src/layout.js";
-import { addTemporaryListener } from "../src/main.js";
+import { addTemporaryListener, addTemporaryParam } from "../src/main.js";
 import { siteSettings } from "../src/settings.js";
 import { clamp } from "../src/utils.js";
 
@@ -446,6 +446,37 @@ export class AppletInputControl extends AppletControl
 	}
 	
 
+
+	// Must be called at the end of the subclass's constructor, since setValue
+	// relies on fields that don't exist until super() returns.
+	loadInitialValue(parse = value => value)
+	{
+		const persistedValue = this.persistState
+			? new URLSearchParams(window.location.search).get(this.id)
+			: null;
+
+		this.setValue({
+			value: persistedValue ? parse(decodeURIComponent(persistedValue)) : this.value,
+			callOnInput: false,
+		});
+
+		if (this.persistState)
+		{
+			addTemporaryParam(this.id);
+		}
+
+		// Wait for the current synchronous code to finish so that onInput
+		// can reference this input and anything declared after it.
+		queueMicrotask(() =>
+		{
+			if (persistedValue)
+			{
+				this.onInput();
+			}
+
+			this.loadResolve();
+		});
+	}
 
 	focusValueElement(preventScroll)
 	{

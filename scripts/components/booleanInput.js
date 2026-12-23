@@ -1,4 +1,3 @@
-import { addTemporaryParam } from "../src/main.js";
 import { setPersistedState } from "../src/navigation.js";
 import { siteSettings } from "../src/settings.js";
 import {
@@ -62,35 +61,7 @@ export class BooleanInput extends AppletInputControl
 
 
 
-		if (this.persistState)
-		{
-			const value = new URLSearchParams(window.location.search).get(this.id);
-			
-			if (value)
-			{
-				this.setValue({
-					value: decodeURIComponent(value) === "1"
-				});
-			}
-
-			else
-			{
-				this.setValue({
-					value: this.value,
-					callOnInput: false,
-				});
-			}
-
-			addTemporaryParam(this.id);
-		}
-
-		else
-		{
-			this.setValue({
-				value: this.value,
-				callOnInput: false,
-			});
-		};
+		this.loadInitialValue(value => value === "1");
 	}
 
 

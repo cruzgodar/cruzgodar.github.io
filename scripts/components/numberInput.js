@@ -1,5 +1,5 @@
 import { addHoverEvent } from "../src/hoverEvents.js";
-import { addStyle, addTemporaryListener, addTemporaryParam } from "../src/main.js";
+import { addStyle, addTemporaryListener } from "../src/main.js";
 import { setPersistedState } from "../src/navigation.js";
 import { animate, clamp } from "../src/utils.js";
 import { AppletInputControl, appletControlEasing } from "./appletControl.js";
@@ -409,35 +409,7 @@ export class NumberInput extends AppletInputControl
 
 		
 
-		if (this.persistState)
-		{
-			const value = new URLSearchParams(window.location.search).get(this.id);
-			
-			if (value)
-			{
-				this.setValue({
-					value: parseFloat(decodeURIComponent(value))
-				});
-			}
-
-			else
-			{
-				this.setValue({
-					value: this.value,
-					callOnInput: false,
-				});
-			};
-
-			addTemporaryParam(this.id);
-		}
-
-		else
-		{
-			this.setValue({
-				value: this.value,
-				callOnInput: false,
-			});
-		};
+		this.loadInitialValue(parseFloat);
 	}
 
 	onDragSlider()
