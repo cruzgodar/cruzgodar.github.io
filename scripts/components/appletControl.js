@@ -239,8 +239,10 @@ export class AppletInputControl extends AppletControl
 {
 	id;
 	appletControlElement;
+	canExpand = true;
 
 	nameElement;
+	// May be undefined.
 	valueElement;
 	nameValueElement;
 
@@ -293,7 +295,7 @@ export class AppletInputControl extends AppletControl
 
 		this.nameValueElement = this.appletControlElement.querySelector(".name-value");
 
-		if (!this.valueElement || !this.nameElement)
+		if (!this.nameElement)
 		{
 			throw new Error("Cannot initialize an input control without a name and value");
 		}
@@ -348,7 +350,7 @@ export class AppletInputControl extends AppletControl
 
 		this.appletControlElement.addEventListener("click", () =>
 		{
-			if (!this.isExpanded)
+			if (!this.isExpanded && this.canExpand)
 			{
 				if (document.startViewTransition && siteSettings.reduceMotion)
 				{
@@ -382,38 +384,39 @@ export class AppletInputControl extends AppletControl
 			}
 		});
 
-
-
-		this.valueElement.addEventListener("click", () =>
+		if (this.valueElement)
 		{
-			if (
-				this.isExpanded
-				&& !this.#isAnimating
-				&& this.#lastPointerType === "touch"
-			) {
-				this.focusValueElement(false);
-			}
-		});
-
-		this.valueElement.addEventListener("input", (e) =>
-		{
-			this.onEditValueElement(e);
-
-			this.onResize();
-		});
-
-		this.valueElement.addEventListener("beforeinput", (e) =>
-		{
-			this.beforeEditValueElement(e);
-		});
-
-		this.valueElement.addEventListener("focus", () =>
-		{
-			if (!this.isExpanded)
+			this.valueElement.addEventListener("click", () =>
 			{
-				this.valueElement.blur();
-			}
-		});
+				if (
+					this.isExpanded
+					&& !this.#isAnimating
+					&& this.#lastPointerType === "touch"
+				) {
+					this.focusValueElement(false);
+				}
+			});
+
+			this.valueElement.addEventListener("input", (e) =>
+			{
+				this.onEditValueElement(e);
+
+				this.onResize();
+			});
+
+			this.valueElement.addEventListener("beforeinput", (e) =>
+			{
+				this.beforeEditValueElement(e);
+			});
+
+			this.valueElement.addEventListener("focus", () =>
+			{
+				if (!this.isExpanded)
+				{
+					this.valueElement.blur();
+				}
+			});
+		}
 
 		addHoverEventWithScale({
 			element: this.element,
@@ -580,15 +583,18 @@ export class AppletInputControl extends AppletControl
 			scale: "none",
 		});
 
-		Object.assign(this.valueElement.style, {
-			boxShadow: valueElementBoxShadow,
-			outline: valueElementOutline,
-			paddingLeft: "4px",
-			paddingRight: "4px",
-			paddingTop: "2px",
-			paddingBottom: "2px",
-			marginTop: `${this.expandedValueElementMarginTop}px`
-		});
+		if (this.valueElement)
+		{
+			Object.assign(this.valueElement.style, {
+				boxShadow: valueElementBoxShadow,
+				outline: valueElementOutline,
+				paddingLeft: "4px",
+				paddingRight: "4px",
+				paddingTop: "2px",
+				paddingBottom: "2px",
+				marginTop: `${this.expandedValueElementMarginTop}px`
+			});
+		}
 
 		this.resetToExpandedState({
 			expandedAppletControlLeft: expandedAppletControlLeftAndWidth[0],
@@ -640,7 +646,7 @@ export class AppletInputControl extends AppletControl
 			}
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
-		const expandValueElementAnimation = this.valueElement.animate([
+		const expandValueElementAnimation = this.valueElement?.animate?.([
 			{
 				boxShadow: valueElementBoxShadowOff,
 				outline: valueElementOutlineOff,
@@ -663,12 +669,12 @@ export class AppletInputControl extends AppletControl
 
 		await Promise.all([
 			expandAppletControlAnimation.finished,
-			expandValueElementAnimation.finished,
+			expandValueElementAnimation?.finished ?? Promise.resolve(),
 			this.onExpand(animationTime)
 		]);
 
 		expandAppletControlAnimation.cancel();
-		expandValueElementAnimation.cancel();
+		expandValueElementAnimation?.cancel?.();
 
 		this.afterExpand();
 
@@ -711,7 +717,7 @@ export class AppletInputControl extends AppletControl
 
 		this.#isAnimating = true;
 
-		this.valueElement.blur();
+		this.valueElement?.blur?.();
 
 		this.beforeContract();
 
@@ -750,15 +756,18 @@ export class AppletInputControl extends AppletControl
 			gridColumn
 		});
 
-		Object.assign(this.valueElement.style, {
-			boxShadow: valueElementBoxShadowOff,
-			outline: valueElementOutlineOff,
-			paddingLeft: "0",
-			paddingRight: "0",
-			paddingTop: "0",
-			paddingBottom: "0",
-			marginTop: "2px"
-		});
+		if (this.valueElement)
+		{
+			Object.assign(this.valueElement.style, {
+				boxShadow: valueElementBoxShadowOff,
+				outline: valueElementOutlineOff,
+				paddingLeft: "0",
+				paddingRight: "0",
+				paddingTop: "0",
+				paddingBottom: "0",
+				marginTop: "2px"
+			});
+		}
 
 		this.resetToContractedState();
 
@@ -795,7 +804,7 @@ export class AppletInputControl extends AppletControl
 			fill: "forwards"
 		});
 
-		const contractValueElementAnimation = this.valueElement.animate([
+		const contractValueElementAnimation = this.valueElement?.animate?.([
 			{
 				boxShadow: valueElementBoxShadow,
 				outline: valueElementOutline,
@@ -818,7 +827,7 @@ export class AppletInputControl extends AppletControl
 
 		await Promise.all([
 			contractAppletControlAnimation.finished,
-			contractValueElementAnimation.finished,
+			contractValueElementAnimation?.finished ?? Promise.resolve(),
 			this.onContract(animationTime)
 		]);
 
@@ -839,7 +848,7 @@ export class AppletInputControl extends AppletControl
 
 		
 		contractAppletControlAnimation.cancel();
-		contractValueElementAnimation.cancel();
+		contractValueElementAnimation?.cancel?.();
 
 		this.isExpanded = false;
 		this.#isAnimating = false;

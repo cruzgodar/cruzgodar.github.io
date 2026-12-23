@@ -1364,6 +1364,30 @@ body:has(#banner)
 	margin: 0;
 }
 
+.applet-boolean-input-value
+{
+	position: relative;
+	border: 2px solid var(--normal-contrast);
+	padding: 2px;
+	width: 24px;
+	height: 11px;
+	margin-top: 2px;
+	border-radius: 100px;
+}
+
+.applet-boolean-input-value div
+{
+	position: absolute;
+	top: 2px;
+	left: 2px;
+
+	height: 11px;
+	width: 11px;
+	border-radius: 50%;
+
+	background: var(--normal-contrast);
+}
+
 
 
 @property --slider-padding
