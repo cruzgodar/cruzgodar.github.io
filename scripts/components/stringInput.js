@@ -12,6 +12,7 @@ export class StringInput extends AppletInputControl
 	selectEntireValueOnFocus = false;
 
 	overlayElement;
+	#openHeight;
 
 	expandedValueElementMarginTop = 8;
 
@@ -58,7 +59,7 @@ export class StringInput extends AppletInputControl
 					value: this.value,
 					callOnInput: false,
 				});
-			};
+			}
 
 			addTemporaryParam(this.id);
 		}
@@ -92,16 +93,20 @@ export class StringInput extends AppletInputControl
 
 		this.valueElement.style.height = "0";
 		const contentHeight = this.valueElement.scrollHeight - padding;
-		const height = Math.max(contentHeight, 19);
+
+		this.#openHeight = Math.max(contentHeight, 19);
+		const height = this.isExpanded ? this.#openHeight : 19;
 		this.valueElement.style.height = `${height}px`;
 
-		
+
 
 		// Copy everything over to the overlay.
 		this.overlayElement.style.width = `calc(${this.valueElement.value.length}ch + 2px)`;
 		this.overlayElement.style.height = `${height}px`;
 
 		this.overlayElement.innerHTML = this.value;
+
+		console.log(height);
 	}
 
 	onEditValueElement()
@@ -110,6 +115,8 @@ export class StringInput extends AppletInputControl
 			value: this.valueElement.value,
 			callOnInput: false,
 		});
+
+		this.updateValueElement();
 
 		// Ensures the default value takes effect, but not visually.
 		this.value = this.value || this.defaultValue;
@@ -141,17 +148,25 @@ export class StringInput extends AppletInputControl
 
 	resetToExpandedState()
 	{
+		this.valueElement.style.height = `${this.#openHeight}px`;
+		
 		Object.assign(this.overlayElement.style, {
 			paddingLeft: "4px",
 			paddingRight: "4px",
 			paddingTop: "2px",
 			paddingBottom: "2px",
 			marginTop: `${this.expandedValueElementMarginTop}px`,
+			height: `${this.#openHeight}px`,
 		});
 	}
 
 	async onExpand(animationTime)
 	{
+		const expandValueElementAnimation = this.valueElement.animate([
+			{ height: "19px" },
+			{ height: `${this.#openHeight}px` },
+		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
+
 		const expandOverlayElementAnimation = this.overlayElement.animate([
 			{
 				paddingLeft: "0",
@@ -159,20 +174,24 @@ export class StringInput extends AppletInputControl
 				paddingTop: "0",
 				paddingBottom: "0",
 				marginTop: "2px",
+				height: "19px",
 			},
 			{
 				paddingLeft: "4px",
 				paddingRight: "4px",
 				paddingTop: "2px",
 				paddingBottom: "2px",
-				marginTop: `${this.expandedValueElementMarginTop}px`
+				marginTop: `${this.expandedValueElementMarginTop}px`,
+				height: `${this.#openHeight}px`,
 			},
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
 		await Promise.all([
+			expandValueElementAnimation.finished,
 			expandOverlayElementAnimation.finished,
 		]);
 
+		expandValueElementAnimation.cancel();
 		expandOverlayElementAnimation.cancel();
 	}
 
@@ -187,12 +206,15 @@ export class StringInput extends AppletInputControl
 
 	resetToContractedState()
 	{
+		this.valueElement.style.height = "19px";
+
 		Object.assign(this.overlayElement.style, {
 			paddingLeft: "0",
 			paddingRight: "0",
 			paddingTop: "0",
 			paddingBottom: "0",
 			marginTop: "2px",
+			height: "19px",
 		});
 	}
 
@@ -203,13 +225,19 @@ export class StringInput extends AppletInputControl
 			setPersistedState({ [this.id]: this.value });
 		}
 
+		const contractValueElementAnimation = this.valueElement.animate([
+			{ height: `${this.#openHeight}px`, },
+			{ height: "19px", }
+		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
+
 		const contractOverlayElementAnimation = this.overlayElement.animate([
 			{
 				paddingLeft: "4px",
 				paddingRight: "4px",
 				paddingTop: "2px",
 				paddingBottom: "2px",
-				marginTop: `${this.expandedValueElementMarginTop}px`
+				marginTop: `${this.expandedValueElementMarginTop}px`,
+				height: `${this.#openHeight}px`,
 			},
 			{
 				paddingLeft: "0",
@@ -217,13 +245,16 @@ export class StringInput extends AppletInputControl
 				paddingTop: "0",
 				paddingBottom: "0",
 				marginTop: "2px",
+				height: "19px",
 			}
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
 		await Promise.all([
+			contractValueElementAnimation.finished,
 			contractOverlayElementAnimation.finished,
 		]);
 
+		contractValueElementAnimation.cancel();
 		contractOverlayElementAnimation.cancel();
 	}
 

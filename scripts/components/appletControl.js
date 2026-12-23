@@ -258,7 +258,7 @@ export class AppletInputControl extends AppletControl
 	onEnter;
 
 	#lastPointerType;
-	#isExpanded = false;
+	isExpanded = false;
 	#isAnimating = false;
 	#boundOnPointerdown;
 	#boundOnKeydown;
@@ -346,7 +346,7 @@ export class AppletInputControl extends AppletControl
 
 		this.appletControlElement.addEventListener("click", () =>
 		{
-			if (!this.#isExpanded)
+			if (!this.isExpanded)
 			{
 				if (document.startViewTransition && siteSettings.reduceMotion)
 				{
@@ -383,7 +383,7 @@ export class AppletInputControl extends AppletControl
 		this.valueElement.addEventListener("click", () =>
 		{
 			if (
-				this.#isExpanded
+				this.isExpanded
 				&& !this.#isAnimating
 				&& this.#lastPointerType === "touch"
 			) {
@@ -405,7 +405,7 @@ export class AppletInputControl extends AppletControl
 
 		this.valueElement.addEventListener("focus", () =>
 		{
-			if (!this.#isExpanded)
+			if (!this.isExpanded)
 			{
 				this.valueElement.blur();
 			}
@@ -490,12 +490,12 @@ export class AppletInputControl extends AppletControl
 
 	async expand(animationTime = expandAnimationTime)
 	{
-		if (this.#isExpanded || expandedElements.size > 0)
+		if (this.isExpanded || expandedElements.size > 0)
 		{
 			return;
 		}
 
-		this.#isExpanded = true;
+		this.isExpanded = true;
 		this.#isAnimating = true;
 
 		this.beforeExpand();
@@ -673,7 +673,7 @@ export class AppletInputControl extends AppletControl
 
 	async contract(animationTime = expandAnimationTime)
 	{
-		if (this.#isExpanded)
+		if (this.isExpanded)
 		{
 			if (document.startViewTransition && siteSettings.reduceMotion)
 			{
@@ -810,7 +810,7 @@ export class AppletInputControl extends AppletControl
 		contractAppletControlAnimation.cancel();
 		contractValueElementAnimation.cancel();
 
-		this.#isExpanded = false;
+		this.isExpanded = false;
 		this.#isAnimating = false;
 
 		this.afterContract();
@@ -835,7 +835,7 @@ export class AppletInputControl extends AppletControl
 	onResize(fromScroll = false)
 	{
 		if (
-			!this.#isExpanded
+			!this.isExpanded
 			|| this.#isAnimating
 			|| fromScroll && this.#lastPointerType === "touch"
 		) {

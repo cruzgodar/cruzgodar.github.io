@@ -1334,6 +1334,8 @@ body:has(#banner)
 	white-space: pre-wrap;
 	overflow-wrap: break-word;
 	word-break: break-all;
+
+	overflow: hidden;
 	
 	font-size: inherit;
 	font-family: Menlo, Monaco, Consolas, monospace;
