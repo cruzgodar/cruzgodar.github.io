@@ -1,10 +1,11 @@
 import { addTemporaryParam } from "../src/main.js";
+import { siteSettings } from "../src/settings.js";
 import {
 	appletControlEasing,
 	AppletInputControl
 } from "./appletControl.js";
 
-const toggleAnimationTime = 210;
+const toggleAnimationTime = 200;
 
 const scaleUpEasing = "cubic-bezier(0.5, 1, 0.75, 1)";
 const scaleDownEasing = "cubic-bezier(0.25, 0, 0.5, 0)";
@@ -109,11 +110,18 @@ export class BooleanInput extends AppletInputControl
 
 	async updateValueElement(animationTime)
 	{
+		const newLeft = this.value ? "15px" : "2px";
+
+		if (siteSettings.reduceMotion)
+		{
+			this.toggleThumbElement.style.left = newLeft;
+			return;
+		}
+
 		// Read before canceling, since that reverts the thumb's position.
 		const currentStyle = getComputedStyle(this.toggleThumbElement);
 		const currentLeft = currentStyle.left;
 		const currentScale = currentStyle.scale;
-		const newLeft = this.value ? "15px" : "2px";
 
 		this.toggleSwitchAnimation?.cancel?.();
 		this.toggleSwitchScaleAnimation?.cancel?.();
@@ -122,35 +130,50 @@ export class BooleanInput extends AppletInputControl
 			{ left: currentLeft },
 			{ left: newLeft },
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
-
-		this.toggleSwitchScaleAnimation = this.toggleSwitchElement.animate([
-			{ scale: currentScale },
-			{ scale: bounceScale },
-		], { duration: animationTime / 2, easing: scaleUpEasing, fill: "forwards" });
-
-		try { await this.toggleSwitchScaleAnimation.finished; }
-		catch { return; }
-
-		this.toggleSwitchScaleAnimation.cancel();
-		this.toggleSwitchScaleAnimation = this.toggleSwitchElement.animate([
-			{ scale: bounceScale },
-			{ scale: 1 },
-		], { duration: animationTime / 2, easing: scaleDownEasing, fill: "forwards" });
-
-		try
+		
+		if (this.lastPointerType === "mouse")
 		{
-			await Promise.all([
-				this.toggleSwitchAnimation.finished,
-				this.toggleSwitchScaleAnimation.finished
-			]);
+			this.toggleSwitchScaleAnimation = this.toggleSwitchElement.animate([
+				{ scale: currentScale },
+				{ scale: bounceScale },
+			], { duration: animationTime / 2, easing: scaleUpEasing, fill: "forwards" });
+
+			try { await this.toggleSwitchScaleAnimation.finished; }
+			catch { return; }
+
+			this.toggleSwitchScaleAnimation.cancel();
+			this.toggleSwitchScaleAnimation = this.toggleSwitchElement.animate([
+				{ scale: bounceScale },
+				{ scale: 1 },
+			], { duration: animationTime / 2, easing: scaleDownEasing, fill: "forwards" });
+
+			try
+			{
+				await Promise.all([
+					this.toggleSwitchAnimation.finished,
+					this.toggleSwitchScaleAnimation.finished
+				]);
+			}
+			catch { return; }
+
+			this.toggleThumbElement.style.left = newLeft;
+
+			this.toggleSwitchScaleAnimation.cancel();
+			this.toggleSwitchAnimation.cancel();
 		}
-		catch { return; }
 
-		this.toggleThumbElement.style.left = newLeft;
+		else
+		{
+			try
+			{
+				await this.toggleSwitchAnimation.finished;
+			}
+			catch { return; }
 
-		// Cancel the alias in case multiple presses have happened.
-		this.toggleSwitchScaleAnimation.cancel();
-		this.toggleSwitchAnimation.cancel();
+			this.toggleThumbElement.style.left = newLeft;
+
+			this.toggleSwitchAnimation.cancel();
+		}
 	}
 
 

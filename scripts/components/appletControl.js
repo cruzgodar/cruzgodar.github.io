@@ -261,7 +261,7 @@ export class AppletInputControl extends AppletControl
 	onInput;
 	onEnter;
 
-	#lastPointerType;
+	lastPointerType;
 	isExpanded = false;
 	#isAnimating = false;
 	#boundOnPointerdown;
@@ -345,7 +345,7 @@ export class AppletInputControl extends AppletControl
 
 		this.appletControlElement.addEventListener("pointerdown", (e) =>
 		{
-			this.#lastPointerType = e.pointerType;
+			this.lastPointerType = e.pointerType;
 		});
 
 		this.appletControlElement.addEventListener("click", () =>
@@ -366,7 +366,7 @@ export class AppletInputControl extends AppletControl
 						return this.expand(0);
 					});
 
-					if (this.#lastPointerType === "mouse")
+					if (this.lastPointerType === "mouse")
 					{
 						this.focusValueElement(true);
 					}
@@ -376,7 +376,7 @@ export class AppletInputControl extends AppletControl
 				{
 					this.expand();
 
-					if (this.#lastPointerType === "mouse")
+					if (this.lastPointerType === "mouse")
 					{
 						this.focusValueElement(true);
 					}
@@ -391,7 +391,7 @@ export class AppletInputControl extends AppletControl
 				if (
 					this.isExpanded
 					&& !this.#isAnimating
-					&& this.#lastPointerType === "touch"
+					&& this.lastPointerType === "touch"
 				) {
 					this.focusValueElement(false);
 				}
@@ -425,6 +425,10 @@ export class AppletInputControl extends AppletControl
 				const rect = this.element.getBoundingClientRect();
 				const d = rect.height + rect.width * 0.5;
 				return (d + 7) / d;
+			},
+			addBounceOnTouch: () =>
+			{
+				return this.appletControlElement.classList.contains("applet-boolean-input");
 			}
 		});
 
@@ -877,7 +881,7 @@ export class AppletInputControl extends AppletControl
 		if (
 			!this.isExpanded
 			|| this.#isAnimating
-			|| fromScroll && this.#lastPointerType === "touch"
+			|| fromScroll && this.lastPointerType === "touch"
 		) {
 			return;
 		}
@@ -913,7 +917,7 @@ export class AppletInputControl extends AppletControl
 		// in general (specifically resizing the browser chrome is super choppy) and if the user
 		// opened the control with touch, it's reasonable to assume they can't scroll the document
 		// without touching the screen, which closes the control anyway.
-		if (clampedTop !== naturalTop && this.#lastPointerType !== "touch")
+		if (clampedTop !== naturalTop && this.lastPointerType !== "touch")
 		{
 			this.appletControlElement.style.position = "fixed";
 			this.appletControlElement.style.top = `${clampedTop}px`;
