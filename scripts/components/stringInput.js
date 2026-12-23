@@ -3,7 +3,6 @@ import { setPersistedState } from "../src/navigation.js";
 import {
 	appletControlEasing,
 	AppletInputControl,
-	expandedValueElementMarginTop
 } from "./appletControl.js";
 
 export class StringInput extends AppletInputControl
@@ -15,6 +14,8 @@ export class StringInput extends AppletInputControl
 	#valueElementMaxWidth;
 
 	overlayElement;
+
+	expandedValueElementMarginTop = 8;
 
 	constructor({
 		element,
@@ -111,11 +112,6 @@ export class StringInput extends AppletInputControl
 		this.value = this.value || this.defaultValue;
 
 		this.onInput();
-
-		if (this.persistState)
-		{
-			setPersistedState({ [this.id]: this.value });
-		}
 	}
 
 
@@ -147,7 +143,7 @@ export class StringInput extends AppletInputControl
 			paddingRight: "4px",
 			paddingTop: "2px",
 			paddingBottom: "2px",
-			marginTop: `${expandedValueElementMarginTop}px`,
+			marginTop: `${this.expandedValueElementMarginTop}px`,
 		});
 
 		const appletControlFinalRect = this.appletControlElement.getBoundingClientRect();
@@ -179,7 +175,7 @@ export class StringInput extends AppletInputControl
 				paddingTop: "2px",
 				paddingBottom: "2px",
 				maxWidth: `${this.#valueElementMaxWidth}px`,
-				marginTop: `${expandedValueElementMarginTop}px`
+				marginTop: `${this.expandedValueElementMarginTop}px`
 			},
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
@@ -221,6 +217,11 @@ export class StringInput extends AppletInputControl
 
 	async onContract(animationTime)
 	{
+		if (this.persistState)
+		{
+			setPersistedState({ [this.id]: this.value });
+		}
+
 		const maxWidth = getComputedStyle(this.overlayElement).maxWidth;
 
 		const contractValueElementAnimation = this.valueElement.animate([
@@ -235,7 +236,7 @@ export class StringInput extends AppletInputControl
 				paddingTop: "2px",
 				paddingBottom: "2px",
 				maxWidth,
-				marginTop: `${expandedValueElementMarginTop}px`
+				marginTop: `${this.expandedValueElementMarginTop}px`
 			},
 			{
 				paddingLeft: "0",

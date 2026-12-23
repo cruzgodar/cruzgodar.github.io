@@ -5,7 +5,7 @@ import { animate, clamp } from "../src/utils.js";
 import { AppletInputControl, appletControlEasing } from "./appletControl.js";
 
 const thumbWidth = 24;
-const openSliderPadding = "26px";
+const openSliderPadding = "25.5px";
 
 export class Slider
 {
@@ -451,11 +451,6 @@ export class NumberInput extends AppletInputControl
 	onReleaseSlider()
 	{
 		this.onEnter();
-
-		if (this.persistState)
-		{
-			setPersistedState({ [this.id]: this.slider.value });
-		}
 	}
 
 	updateValueElement()
@@ -532,11 +527,6 @@ export class NumberInput extends AppletInputControl
 			callOnInput: true,
 			updateValueElement: false,
 		});
-
-		if (this.persistState)
-		{
-			setPersistedState({ [this.id]: this.slider.value });
-		}
 	}
 
 
@@ -679,6 +669,11 @@ export class NumberInput extends AppletInputControl
 
 	async onContract(animationTime)
 	{
+		if (this.persistState)
+		{
+			setPersistedState({ [this.id]: this.slider.value });
+		}
+		
 		Object.assign(this.slider.containerElement.style, {
 			width: `${this.#expandedSliderWidth}px`,
 			marginLeft: "8px",

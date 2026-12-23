@@ -26,8 +26,6 @@ export const valueElementBoxShadowOff = "0px 0px 4px 0px inset rgba(0, 0, 0, 0)"
 export const valueElementOutline = "1px solid rgba(255, 255, 255, var(--theme))";
 export const valueElementOutlineOff = "1px solid rgba(255, 255, 255, 0)";
 
-export const expandedValueElementMarginTop = 6;
-
 
 
 // To avoid needing to manually construct the class for the parent elements,
@@ -244,6 +242,8 @@ export class AppletInputControl extends AppletControl
 	nameElement;
 	valueElement;
 	nameValueElement;
+
+	expandedValueElementMarginTop = 4;
 
 	beforeEditValueElement() {};
 	onEditValueElement() {};
@@ -576,7 +576,7 @@ export class AppletInputControl extends AppletControl
 			paddingRight: "4px",
 			paddingTop: "2px",
 			paddingBottom: "2px",
-			marginTop: `${expandedValueElementMarginTop}px`
+			marginTop: `${this.expandedValueElementMarginTop}px`
 		});
 
 		this.resetToExpandedState({
@@ -644,7 +644,7 @@ export class AppletInputControl extends AppletControl
 				paddingRight: "4px",
 				paddingTop: "2px",
 				paddingBottom: "2px",
-				marginTop: `${expandedValueElementMarginTop}px`
+				marginTop: `${this.expandedValueElementMarginTop}px`
 			},
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
@@ -776,7 +776,7 @@ export class AppletInputControl extends AppletControl
 				paddingRight: "4px",
 				paddingTop: "2px",
 				paddingBottom: "2px",
-				marginTop: `${expandedValueElementMarginTop}px`
+				marginTop: `${this.expandedValueElementMarginTop}px`
 			},
 			{
 				boxShadow: valueElementBoxShadowOff,
