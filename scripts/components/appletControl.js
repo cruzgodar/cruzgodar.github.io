@@ -247,7 +247,7 @@ export class AppletInputControl extends AppletControl
 	nameValueElement;
 
 	expandedValueElementMarginTop = 4;
-	expandedAppletControlPaddingTop = 4;
+	expandedAppletControlPaddingTop = 0;
 
 	beforeEditValueElement() {};
 	onEditValueElement() {};

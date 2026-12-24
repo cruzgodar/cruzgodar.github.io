@@ -9,6 +9,9 @@ const elementSelectors = [
 	[".carousel-dot", 1, () => false],
 ];
 
+const scaleUpEasing = "cubic-bezier(0.5, 1, 0.75, 1)";
+const scaleDownEasing = "cubic-bezier(0.25, 0, 0.5, 0)";
+
 // These elements need to have their scale increased when hovered.
 const elementSelectorsWithScale =
 {
@@ -144,16 +147,47 @@ export function addHoverEvent({
 		}
 	});
 
+	let increaseScaleAnimation;
+
 	element.addEventListener("touchstart", async () =>
 	{
 		if (
-			addBounceOnTouch()
-				&& !siteSettings.reduceMotion
-				&& !element.classList.contains("no-hover")
+			!addBounceOnTouch()
+				|| siteSettings.reduceMotion
+				|| element.classList.contains("no-hover")
 		) {
-			await changeScale({ element, scale, duration: 100 });
-			changeScale({ element, scale: 1, duration: 100 });
+			return;
 		}
+
+		const currentScale = getComputedStyle(element).scale;
+
+		increaseScaleAnimation = element.animate([
+			{ scale: currentScale },
+			{ scale },
+		], { duration: 100, easing: scaleUpEasing, fill: "forwards" });
+	});
+
+	element.addEventListener("touchend", async () =>
+	{
+		if (
+			!addBounceOnTouch()
+				|| siteSettings.reduceMotion
+				|| element.classList.contains("no-hover")
+		) {
+			return;
+		}
+
+		try { await increaseScaleAnimation.finished; }
+		catch {/* Canceled */}
+
+		increaseScaleAnimation.cancel();
+		increaseScaleAnimation = element.animate([
+			{ scale },
+			{ scale: 1 },
+		], { duration: 100, easing: scaleDownEasing, fill: "forwards" });
+
+		await increaseScaleAnimation.finished;
+		increaseScaleAnimation.cancel();
 	});
 }
 
@@ -206,19 +240,54 @@ export function addHoverEventWithScale({
 		changeScale({ element, scale: 1 });
 	});
 
+	let increaseScaleAnimation;
+
 	element.addEventListener("touchstart", async () =>
 	{
 		if (
-			addBounceOnTouch()
-				&& !siteSettings.reduceMotion
-				&& !element.classList.contains("no-hover")
+			!addBounceOnTouch()
+				|| siteSettings.reduceMotion
+				|| element.classList.contains("no-hover")
 		) {
-			const targetScale = typeof scale === "number" ? scale : scale();
-
-			await changeScale({ element, scale: targetScale, duration: 100 });
-			changeScale({ element, scale: 1, duration: 100 });
+			return;
 		}
+
+		const currentScale = getComputedStyle(element).scale;
+		const targetScale = typeof scale === "number" ? scale : scale();
+
+		increaseScaleAnimation = element.animate([
+			{ scale: currentScale },
+			{ scale: targetScale },
+		], { duration: 100, easing: scaleUpEasing, fill: "forwards" });
 	});
+
+	const onTouchend = async () =>
+	{
+		if (
+			!addBounceOnTouch()
+				|| siteSettings.reduceMotion
+				|| element.classList.contains("no-hover")
+		) {
+			return;
+		}
+
+		try { await increaseScaleAnimation.finished; }
+		catch {/* Canceled */}
+
+		const targetScale = typeof scale === "number" ? scale : scale();
+
+		increaseScaleAnimation.cancel();
+		increaseScaleAnimation = element.animate([
+			{ scale: targetScale },
+			{ scale: 1 },
+		], { duration: 100, easing: scaleDownEasing, fill: "forwards" });
+
+		await increaseScaleAnimation.finished;
+		increaseScaleAnimation.cancel();
+	};
+
+	element.addEventListener("touchend", onTouchend);
+	element.addEventListener("pointercancel", onTouchend);
 }
 
 export function removeHoverEvents()

@@ -1,9 +1,9 @@
 import { changeOpacity } from "../src/animation.js";
 import {
-    $$,
-    addTemporaryListener,
-    addTemporaryParam,
-    pageUrl
+	$$,
+	addTemporaryListener,
+	addTemporaryParam,
+	pageUrl
 } from "../src/main.js";
 import { redirect, setPersistedState } from "../src/navigation.js";
 import { sitemap } from "../src/sitemap.js";
