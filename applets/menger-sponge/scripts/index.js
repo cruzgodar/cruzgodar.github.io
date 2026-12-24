@@ -1,7 +1,7 @@
+import { DownloadHighResButton } from "../../../scripts/components/buttonsOld.js";
 import { Slider } from "../../../scripts/components/numberInput.js";
 import { MengerSponge } from "./class.js";
 import { getRotationMatrix } from "/scripts/applets/raymarchApplet.js";
-import { DownloadHighResButton } from "/scripts/components/buttons.js";
 import { Checkbox } from "/scripts/components/checkboxes.js";
 import { TextBox } from "/scripts/components/textBoxes.js";
 import { $ } from "/scripts/src/main.js";

@@ -1,7 +1,7 @@
+import { Button, DownloadButton, ToggleButton } from "../../../scripts/components/buttonsOld.js";
 import { Slider } from "../../../scripts/components/numberInput.js";
 import { Textarea } from "../../../scripts/components/stringInput.js";
 import { LambdaCalculus } from "./class.js";
-import { Button, DownloadButton, ToggleButton } from "/scripts/components/buttons.js";
 import { Checkbox } from "/scripts/components/checkboxes.js";
 import { Dropdown } from "/scripts/components/dropdowns.js";
 import { $ } from "/scripts/src/main.js";

@@ -1,3 +1,4 @@
+import { Button } from "../../../scripts/components/buttonsOld.js";
 import { FlagOverlap } from "./class.js";
 import {
 	countriesByName,
@@ -9,7 +10,6 @@ import {
 	possibleAnswers,
 	unMembers
 } from "./countryData.js";
-import { Button } from "/scripts/components/buttons.js";
 import { Checkbox } from "/scripts/components/checkboxes.js";
 import { Dropdown } from "/scripts/components/dropdowns.js";
 import { addHoverEvent, addHoverEventWithScale } from "/scripts/src/hoverEvents.js";

@@ -1,12 +1,12 @@
-import { Slider } from "../../../scripts/components/numberInput.js";
-import { Textarea } from "../../../scripts/components/stringInput.js";
-import { JuliaSetExplorer } from "/applets/julia-set-explorer/scripts/class.js";
-import { getRandomGlsl } from "/scripts/applets/applet.js";
 import {
     DownloadHighResButton,
     GenerateButton,
     ToggleButton
-} from "/scripts/components/buttons.js";
+} from "../../../scripts/components/buttonsOld.js";
+import { Slider } from "../../../scripts/components/numberInput.js";
+import { Textarea } from "../../../scripts/components/stringInput.js";
+import { JuliaSetExplorer } from "/applets/julia-set-explorer/scripts/class.js";
+import { getRandomGlsl } from "/scripts/applets/applet.js";
 import { Checkbox } from "/scripts/components/checkboxes.js";
 import { Dropdown } from "/scripts/components/dropdowns.js";
 import { TextBox } from "/scripts/components/textBoxes.js";

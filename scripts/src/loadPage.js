@@ -1,4 +1,3 @@
-import { Button, initNavButtons, initTextButtons } from "../components/buttons.js";
 import { initCarousels } from "../components/carousels.js";
 import {
 	fadeDownIn,
@@ -31,7 +30,7 @@ import {
 import { initPageContents } from "./pageContent.js";
 import { initDistinguishColors, siteSettings } from "./settings.js";
 import { sitemap } from "./sitemap.js";
-import { animate, asyncFetch, sleep } from "./utils.js";
+import { asyncFetch, sleep } from "./utils.js";
 
 export let pageShown = true;
 
@@ -72,9 +71,7 @@ export async function loadPage(noFadeIn = false)
 
 	initHoverEvents();
 
-	initTextButtons();
-
-	initNavButtons();
+	// initNavButtons();
 
 	initPageContents();
 
@@ -379,64 +376,64 @@ function packageSolution(solutionElement, showButton = true)
 	buttonElement.tabIndex = -1;
 	childElement.appendChild(buttonElement);
 
-	
+	// TODO: replace
 
-	new Button({
-		element: buttonElement,
-		name: "Show Solution",
-		linked: false,
-		onClick: async () =>
-		{
-			solutionElement.style.height = "auto";
-			solutionElement.style.width =
-				solutionElement.parentElement.getBoundingClientRect().width - 12 + "px";
-			solutionElement.style.top = 0;
-			solutionElement.style.left = 0;
+	// new Button({
+	// 	element: buttonElement,
+	// 	name: "Show Solution",
+	// 	linked: false,
+	// 	onClick: async () =>
+	// 	{
+	// 		solutionElement.style.height = "auto";
+	// 		solutionElement.style.width =
+	// 			solutionElement.parentElement.getBoundingClientRect().width - 12 + "px";
+	// 		solutionElement.style.top = 0;
+	// 		solutionElement.style.left = 0;
 
-			window.dispatchEvent(new Event("scroll"));
+	// 		window.dispatchEvent(new Event("scroll"));
 
-			const solutionElementHeight = solutionElement.getBoundingClientRect().height;
-			const textButtonsElementHeight = textButtonsElement.getBoundingClientRect().height;
-			const textButtonsElementMarginTop = parseFloat(
-				window.getComputedStyle(textButtonsElement).marginTop
-			);
+	// 		const solutionElementHeight = solutionElement.getBoundingClientRect().height;
+	// 		const textButtonsElementHeight = textButtonsElement.getBoundingClientRect().height;
+	// 		const textButtonsElementMarginTop = parseFloat(
+	// 			window.getComputedStyle(textButtonsElement).marginTop
+	// 		);
 
-			solutionElement.style.position = "relative";
+	// 		solutionElement.style.position = "relative";
 
-			if (siteSettings.reduceMotion && document.startViewTransition)
-			{
-				document.startViewTransition(() =>
-				{
-					solutionElement.style.height = `${solutionElementHeight}px`;
-					solutionElement.style.opacity = 1;
+	// 		if (siteSettings.reduceMotion && document.startViewTransition)
+	// 		{
+	// 			document.startViewTransition(() =>
+	// 			{
+	// 				solutionElement.style.height = `${solutionElementHeight}px`;
+	// 				solutionElement.style.opacity = 1;
 					
-					solutionElement.style.height = "auto";
-					solutionElement.style.width = "auto";
-					solutionElement.style.removeProperty("z-index");
-					textButtonsElement.remove();
-				});
-			}
+	// 				solutionElement.style.height = "auto";
+	// 				solutionElement.style.width = "auto";
+	// 				solutionElement.style.removeProperty("z-index");
+	// 				textButtonsElement.remove();
+	// 			});
+	// 		}
 
-			else
-			{
-				await animate((t) =>
-				{
-					solutionElement.style.height = `${solutionElementHeight * t}px`;
-					textButtonsElement.style.height = `${textButtonsElementHeight * (1 - t)}px`;
-					textButtonsElement.style.marginTop = `${textButtonsElementMarginTop * (1 - t)}px`;
-					textButtonsElement.style.opacity = 1 - t;
-					solutionElement.style.opacity = t;
-				}, 450, "easeOutQuint");
+	// 		else
+	// 		{
+	// 			await animate((t) =>
+	// 			{
+	// 				solutionElement.style.height = `${solutionElementHeight * t}px`;
+	// 				textButtonsElement.style.height = `${textButtonsElementHeight * (1 - t)}px`;
+	// 				textButtonsElement.style.marginTop = `${textButtonsElementMarginTop * (1 - t)}px`;
+	// 				textButtonsElement.style.opacity = 1 - t;
+	// 				solutionElement.style.opacity = t;
+	// 			}, 450, "easeOutQuint");
 
-				solutionElement.style.height = "auto";
-				solutionElement.style.width = "auto";
-				solutionElement.style.removeProperty("z-index");
-				textButtonsElement.remove();
-			}
+	// 			solutionElement.style.height = "auto";
+	// 			solutionElement.style.width = "auto";
+	// 			solutionElement.style.removeProperty("z-index");
+	// 			textButtonsElement.remove();
+	// 		}
 
-			window.dispatchEvent(new Event("scroll"));
-		}
-	});
+	// 		window.dispatchEvent(new Event("scroll"));
+	// 	}
+	// });
 }
 
 function initSolutions()

@@ -15,6 +15,7 @@ const bounceScale = 1.075;
 export class BooleanInput extends AppletInputControl
 {
 	canExpand = false;
+	bounceOnTouch = true;
 
 	toggleSwitchElement;
 	toggleThumbElement;

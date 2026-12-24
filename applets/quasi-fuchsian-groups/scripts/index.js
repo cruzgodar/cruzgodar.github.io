@@ -1,5 +1,5 @@
+import { GenerateButton } from "../../../scripts/components/buttonsOld.js";
 import { QuasiFuchsianGroups } from "./class.js";
-import { GenerateButton } from "/scripts/components/buttons.js";
 import { TextBox } from "/scripts/components/textBoxes.js";
 import { $ } from "/scripts/src/main.js";
 

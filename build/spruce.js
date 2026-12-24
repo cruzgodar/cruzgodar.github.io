@@ -231,7 +231,7 @@ export function controls(data)
 function number(id)
 {
 	return /* html */`
-		<div id="${id}-input" data-control-id="${id}" class="applet-input-control">
+		<div id="${id}-input" data-control-id="${id}" class="applet-input-control applet-number-input">
 			<div class="name-value">
 				<div id="${id}-name" class="applet-input-control-name"></div>
 				<input id="${id}-value" class="applet-input-control-value" type="text" enterkeyhint="done">
@@ -287,8 +287,10 @@ function dropdown(id)
 function button(id)
 {
 	return /* html */`
-		<div class="focus-on-child" tabindex="1">
-			<button class="text-button" type="button" id="${id}Button" tabindex="-1"></button>
+		<div id="${id}-input" data-control-id="${id}" class="applet-input-control applet-button">
+			<div class="name-value">
+				<div id="${id}-name" class="applet-input-control-name"></div>
+			</div>
 		</div>
 	`;
 }

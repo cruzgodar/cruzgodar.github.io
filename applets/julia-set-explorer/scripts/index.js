@@ -1,7 +1,7 @@
 import { NumberInput, Slider } from "../../../scripts/components/numberInput.js";
 import { JuliaSetExplorer } from "./class.js";
 import { BooleanInput } from "/scripts/components/booleanInput.js";
-import { DownloadHighResButton, ToggleButton } from "/scripts/components/buttons.js";
+import { Button } from "/scripts/components/button.js";
 import { Checkbox } from "/scripts/components/checkboxes.js";
 import { StringInput } from "/scripts/components/stringInput.js";
 import { TextBox } from "/scripts/components/textBoxes.js";
@@ -36,39 +36,9 @@ export default function()
 		onInput: () => {}
 	});
 
-	const numIterationsInput4 = new NumberInput({
+	const numIterationsInput4 = new Button({
 		element: $("#num-iterations-4-input"),
-		name: "Number",
-		value: 500,
-		min: 100,
-		max: 10000,
-		snapPoints: [500, 1000, 2000],
-		exponential: true,
-		integer: true,
-		onInput: () => {}
-	});
-
-	const numIterationsInput5 = new NumberInput({
-		element: $("#num-iterations-5-input"),
-		name: "Iterations",
-		value: 500,
-		min: 100,
-		max: 10000,
-		snapPoints: [500, 1000, 2000],
-		exponential: true,
-		integer: true,
-		onInput: () => {}
-	});
-
-	const numIterationsInput6 = new NumberInput({
-		element: $("#num-iterations-6-input"),
-		name: "Iterations",
-		value: 500,
-		min: 100,
-		max: 10000,
-		snapPoints: [500, 1000, 2000],
-		exponential: true,
-		integer: true,
+		name: "Button",
 		onInput: () => {}
 	});
 

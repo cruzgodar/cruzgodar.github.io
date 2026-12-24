@@ -1,5 +1,5 @@
+import { Button, DownloadButton } from "../../../scripts/components/buttonsOld.js";
 import { SortingAlgorithms } from "./class.js";
-import { Button, DownloadButton } from "/scripts/components/buttons.js";
 import { Checkbox } from "/scripts/components/checkboxes.js";
 import { Dropdown } from "/scripts/components/dropdowns.js";
 import { TextBox } from "/scripts/components/textBoxes.js";

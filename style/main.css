@@ -1267,7 +1267,7 @@ body:has(#banner)
 	margin-bottom: 4px;
 }
 
-.applet-input-control-name
+.applet-number-input .applet-input-control-name
 {
 	margin-left: 4px;
 	margin-right: 4px;
@@ -1386,6 +1386,11 @@ body:has(#banner)
 	border-radius: 50%;
 
 	background: var(--normal-contrast);
+}
+
+.applet-button
+{
+	border-radius: 1000px;
 }
 
 

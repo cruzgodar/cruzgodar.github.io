@@ -240,6 +240,7 @@ export class AppletInputControl extends AppletControl
 	id;
 	appletControlElement;
 	canExpand = true;
+	bounceOnTouch = false;
 
 	nameElement;
 	// May be undefined.
@@ -252,6 +253,7 @@ export class AppletInputControl extends AppletControl
 	beforeEditValueElement() {};
 	onEditValueElement() {};
 
+	// May be undefined.
 	value;
 	defaultValue;
 
@@ -297,7 +299,7 @@ export class AppletInputControl extends AppletControl
 
 		if (!this.nameElement)
 		{
-			throw new Error("Cannot initialize an input control without a name and value");
+			throw new Error("Cannot initialize an input control without a name!");
 		}
 
 		this.nameElement.innerHTML = name;
@@ -426,10 +428,7 @@ export class AppletInputControl extends AppletControl
 				const d = rect.height + rect.width * 0.5;
 				return (d + 7) / d;
 			},
-			addBounceOnTouch: () =>
-			{
-				return this.appletControlElement.classList.contains("applet-boolean-input");
-			}
+			addBounceOnTouch: () => this.bounceOnTouch
 		});
 
 		addTemporaryListener({

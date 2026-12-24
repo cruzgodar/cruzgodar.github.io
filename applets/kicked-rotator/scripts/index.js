@@ -1,5 +1,5 @@
+import { DownloadButton, GenerateButton } from "../../../scripts/components/buttonsOld.js";
 import { KickedRotator } from "./class.js";
-import { DownloadButton, GenerateButton } from "/scripts/components/buttons.js";
 import { TextBox } from "/scripts/components/textBoxes.js";
 import { $ } from "/scripts/src/main.js";
 

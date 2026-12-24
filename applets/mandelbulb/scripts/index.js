@@ -1,7 +1,7 @@
+import { DownloadHighResButton, ToggleButton } from "../../../scripts/components/buttonsOld.js";
 import { Slider } from "../../../scripts/components/numberInput.js";
 import { Mandelbulb } from "./class.js";
 import { getRotationMatrix } from "/scripts/applets/raymarchApplet.js";
-import { DownloadHighResButton, ToggleButton } from "/scripts/components/buttons.js";
 import { Checkbox } from "/scripts/components/checkboxes.js";
 import { TextBox } from "/scripts/components/textBoxes.js";
 import { $ } from "/scripts/src/main.js";

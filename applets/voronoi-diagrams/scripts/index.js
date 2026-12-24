@@ -1,6 +1,6 @@
+import { Button, DownloadHighResButton, GenerateButton } from "../../../scripts/components/buttonsOld.js";
 import { Slider } from "../../../scripts/components/numberInput.js";
 import { VoronoiDiagrams } from "./class.js";
-import { Button, DownloadHighResButton, GenerateButton } from "/scripts/components/buttons.js";
 import { Checkbox } from "/scripts/components/checkboxes.js";
 import { TextBox } from "/scripts/components/textBoxes.js";
 import { $ } from "/scripts/src/main.js";

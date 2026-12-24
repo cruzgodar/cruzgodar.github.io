@@ -1,5 +1,5 @@
+import { DownloadHighResButton } from "../../../scripts/components/buttonsOld.js";
 import { FractalSounds } from "./class.js";
-import { DownloadHighResButton } from "/scripts/components/buttons.js";
 import { Dropdown } from "/scripts/components/dropdowns.js";
 import { TextBox } from "/scripts/components/textBoxes.js";
 import { $ } from "/scripts/src/main.js";

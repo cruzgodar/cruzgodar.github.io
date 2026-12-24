@@ -29,9 +29,7 @@ again. The function will flip-flop between those two numbers forever, and what's
 		"num-iterations": "string",
 		"num-iterations-2": "number",
 		"num-iterations-3": "boolean",
-		"num-iterations-4": "number",
-		"num-iterations-5": "number",
-		"num-iterations-6": "number",
+		"num-iterations-4": "button",
 	})
 </div>
 

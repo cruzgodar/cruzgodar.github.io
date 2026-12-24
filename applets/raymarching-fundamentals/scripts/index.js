@@ -1,5 +1,5 @@
+import { DownloadButton } from "../../../scripts/components/buttonsOld.js";
 import { ComposedFractals } from "./composedFractals.js";
-import { DownloadButton } from "/scripts/components/buttons.js";
 import { Checkbox } from "/scripts/components/checkboxes.js";
 import { TextBox } from "/scripts/components/textBoxes.js";
 import { $ } from "/scripts/src/main.js";

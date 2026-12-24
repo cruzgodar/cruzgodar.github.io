@@ -1,5 +1,5 @@
+import { Button, DownloadButton, GenerateButton } from "../../../scripts/components/buttonsOld.js";
 import { Snowflakes } from "./class.js";
-import { Button, DownloadButton, GenerateButton } from "/scripts/components/buttons.js";
 import { TextBox } from "/scripts/components/textBoxes.js";
 import { $ } from "/scripts/src/main.js";
 

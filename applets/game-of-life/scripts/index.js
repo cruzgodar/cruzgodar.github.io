@@ -1,3 +1,4 @@
+import { Button, DownloadButton } from "../../../scripts/components/buttonsOld.js";
 import { Slider } from "../../../scripts/components/numberInput.js";
 import { GameOfLife } from "./class.js";
 import { acorn } from "./startingStates/acorn.js";
@@ -10,7 +11,6 @@ import { random } from "./startingStates/random.js";
 import { rocket } from "./startingStates/rocket.js";
 import { spaceshipFactory } from "./startingStates/spaceshipFactory.js";
 import { verticalLine } from "./startingStates/verticalLine.js";
-import { Button, DownloadButton } from "/scripts/components/buttons.js";
 import { Checkbox } from "/scripts/components/checkboxes.js";
 import { Dropdown } from "/scripts/components/dropdowns.js";
 import { TextBox } from "/scripts/components/textBoxes.js";

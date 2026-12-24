@@ -1,8 +1,8 @@
+import { Button, ToggleButton } from "../../../scripts/components/buttonsOld.js";
 import { Textarea } from "../../../scripts/components/stringInput.js";
 import { PlanePartitions } from "./class.js";
 import { generateRandomPlanePartition } from "./generateRandomData.js";
 import { arrayToAscii, parseArray } from "./parseAndVerify.js";
-import { Button, ToggleButton } from "/scripts/components/buttons.js";
 import { Checkbox } from "/scripts/components/checkboxes.js";
 import { Dropdown } from "/scripts/components/dropdowns.js";
 import { TextBox } from "/scripts/components/textBoxes.js";

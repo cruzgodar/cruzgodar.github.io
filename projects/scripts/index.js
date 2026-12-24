@@ -1,4 +1,4 @@
-import { Button } from "/scripts/components/buttons.js";
+import { Button } from "../../scripts/components/buttonsOld.js";
 import { $ } from "/scripts/src/main.js";
 import { redirect } from "/scripts/src/navigation.js";
 

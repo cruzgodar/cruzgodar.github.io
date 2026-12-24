@@ -1,15 +1,15 @@
-import { Button } from "/scripts/components/buttons.js";
+import { Button } from "../../../../scripts/components/buttonsOld.js";
 import { setOnLoadExternalCard } from "/scripts/src/cards.js";
 import {
-	createDesmosGraphs,
-	defaultWorldRotation3D, desmosColors,
-	desmosDragModes,
-	desmosPointStyles,
-	getDesmosPoint,
-	getDesmosSlider,
-	hideDesmosGraphs,
-	recreateDesmosGraphs,
-	showDesmosGraphs
+    createDesmosGraphs,
+    defaultWorldRotation3D, desmosColors,
+    desmosDragModes,
+    desmosPointStyles,
+    getDesmosPoint,
+    getDesmosSlider,
+    hideDesmosGraphs,
+    recreateDesmosGraphs,
+    showDesmosGraphs
 } from "/scripts/src/desmos.js";
 import { addHoverEventWithScale } from "/scripts/src/hoverEvents.js";
 import { pageUrl, raw } from "/scripts/src/main.js";

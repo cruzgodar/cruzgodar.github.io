@@ -1,7 +1,6 @@
 import { changeOpacity } from "../src/animation.js";
 import {
 	$$,
-	addTemporaryListener,
 	addTemporaryParam,
 	pageUrl
 } from "../src/main.js";
@@ -10,7 +9,7 @@ import { sitemap } from "../src/sitemap.js";
 import { AppletControl } from "./appletControl.js";
 import { Dropdown } from "./dropdowns.js";
 
-export class Button extends AppletControl
+class Button extends AppletControl
 {
 	linked;
 
@@ -43,7 +42,7 @@ export class Button extends AppletControl
 	}
 }
 
-export class GenerateButton extends Button
+class GenerateButton extends Button
 {
 	constructor({
 		element,
@@ -59,7 +58,7 @@ export class GenerateButton extends Button
 	}
 }
 
-export class DownloadButton extends Button
+class DownloadButton extends Button
 {
 	constructor({
 		element,
@@ -85,7 +84,7 @@ export class DownloadButton extends Button
 	}
 }
 
-export class DownloadHighResButton extends Dropdown
+class DownloadHighResButton extends Dropdown
 {
 	constructor({
 		element,
@@ -137,7 +136,7 @@ export class DownloadHighResButton extends Dropdown
 }
 
 // Starts on name0 and toggles when clicked.
-export class ToggleButton extends Button
+class ToggleButton extends Button
 {
 	state = false;
 	persistState;
@@ -279,75 +278,7 @@ export class ToggleButton extends Button
 	}
 }
 
-
-
-export function initTextButtons()
-{
-	addTemporaryListener({
-		object: window,
-		event: "resize",
-		callback: equalizeTextButtons
-	});
-}
-
-// Makes linked text buttons have the same width and height.
-export function equalizeTextButtons()
-{
-	const heights = [];
-	let maxHeight = 0;
-
-	const widths = [];
-	let maxWidth = 0;
-
-	const elements = $$(".linked-text-button");
-
-	for (const [index, element] of elements.entries())
-	{
-		element.style.height = "fit-content";
-		element.style.width = "fit-content";
-
-		heights.push(element.offsetHeight);
-
-		if (heights[index] > maxHeight)
-		{
-			maxHeight = heights[index];
-		}
-
-		widths.push(element.offsetWidth);
-
-		if (widths[index] > maxWidth)
-		{
-			maxWidth = widths[index];
-		}
-	}
-
-	for (const [index, element] of elements.entries())
-	{
-		if (heights[index] < maxHeight)
-		{
-			element.style.height = maxHeight + "px";
-		}
-
-		else
-		{
-			element.style.height = "fit-content";
-		}
-
-		if (widths[index] < maxWidth)
-		{
-			element.style.width = maxWidth + "px";
-		}
-
-		else
-		{
-			element.style.width = "fit-content";
-		}
-
-		element.parentNode.parentNode.style.gridTemplateColumns = `repeat(auto-fit, ${maxWidth}px)`;
-	}
-}
-
-export function initNavButtons()
+function initNavButtons()
 {
 	const parent = sitemap[pageUrl].parent;
 

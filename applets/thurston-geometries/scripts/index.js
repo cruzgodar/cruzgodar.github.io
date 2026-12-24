@@ -1,3 +1,4 @@
+import { DownloadHighResButton, ToggleButton } from "../../../scripts/components/buttonsOld.js";
 import { Slider } from "../../../scripts/components/numberInput.js";
 import { ThurstonGeometries, rotateVectors } from "./class.js";
 import { E3Rooms } from "./geometries/e3.js";
@@ -9,7 +10,6 @@ import { S2xERooms } from "./geometries/s2xe.js";
 import { S3Rooms } from "./geometries/s3.js";
 import { SL2RRooms } from "./geometries/sl2r.js";
 import { SolRooms } from "./geometries/sol.js";
-import { DownloadHighResButton, ToggleButton } from "/scripts/components/buttons.js";
 import { Dropdown } from "/scripts/components/dropdowns.js";
 import { TextBox } from "/scripts/components/textBoxes.js";
 import { $, $$ } from "/scripts/src/main.js";

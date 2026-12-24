@@ -1,5 +1,5 @@
+import { Button, GenerateButton } from "../../../scripts/components/buttonsOld.js";
 import { SudokuGenerator } from "./class.js";
-import { Button, GenerateButton } from "/scripts/components/buttons.js";
 import { $ } from "/scripts/src/main.js";
 
 export default function()

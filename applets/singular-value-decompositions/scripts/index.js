@@ -1,6 +1,6 @@
+import { DownloadButton, GenerateButton } from "../../../scripts/components/buttonsOld.js";
 import { Slider } from "../../../scripts/components/numberInput.js";
 import { SingularValueDecompositions } from "./class.js";
-import { DownloadButton, GenerateButton } from "/scripts/components/buttons.js";
 import { FileUpload } from "/scripts/components/fileUploads.js";
 import { $ } from "/scripts/src/main.js";
 
