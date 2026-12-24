@@ -20,6 +20,7 @@ export class StringInput extends AppletInputControl
 		element,
 		name,
 		value,
+		persistState = true,
 		onInput = () => {},
 		onEnter = () => {}
 	}) {
@@ -28,6 +29,7 @@ export class StringInput extends AppletInputControl
 			name,
 			value,
 			appletControlElement: element,
+			persistState,
 			onInput,
 			onEnter
 		});

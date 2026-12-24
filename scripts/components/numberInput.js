@@ -375,6 +375,7 @@ export class NumberInput extends AppletInputControl
 		snapPoints = [],
 		exponential = false,
 		integer = false,
+		persistState = true,
 		onInput = () => {},
 		onEnter = () => {}
 	}) {
@@ -383,6 +384,7 @@ export class NumberInput extends AppletInputControl
 			name,
 			value,
 			appletControlElement: element,
+			persistState,
 			onInput,
 			onEnter
 		});

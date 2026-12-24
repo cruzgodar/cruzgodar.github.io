@@ -27,6 +27,7 @@ export class BooleanInput extends AppletInputControl
 		element,
 		name,
 		value,
+		persistState = true,
 		onInput = () => {},
 	}) {
 		super({
@@ -34,6 +35,7 @@ export class BooleanInput extends AppletInputControl
 			name,
 			value,
 			appletControlElement: element,
+			persistState,
 			onInput,
 		});
 

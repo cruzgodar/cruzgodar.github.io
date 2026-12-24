@@ -3,6 +3,8 @@ import {
 } from "./appletControl.js";
 
 const toggleAnimationTime = 200;
+const fadeOutEasing = "cubic-bezier(0.5, 1, 0.75, 1)";
+const fadeInEasing = "cubic-bezier(0.25, 0, 0.5, 0)";
 
 export class Button extends AppletInputControl
 {
@@ -26,5 +28,110 @@ export class Button extends AppletInputControl
 		{
 			this.onInput();
 		});
+	}
+}
+
+export class DownloadButton extends Button
+{
+	constructor({
+		element,
+		applet,
+		filename = () => {}
+	}) {
+		super({
+			element,
+			name: "Download",
+			onInput: () =>
+			{
+				if (applet.downloadFrame)
+				{
+					applet.downloadFrame(filename());
+					return;
+				}
+
+				applet.wilson.downloadFrame(filename());
+			},
+		});
+	}
+}
+
+export class ToggleButton extends AppletInputControl
+{
+	canExpand = false;
+	bounceOnTouch = true;
+
+	names;
+	onInputs;
+	numStates;
+
+	toggleOpacityAnimation;
+
+	constructor({
+		element,
+		// An array of names to use. Starts at the first one and cycles through on click.
+		names,
+		// Similarly, an array of callbacks.
+		onInputs,
+		persistState = true,
+	}) {
+		super({
+			element,
+			name: names[0],
+			value: 0,
+			appletControlElement: element,
+			persistState,
+		});
+
+		this.names = names;
+		this.onInputs = onInputs;
+		this.numStates = this.names.length;
+
+		if (this.numStates !== this.onInputs.length)
+		{
+			throw new Error("Number of names and onInputs must match in a ToggleButton!");
+		}
+
+		this.appletControlElement.addEventListener("click", () =>
+		{
+			this.setValue({});
+		});
+	}
+
+	async setValue({
+		value = (this.value + 1) % this.numStates,
+		callOnInput = true
+	}) {
+		if (callOnInput)
+		{
+			this.onInputs[this.value]();
+		}
+
+		this.value = value;
+
+		const opacity = getComputedStyle(this.appletControlElement).opacity;
+
+		this.toggleOpacityAnimation?.cancel?.();
+
+		this.toggleOpacityAnimation = this.appletControlElement.animate([
+			{ opacity },
+			{ opacity: 0 }
+		], { duration: toggleAnimationTime / 2, easing: fadeOutEasing, fill: "forwards" } );
+
+		try { await this.toggleOpacityAnimation.finished; }
+		catch { return; }
+
+		this.nameElement.innerHTML = this.names[this.value];
+
+		this.toggleOpacityAnimation.cancel();
+
+		this.toggleOpacityAnimation = this.appletControlElement.animate([
+			{ opacity: 0 },
+			{ opacity: 1 }
+		], { duration: toggleAnimationTime / 2, easing: fadeInEasing, fill: "forwards" } );
+
+		try { await this.toggleOpacityAnimation.finished; }
+		catch { return; }
+
+		this.toggleOpacityAnimation?.cancel?.();
 	}
 }

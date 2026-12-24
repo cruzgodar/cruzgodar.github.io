@@ -1,7 +1,7 @@
 import { NumberInput, Slider } from "../../../scripts/components/numberInput.js";
 import { JuliaSetExplorer } from "./class.js";
 import { BooleanInput } from "/scripts/components/booleanInput.js";
-import { Button } from "/scripts/components/button.js";
+import { ToggleButton } from "/scripts/components/button.js";
 import { Checkbox } from "/scripts/components/checkboxes.js";
 import { StringInput } from "/scripts/components/stringInput.js";
 import { TextBox } from "/scripts/components/textBoxes.js";
@@ -36,10 +36,10 @@ export default function()
 		onInput: () => {}
 	});
 
-	const numIterationsInput4 = new Button({
+	const numIterationsInput4 = new ToggleButton({
 		element: $("#num-iterations-4-input"),
-		name: "Button",
-		onInput: () => {}
+		names: ["Name 1", "Name 2"],
+		onInputs: [() => console.log("hi"), () => console.log("hi again")]
 	});
 
 	return;
