@@ -534,8 +534,21 @@ export class NumberInput extends AppletInputControl
 
 		if (callOnInput)
 		{
-			this.onInput();
+			requestAnimationFrame(timestamp => this.#callOnInput(timestamp));
 		}
+	}
+
+	#lastOnInputTimestamp;
+	#callOnInput(timestamp)
+	{
+		if (timestamp === this.#lastOnInputTimestamp)
+		{
+			return;
+		}
+
+		this.#lastOnInputTimestamp = timestamp;
+
+		this.onInput();
 	}
 
 

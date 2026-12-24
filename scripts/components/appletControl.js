@@ -822,6 +822,7 @@ export class AppletInputControl extends AppletControl
 				top: `${appletControlRect.top + window.scrollY}px`,
 				left: `${appletControlRect.left}px`,
 				width: `${appletControlRect.width}px`,
+				height: `${appletControlRect.height}px`,
 				paddingTop: `${this.expandedAppletControlPaddingTop}px`,
 				boxShadow: expandedControlBoxShadow,
 			},
@@ -829,6 +830,7 @@ export class AppletInputControl extends AppletControl
 				top: `${appletControlFinalRect.top + window.scrollY}px`,
 				left: `${appletControlFinalRect.left}px`,
 				width: `${appletControlFinalRect.width}px`,
+				height: `${appletControlFinalRect.height}px`,
 				paddingTop: "0",
 				boxShadow: "none",
 			}

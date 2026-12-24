@@ -33,7 +33,7 @@ export default function()
 
 	const showPreviewCanvasInput = new BooleanInput({
 		element: $("#show-preview-canvas-input"),
-		name: "Show Preview Canvas",
+		name: "Preview Canvas",
 		onInput: setShowPreviewCanvas,
 	});
 
@@ -70,6 +70,9 @@ export default function()
 		applet.wilsonPreview && applet.wilsonPreview.resizeCanvas({
 			width: Math.ceil(applet.resolution / 4)
 		});
+
+		// Drawing is existential here to avoid flickering.
+		applet.drawFrame();
 	}
 
 	function setNumIterations()

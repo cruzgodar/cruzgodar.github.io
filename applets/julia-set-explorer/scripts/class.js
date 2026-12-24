@@ -126,6 +126,8 @@ export class JuliaSetExplorer extends AnimationFrameApplet
 			canvasWidth: this.resolutionHidden,
 			draggableOptions: {},
 		});
+
+
 		
 		this.wilsonHidden.createFramebufferTexturePair({
 			id: "draw",
@@ -701,7 +703,7 @@ export class JuliaSetExplorer extends AnimationFrameApplet
 		this.wilson.useShader(this.juliaMode);
 		this.wilsonHidden.useShader(this.juliaMode);
 
-		this.needNewFrame = true,
+		this.needNewFrame = true;
 		this.resume();
 
 		resolve();
