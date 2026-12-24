@@ -100,13 +100,7 @@ export class BooleanInput extends AppletInputControl
 		const newThumbBackground = this.value ? "var(--high-contrast)" : "var(--normal-contrast)";
 		const newToggleSwitchBackground = `rgba(calc(var(--theme) * 255), calc(var(--theme) * 255), calc(var(--theme) * 255), ${this.value * 0.25})`;
 
-		if (siteSettings.reduceMotion)
-		{
-			this.toggleThumbElement.style.left = newLeft;
-			this.toggleThumbElement.style.background = newThumbBackground;
-			this.toggleSwitchElement.style.background = newToggleSwitchBackground;
-			return;
-		}
+		
 
 		// Read before canceling, since that reverts the thumb's position.
 		const thumbStyle = getComputedStyle(this.toggleThumbElement);
@@ -133,7 +127,7 @@ export class BooleanInput extends AppletInputControl
 
 		
 
-		const bounceSwitch = this.lastPointerType === "mouse";
+		const bounceSwitch = this.lastPointerType === "mouse" && !siteSettings.reduceMotion;
 		
 		if (bounceSwitch)
 		{
