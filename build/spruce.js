@@ -287,7 +287,7 @@ function dropdown(id)
 function button(id)
 {
 	return /* html */`
-		<div id="${id}-input" data-control-id="${id}" class="applet-input-control applet-button">
+		<div id="${id}-button" data-control-id="${id}" class="applet-input-control applet-button">
 			<div class="name-value">
 				<div id="${id}-name" class="applet-input-control-name"></div>
 			</div>

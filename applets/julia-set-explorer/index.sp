@@ -26,10 +26,11 @@ again. The function will flip-flop between those two numbers forever, and what's
 	</div>
 
 	@controls({
-		"num-iterations": "string",
-		"num-iterations-2": "number",
-		"num-iterations-3": "boolean",
-		"num-iterations-4": "button",
+		"resolution": "number",
+		"num-iterations": "number",
+		"show-preview-canvas": "boolean",
+		"switch-julia-mode": "button",
+		"download": "button"
 	})
 </div>
 
