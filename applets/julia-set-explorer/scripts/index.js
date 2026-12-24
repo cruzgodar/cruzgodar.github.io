@@ -24,8 +24,8 @@ export default function()
 		name: "Iterations",
 		value: 500,
 		min: 100,
-		max: 8000,
-		snapPoints: [500, 1000, 2000],
+		max: 2000,
+		snapPoints: [500],
 		exponential: true,
 		integer: true,
 		onInput: setNumIterations
@@ -33,7 +33,7 @@ export default function()
 
 	const showPreviewCanvasInput = new BooleanInput({
 		element: $("#show-preview-canvas-input"),
-		name: "Preview Canvas",
+		name: "Preview Julia Set",
 		onInput: setShowPreviewCanvas,
 	});
 

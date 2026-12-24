@@ -10,7 +10,7 @@ export const appletControlEasing = "cubic-bezier(0.5, 1, 0.75, 1)";
 const maxColumnsInLandscape = 3;
 const stringInputSpanAmount = 3;
 // Must be kept in sync with the grid-template-columns attribute of .applet-controls
-const nonStretchyAppletControlSize = 115;
+const nonStretchyAppletControlSize = 125;
 const maxCanvasSizePortrait = 800;
 const maxCanvasSizeLandscape = 800;
 const minCanvasSize = 200;
@@ -179,7 +179,7 @@ class AppletControlParentElement
 		const maxLandscapeWidth = viewportHeight - headerHeight - margin;
 
 		const maxPortraitWidth = maxLandscapeWidth
-			- this.element.getBoundingClientRect().height - 100;
+			- this.element.getBoundingClientRect().height;
 
 		const maxWidth = inLandscape
 			? clamp(maxLandscapeWidth, minCanvasSize, maxCanvasSizeLandscape)

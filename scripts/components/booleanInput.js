@@ -76,7 +76,7 @@ export class BooleanInput extends AppletInputControl
 	}) {
 		this.value = value;
 
-		this.updateValueElement(animationTime);
+		this.updateValueElement();
 
 		if (callOnInput)
 		{
@@ -97,7 +97,7 @@ export class BooleanInput extends AppletInputControl
 		}
 	}
 
-	async updateValueElement(animationTime)
+	async updateValueElement()
 	{
 		const newLeft = this.value ? "15px" : "2px";
 		const newThumbBackground = this.value ? "var(--high-contrast)" : "var(--normal-contrast)";
@@ -121,12 +121,12 @@ export class BooleanInput extends AppletInputControl
 		this.toggleThumbAnimation = this.toggleThumbElement.animate([
 			{ left: currentLeft, background: currentThumbBackground },
 			{ left: newLeft, background: newThumbBackground },
-		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
+		], { duration: toggleAnimationTime, easing: appletControlEasing, fill: "forwards" });
 
 		this.toggleSwitchBackgroundAnimation = this.toggleSwitchElement.animate([
 			{ background: currentToggleSwitchBackground },
 			{ background: newToggleSwitchBackground },
-		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
+		], { duration: toggleAnimationTime, easing: appletControlEasing, fill: "forwards" });
 
 		
 
@@ -137,7 +137,7 @@ export class BooleanInput extends AppletInputControl
 			this.toggleSwitchScaleAnimation = this.toggleSwitchElement.animate([
 				{ scale: currentScale },
 				{ scale: bounceScale },
-			], { duration: animationTime / 2, easing: scaleUpEasing, fill: "forwards" });
+			], { duration: toggleAnimationTime / 2, easing: scaleUpEasing, fill: "forwards" });
 
 			try { await this.toggleSwitchScaleAnimation.finished; }
 			catch { return; }
@@ -146,7 +146,7 @@ export class BooleanInput extends AppletInputControl
 			this.toggleSwitchScaleAnimation = this.toggleSwitchElement.animate([
 				{ scale: bounceScale },
 				{ scale: 1 },
-			], { duration: animationTime / 2, easing: scaleDownEasing, fill: "forwards" });
+			], { duration: toggleAnimationTime / 2, easing: scaleDownEasing, fill: "forwards" });
 		}
 
 		try

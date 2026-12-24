@@ -116,15 +116,6 @@
 	--safe-area-inset-right: env(safe-area-inset-right);
 }
 
-@media(prefers-color-scheme: dark)
-{
-	/* This will get set to 1 regardless, but this prevents a possible white flash. */
-	:root
-	{
-		--theme: 1;
-	}
-}
-
 html
 {
 	background-color: var(--background);
@@ -1196,7 +1187,7 @@ body:has(#banner)
 	width: 100%;
 	max-width: var(--text-width);
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
 	grid-auto-rows: 1fr;
 	gap: 8px;
 	margin-top: 8px;
@@ -1260,11 +1251,15 @@ body:has(#banner)
 
 	display: flex;
 	flex-direction: column;
+	justify-content: center;
 	align-items: center;
 	margin-left: 4px;
 	margin-right: 4px;
 	margin-top: 4px;
 	margin-bottom: 4px;
+
+	/* 19px per row plus 2px of a gap. */
+	min-height: 40px;
 }
 
 .applet-number-input .applet-input-control-name
@@ -1386,6 +1381,11 @@ body:has(#banner)
 	border-radius: 50%;
 
 	background: var(--normal-contrast);
+}
+
+.applet-button
+{
+	border-radius: 1000px;
 }
 
 
