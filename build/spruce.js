@@ -204,7 +204,7 @@ const controlsFunctions = {
 	number,
 	string,
 	boolean,
-	dropdown,
+	// dropdown,
 	button,
 };
 
@@ -212,9 +212,18 @@ const controlsFunctions = {
 export function controls(data)
 {
 	let html = "<div class=\"applet-controls\">";
+	let lastType = "";
 
 	for (const [id, type] of Object.entries(data))
 	{
+		// Start a new row every time there is a change in type from buttons
+		// to inputs and vice versa.
+		const startNewRow = type === "button" && lastType !== "button" && lastType.length
+			|| type !== "button" && lastType === "button";
+		const newRowClass = startNewRow ? " new-row" : "";
+
+		lastType = type;
+
 		const controlFunction = controlsFunctions[type];
 
 		if (!controlFunction)
@@ -222,16 +231,16 @@ export function controls(data)
 			throw new Error(`${type} is not a valid control type`);
 		}
 
-		html = `${html}${controlsFunctions[type](id)}`;
+		html = `${html}${controlsFunctions[type](id, newRowClass)}`;
 	}
 
 	return `${html}</div>`;
 }
 
-function number(id)
+function number(id, newRowClass)
 {
 	return /* html */`
-		<div id="${id}-input" data-control-id="${id}" class="applet-input-control applet-number-input">
+		<div id="${id}-input" data-control-id="${id}" class="applet-input-control applet-number-input${newRowClass}">
 			<div class="name-value">
 				<div id="${id}-name" class="applet-input-control-name"></div>
 				<input id="${id}-value" class="applet-input-control-value" type="text" enterkeyhint="done">
@@ -245,10 +254,10 @@ function number(id)
 	`;
 }
 
-function string(id)
+function string(id, newRowClass)
 {
 	return /* html */`
-		<div id="${id}-input" data-control-id="${id}" class="applet-input-control applet-string-input">
+		<div id="${id}-input" data-control-id="${id}" class="applet-input-control applet-string-input${newRowClass}">
 			<div class="name-value">
 				<div id="${id}-name" class="applet-input-control-name"></div>
 				<div class="applet-input-control-value-container">
@@ -260,10 +269,10 @@ function string(id)
 	`;
 }
 
-function boolean(id)
+function boolean(id, newRowClass)
 {
 	return /* html */`
-		<div id="${id}-input" data-control-id="${id}" class="applet-input-control applet-boolean-input">
+		<div id="${id}-input" data-control-id="${id}" class="applet-input-control applet-boolean-input${newRowClass}">
 			<div class="name-value">
 				<div id="${id}-name" class="applet-input-control-name"></div>
 				<div id="${id}-value" class="applet-boolean-input-value"><div></div></div>
@@ -272,22 +281,10 @@ function boolean(id)
 	`;
 }
 
-function dropdown(id)
+function button(id, newRowClass)
 {
 	return /* html */`
-		<div class="dropdown-holder">
-			<div class="dropdown-container focus-on-child" tabindex="1">
-				<button class="text-button dropdown" type="button" id="${id}-dropdown-button" tabindex="-1"></button>
-				<select id="${id}Dropdown"></select>
-			</div>
-		</div>
-	`;
-}
-
-function button(id)
-{
-	return /* html */`
-		<div id="${id}-button" data-control-id="${id}" class="applet-input-control applet-button">
+		<div id="${id}-button" data-control-id="${id}" class="applet-input-control applet-button${newRowClass}">
 			<div class="name-value">
 				<div id="${id}-name" class="applet-input-control-name"></div>
 			</div>

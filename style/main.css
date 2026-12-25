@@ -1238,6 +1238,20 @@ body:has(#banner)
 	line-height: normal;
 
 	overflow: clip;
+
+	touch-action: manipulation;
+}
+
+.applet-input-control.new-row
+{
+	grid-column-start: 1;
+}
+
+.applet-controls:has(> .new-row) > *
+{
+	position: relative;
+	/* Center this row of controls. */
+	left: calc(var(--empty-columns, 0) * (50% + 4px));
 }
 
 .applet-input-control:not(.expanded)

@@ -83,46 +83,106 @@ class AppletControlParentElement
 		const children = Array.from(this.element.children)
 			.filter(e => !e.classList.contains("expanded"));
 
-		const numUsedColumns = children.reduce((total, child) =>
+
+
+		// Split the children into groups based on the presence of .new-row elements.
+		const groups = [];
+		let currentGroup = [];
+
+		for (const child of children)
 		{
-			const span = getComputedStyle(child).gridColumn.match(/span (\d+)/);
-			return total + (span ? parseInt(span[1]) : 1);
-		}, 0);
+			if (child.classList.contains("new-row"))
+			{
+				groups.push(currentGroup);
+				currentGroup = [];
+			}
 
-		const firstChildRect = children[0].getBoundingClientRect();
-		const lastChildRect = children[children.length - 1].getBoundingClientRect();
+			currentGroup.push(child);
+		}
 
-		if (inLandscape && numUsedColumns > maxColumnsInLandscape)
+		groups.push(currentGroup);
+
+
+		
+		// Find the number of occupied columns in wach group. StringInputs can take up more than
+		// one column.
+		const numUsedColumnsPerGroup = groups.map(group =>
+		{
+			return group.reduce((total, child) =>
+			{
+				const span = getComputedStyle(child).gridColumn.match(/span (\d+)/);
+				return total + (span ? parseInt(span[1]) : 1);
+			}, 0);
+		});
+
+		const numRequestedColumns = Math.max(...numUsedColumnsPerGroup);
+
+
+		
+		// In landscape, using more than the max number of columns means the element
+		// can just have constant-width columns, which will make them wrap properly.
+		if (inLandscape && numRequestedColumns > maxColumnsInLandscape)
 		{
 			this.element.style.gridTemplateColumns = `repeat(${maxColumnsInLandscape}, ${nonStretchyAppletControlSize}px)`;
 			this.element.style.width = "fit-content";
-			this.updateStringInputSpansAndMaxWidths();
-			return;
-		}
-
-		if (firstChildRect.top !== lastChildRect.top)
-		{
-			// The controls take up more than one row.
-			this.updateStringInputSpansAndMaxWidths();
-			return;
 		}
 
 		const containerRect = this.element.getBoundingClientRect();
+		
+		let anyRowIsFullWidth = false;
 
-		if (Math.abs(containerRect.width - (lastChildRect.right - firstChildRect.left)) < 10)
+		for (const group of groups)
 		{
-			// The controls take up the full row.
-			this.updateStringInputSpansAndMaxWidths();
-			return;
+			const firstChildRect = group[0].getBoundingClientRect();
+			const lastChildRect = group[group.length - 1].getBoundingClientRect();
+
+			if (
+				// more than one row
+				// firstChildRect.top !== lastChildRect.top
+				// full row
+				Math.abs(containerRect.width - (lastChildRect.right - firstChildRect.left)) < 10
+			) {
+				anyRowIsFullWidth = true;
+				break;
+			}
 		}
 
-		this.element.style.gridTemplateColumns = `repeat(${numUsedColumns}, ${nonStretchyAppletControlSize}px)`;
-		this.element.style.width = "fit-content";
-		this.updateStringInputSpansAndMaxWidths();
-	}
+		// If any group is taking up more than one row, then we don't need to do anything special,
+		// since the elements will stretch to the full width.
+		
+		if (!anyRowIsFullWidth)
+		{
+			this.element.style.gridTemplateColumns = `repeat(${numRequestedColumns}, ${nonStretchyAppletControlSize}px)`;
+			this.element.style.width = "fit-content";
+		}
 
-	updateStringInputSpansAndMaxWidths()
-	{
+		
+		
+		// Now we count the actual number of columns present.
+
+		const columns = getComputedStyle(this.element).gridTemplateColumns
+			.replace(/\[[^\]]*\]/g, "")	// Strip line names, e.g. "[a] 100px [b]".
+			.trim();
+
+		const numColumns = (!columns || columns === "none") ? 0 : columns.split(/\s+/).length;
+		
+		// Now adjust each section to be centered.
+		for (let i = 0; i < groups.length; i++)
+		{
+			for (const element of groups[i])
+			{
+				element.style.setProperty(
+					"--empty-columns",
+					Math.max(numColumns - numUsedColumnsPerGroup[i], 0)
+				);
+			}
+		}
+
+
+
+		// Next, the string inputs need to be the right width. We temporarily set the string inputs
+		// to only take up one column to count them correctly.
+
 		const stringInputs = this.element
 			.querySelectorAll(".applet-string-input, .applet-string-input-placeholder");
 		
@@ -131,15 +191,18 @@ class AppletControlParentElement
 			e.style.gridColumn = "span 1";
 		}
 
-		const columns = getComputedStyle(this.element).gridTemplateColumns
+		const columnsWithCollapsedStringInputs = getComputedStyle(this.element).gridTemplateColumns
 			.replace(/\[[^\]]*\]/g, "")	// Strip line names, e.g. "[a] 100px [b]".
 			.trim();
 
-		const numColumns = (!columns || columns === "none") ? 0 : columns.split(/\s+/).length;
-		
+		const numColumnsWithCollapsedStringInputs =
+			(!columnsWithCollapsedStringInputs || columnsWithCollapsedStringInputs === "none")
+				? 0
+				: columnsWithCollapsedStringInputs.split(/\s+/).length;
+
 		for (const e of stringInputs)
 		{
-			e.style.gridColumn = `span ${Math.min(numColumns, stringInputSpanAmount)}`;
+			e.style.gridColumn = `span ${Math.min(numColumnsWithCollapsedStringInputs, stringInputSpanAmount)}`;
 		}
 
 
@@ -148,10 +211,10 @@ class AppletControlParentElement
 		const firstChild = this.element.firstElementChild;
 
 		const span = getComputedStyle(firstChild).gridColumn.match(/span (\d+)/);
-		const numCols = (span ? parseInt(span[1]) : 1);
+		const numColsSpanned = (span ? parseInt(span[1]) : 1);
 		const width = firstChild.getBoundingClientRect().width;
 
-		if (numCols === 1)
+		if (numColsSpanned === 1)
 		{
 			this.maxExpandedControlWidth = width * Math.min(numColumns, stringInputSpanAmount)
 				+ 8 * (Math.min(numColumns, stringInputSpanAmount) - 1);
@@ -162,6 +225,8 @@ class AppletControlParentElement
 			this.maxExpandedControlWidth = width;
 		}
 	}
+
+	
 
 	updateCanvasElement()
 	{
