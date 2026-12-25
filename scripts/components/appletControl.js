@@ -576,7 +576,7 @@ export class AppletInputControl extends AppletControl
 		}
 	}
 
-	getExpandedLeftAndWidth()
+	getExpandedLeftAndWidth(center)
 	{
 		const margin = window.innerWidth >= 500 ? 32 : 16;
 
@@ -585,13 +585,11 @@ export class AppletInputControl extends AppletControl
 		const canvasRect = this.appletControlParentElement.canvasElement !== null
 			? this.appletControlParentElement.canvasElement.getBoundingClientRect()
 			: undefined;
-		
-		const expandedCenter = parentRect.left + parentRect.width / 2;
 
 		const maxExpandedWidth = this.appletControlParentElement.maxExpandedControlWidth;
 
 		const expandedLeft = Math.max(
-			expandedCenter - maxExpandedWidth / 2,
+			center - maxExpandedWidth / 2,
 			Math.max(
 				// The window edge
 				margin,
@@ -603,17 +601,17 @@ export class AppletInputControl extends AppletControl
 		);
 
 		const expandedRight = Math.min(
-			expandedCenter + maxExpandedWidth / 2,
+			center + maxExpandedWidth / 2,
 			// The window edge
 			window.innerWidth - margin
 		);
 
 		// Ensure the expansion is symmetric.
-		const expandedX = Math.min(expandedRight - expandedCenter, expandedCenter - expandedLeft);
+		const expandedX = Math.min(expandedRight - center, center - expandedLeft);
 		const expandedWidth = 2 * expandedX;
 
 		return [
-			expandedCenter - expandedX,
+			center - expandedX,
 			expandedWidth,
 		];
 	}
@@ -682,10 +680,11 @@ export class AppletInputControl extends AppletControl
 			appletInputControl: this,
 		});
 
-		// Move the expanded rect beow the rest of the controls, including the 8px padding.
-		const expandedAppletControlTop = window.scrollY + controlContainerRect.bottom + 8;
+		const expandedAppletControlTop = window.scrollY + appletControlRect.top;
 
-		const expandedAppletControlLeftAndWidth = this.getExpandedLeftAndWidth();
+		const expandedAppletControlLeftAndWidth = this.getExpandedLeftAndWidth(
+			appletControlRect.left + appletControlRect.width / 2
+		);
 		
 
 
@@ -694,9 +693,9 @@ export class AppletInputControl extends AppletControl
 			top: `${expandedAppletControlTop}px`,
 			left: `${expandedAppletControlLeftAndWidth[0]}px`,
 			width: `${expandedAppletControlLeftAndWidth[1]}px`,
+			height: "auto",
 			paddingTop: `${this.expandedAppletControlPaddingTop}px`,
 			maxWidth: "none",
-			height: "auto",
 			margin: "0",
 			boxSizing: "border-box",
 			zIndex: 51,
@@ -727,8 +726,13 @@ export class AppletInputControl extends AppletControl
 		});
 
 		// Natural height at full width.
-		const expandedAppletControlHeight = this.appletControlElement
+		const expandedNaturalAppletControlHeight = this.appletControlElement
 			.getBoundingClientRect().height;
+
+		const expandedAppletControlHeight = Math.max(
+			expandedNaturalAppletControlHeight,
+			appletControlRect.height
+		);
 
 		this.appletControlElement.style.pointerEvents = "none";
 
@@ -738,7 +742,9 @@ export class AppletInputControl extends AppletControl
 		const headerHeight = headerElement.getBoundingClientRect().height;
 
 		const expandedAppletControlTopClamped = clamp(
-			expandedAppletControlTop,
+			// We take the opportunity while we're here to move the rect up if need be.
+			expandedAppletControlTop
+				- Math.max((expandedAppletControlHeight - appletControlRect.height) / 2, 0),
 			window.scrollY + headerHeight + 8,
 			window.scrollY + window.innerHeight - expandedAppletControlHeight - 8
 		);
@@ -1012,10 +1018,17 @@ export class AppletInputControl extends AppletControl
 			return;
 		}
 
-		const expandedLeftAndWidth = this.getExpandedLeftAndWidth();
+		const expandedData = expandedElements.get(this.appletControlElement);
 
-		const controlContainerRect = this.appletControlElement.parentElement
-			.getBoundingClientRect();
+		if (!expandedData)
+		{
+			throw new Error("Cannot find expanded data");
+		}
+
+		const rect = expandedData.placeholder.getBoundingClientRect();
+		const center = rect.left + rect.width / 2;
+
+		const expandedLeftAndWidth = this.getExpandedLeftAndWidth(center);
 
 		Object.assign(this.appletControlElement.style, {
 			left: `${expandedLeftAndWidth[0]}px`,
@@ -1023,16 +1036,24 @@ export class AppletInputControl extends AppletControl
 			height: "auto",
 		});
 
-		const expandedAppletControlHeight = this.appletControlElement
+		const expandedNaturalAppletControlHeight = this.appletControlElement
 			.getBoundingClientRect().height;
+
+		const expandedAppletControlHeight = Math.max(
+			expandedNaturalAppletControlHeight,
+			rect.height
+		);
+
+		this.appletControlElement.style.height = `${expandedAppletControlHeight}px`;
 
 		const headerHeight = headerElement.getBoundingClientRect().height;
 
 		// Viewport coordinates.
-		const naturalTop = controlContainerRect.bottom + 8;
+		const naturalTop = rect.top;
 
 		const clampedTop = clamp(
-			naturalTop,
+			naturalTop
+				- Math.max((expandedAppletControlHeight - rect.height) / 2, 0),
 			headerHeight + 8,
 			window.innerHeight - expandedAppletControlHeight - 8
 		);
