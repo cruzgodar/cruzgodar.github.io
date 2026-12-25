@@ -1250,8 +1250,6 @@ body:has(#banner)
 .applet-controls:has(> .new-row) > *
 {
 	position: relative;
-	/* Center this row of controls. */
-	left: calc(var(--empty-columns, 0) * (50% + 4px));
 }
 
 .applet-input-control:not(.expanded)
