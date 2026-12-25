@@ -31,6 +31,8 @@ again. The function will flip-flop between those two numbers forever, and what's
 		"show-preview-canvas": "boolean",
 		"switch-julia-mode": "button",
 		"download": "button",
+		"switch-julia-mode-2": "button",
+		"download-2": "button"
 	})
 </div>
 

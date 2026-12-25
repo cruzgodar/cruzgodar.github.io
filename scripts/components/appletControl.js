@@ -661,6 +661,7 @@ export class AppletInputControl extends AppletControl
 		const placeholder = document.createElement("div");
 		placeholder.style.gridColumn = computed.gridColumn;
 		placeholder.style.gridRow = computed.gridRow;
+		placeholder.style.left = computed.left;
 		placeholder.style.maxWidth = computed.maxWidth;
 		placeholder.style.height = `${appletControlRect.height}px`;
 		placeholder.style.borderRadius = "10px";
@@ -861,12 +862,14 @@ export class AppletInputControl extends AppletControl
 		// We copy these off the placeholder because they may have changed since opening.
 		const gridRow = placeholder.style.gridRow;
 		const gridColumn = placeholder.style.gridColumn;
+		const left = placeholder.style.left;
 
 		// First measure where everything should go.
 		placeholder.remove();
 
 		this.appletControlElement.style.gridRow = gridRow;
 		this.appletControlElement.style.gridColumn = gridColumn;
+		this.appletControlElement.style.left = left;
 
 		const cssText = this.appletControlElement.style.cssText;
 		this.appletControlElement.style.cssText = originalCssText;
@@ -876,7 +879,8 @@ export class AppletInputControl extends AppletControl
 			scale: "",
 			transition: "",
 			gridRow,
-			gridColumn
+			gridColumn,
+			left
 		});
 
 		if (this.valueElement)
@@ -960,7 +964,8 @@ export class AppletInputControl extends AppletControl
 		this.appletControlElement.style.cssText = originalCssText;
 		Object.assign(this.appletControlElement.style, {
 			gridRow,
-			gridColumn
+			gridColumn,
+			left
 		});
 		placeholder.remove();
 

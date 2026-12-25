@@ -43,6 +43,12 @@ export default function()
 		onInputs: [advanceJuliaMode, advanceJuliaMode],
 		persistState: false,
 	});
+	const switchJuliaModeButton2 = new ToggleButton({
+		element: $("#switch-julia-mode-2-button"),
+		names: ["Pick Julia Set", "Return to Mandelbrot"],
+		onInputs: [advanceJuliaMode, advanceJuliaMode],
+		persistState: false,
+	});
 
 	const applet = new JuliaSetExplorer({
 		canvas: $("#output-canvas"),
@@ -57,6 +63,15 @@ export default function()
 	// TODO: replace with a download hires button
 	new DownloadButton({
 		element: $("#download-button"),
+		applet,
+		filename: () => applet.juliaMode === "mandelbrot"
+			? "the-mandelbrot-set.png"
+			: "a-julia-set.png"
+	});
+
+	// TODO: replace with a download hires button
+	new DownloadButton({
+		element: $("#download-2-button"),
 		applet,
 		filename: () => applet.juliaMode === "mandelbrot"
 			? "the-mandelbrot-set.png"
