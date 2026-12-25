@@ -29,9 +29,6 @@ again. The function will flip-flop between those two numbers forever, and what's
 		"resolution": "number",
 		"num-iterations": "number",
 		"show-preview-canvas": "boolean",
-	})
-
-	@controls({
 		"switch-julia-mode": "button",
 		"download": "button"
 	})
