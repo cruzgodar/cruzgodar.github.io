@@ -362,6 +362,8 @@ export class NumberInput extends AppletInputControl
 {
 	slider;
 
+	expandHorizontallyCentered = false;
+
 	#expandedSliderWidth;
 	#nameValueElementDistance;
 	#nameValueElementLeft;

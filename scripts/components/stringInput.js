@@ -8,6 +8,8 @@ export class StringInput extends AppletInputControl
 {
 	justifyContent = "center";
 
+	expandVerticallyCentered = false;
+
 	selectEntireValueOnFocus = false;
 
 	overlayElement;
