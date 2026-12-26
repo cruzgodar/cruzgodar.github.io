@@ -333,8 +333,6 @@ export class AppletInputControl extends AppletControl
 	bounceOnTouch = false;
 	// If false, the control will try to expand only downward instead of symmetrically.
 	expandVerticallyCentered = true;
-	// If false, the control will try to expand only rightward instead of symmetrically.
-	expandHorizontallyCentered = true;
 
 	nameElement;
 	// May be undefined.
@@ -595,54 +593,44 @@ export class AppletInputControl extends AppletControl
 
 		const maxExpandedWidth = this.appletControlParentElement.maxExpandedControlWidth;
 
-		if (this.expandHorizontallyCentered)
+		const maxRight = window.innerWidth - margin; // The window edge.
+
+		const minLeft = Math.max(
+			// The window edge
+			margin,
+			// The canvas edge, but only in landscape.
+			canvasRect && canvasRect.right <= parentRect.left
+				? canvasRect.right + margin
+				: -Infinity
+		);
+
+		// Start by expanding halfway to the right.
+		let expandedRight = Math.min(
+			contractedLeft + contractedWidth / 2 + maxExpandedWidth / 2,
+			maxRight
+		);
+
+		// Now attempt to expand as far as possible to the left.
+		let expandedLeft = Math.max(
+			contractedLeft + contractedWidth / 2 - maxExpandedWidth / 2,
+			minLeft
+		);
+
+		if (expandedRight === maxRight)
 		{
-			const expandedLeft = Math.max(
-				center - maxExpandedWidth / 2,
-				Math.max(
-					// The window edge
-					margin,
-					// The canvas edge, but only in landscape.
-					canvasRect && canvasRect.right <= parentRect.left
-						? canvasRect.right + margin
-						: -Infinity
-				)
+			expandedLeft = Math.max(
+				expandedLeft - (maxExpandedWidth - (expandedRight - expandedLeft)),
+				minLeft
 			);
-
-			const expandedRight = Math.min(
-				center + maxExpandedWidth / 2,
-				// The window edge
-				window.innerWidth - margin
-			);
-
-			// Ensure the expansion is symmetric.
-			const expandedX = Math.min(expandedRight - center, center - expandedLeft);
-			const expandedWidth = 2 * expandedX;
-
-			return [
-				center - expandedX,
-				expandedWidth,
-			];
 		}
 
-		// Otherwise, expand as far right as possible, then use any remaining width to expand left.
-		const expandedRight = Math.min(
-			contractedLeft + maxExpandedWidth,
-			// The window edge
-			window.innerWidth - margin
-		);
-
-		const expandedLeft = Math.max(
-			expandedRight - maxExpandedWidth,
-			Math.max(
-				// The window edge
-				margin,
-				// The canvas edge, but only in landscape.
-				canvasRect && canvasRect.right <= parentRect.left
-					? canvasRect.right + margin
-					: -Infinity
-			)
-		);
+		else if (expandedLeft === minLeft)
+		{
+			expandedRight = Math.min(
+				expandedRight + (maxExpandedWidth - (expandedRight - expandedLeft)),
+				minLeft
+			);
+		}
 
 		return [
 			expandedLeft,
