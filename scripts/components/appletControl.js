@@ -3,7 +3,7 @@ import { addHoverEventWithScale } from "../src/hoverEvents.js";
 import { viewportHeight } from "../src/layout.js";
 import { addTemporaryListener, addTemporaryParam } from "../src/main.js";
 import { siteSettings } from "../src/settings.js";
-import { clamp } from "../src/utils.js";
+import { clamp, viewTransition } from "../src/utils.js";
 
 export const appletControlEasing = "cubic-bezier(0.5, 1, 0.75, 1)";
 
@@ -452,7 +452,7 @@ export class AppletInputControl extends AppletControl
 				{
 					this.isExpanded = true;
 
-					document.startViewTransition(() =>
+					viewTransition(() =>
 					{
 						for (const [, data] of expandedElements)
 						{
@@ -460,7 +460,7 @@ export class AppletInputControl extends AppletControl
 						}
 
 						return this.expand(0);
-					});
+					}, expandAnimationTime);
 
 					if (this.lastPointerType === "mouse")
 					{
@@ -864,7 +864,7 @@ export class AppletInputControl extends AppletControl
 		{
 			if (document.startViewTransition && siteSettings.reduceMotion)
 			{
-				document.startViewTransition(() => this.#contract(0));
+				viewTransition(() => this.#contract(0), expandAnimationTime);
 			}
 
 			else

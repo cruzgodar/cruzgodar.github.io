@@ -39,7 +39,7 @@ import {
 	toggleDarkTheme
 } from "./settings.js";
 import { sitemap } from "./sitemap.js";
-import { asyncFetch, sleep } from "./utils.js";
+import { asyncFetch, sleep, viewTransition } from "./utils.js";
 
 export let currentlyRedirecting = false;
 
@@ -171,7 +171,7 @@ export async function redirect({
 	{
 		if (siteSettings.reduceMotion && document.startViewTransition)
 		{
-			const transition = document.startViewTransition(swapPageContents);
+			const transition = viewTransition(swapPageContents, 170);
 
 			// A view transition hands back three promises and we only await
 			// .finished. An unobserved rejection on either of the others shows

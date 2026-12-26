@@ -1,4 +1,5 @@
 import anime from "../anime.js";
+import { addStyle } from "./main.js";
 
 const scriptsLoaded =
 {
@@ -167,6 +168,38 @@ export async function animate(
 		update: () => update(dummy.t),
 		complete: () => update(1),
 	}).finished;
+}
+
+export async function viewTransition(transitionFunction, duration)
+{
+	if (!document.startViewTransition)
+	{
+		await transitionFunction();
+		return;
+	}
+
+	const temporaryStyleElement = addStyle(`
+		::view-transition-group(*),
+		::view-transition-old(*),
+		::view-transition-new(*)
+		{
+			animation-duration: ${duration}ms;
+		}
+	`);
+
+	const transition = document.startViewTransition(transitionFunction);
+
+	if (transition.finished !== undefined)
+	{
+		await transition.finished;
+	}
+
+	else
+	{
+		await sleep(duration);
+	}
+
+	temporaryStyleElement.remove();
 }
 
 export function fuzzySearch(query, names, threshold = 0.3)

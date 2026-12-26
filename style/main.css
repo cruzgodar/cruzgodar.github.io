@@ -35,13 +35,6 @@
   font-display: swap;
 }
 
-::view-transition-group(*),
-::view-transition-old(*),
-::view-transition-new(*)
-{
-	animation-duration: 170ms;
-}
-
 :root
 {
 	/* Prevents auto dark themes from having an effect. */

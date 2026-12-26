@@ -5,16 +5,13 @@ import {
 
 const baseAnimationTime = 250;
 
-export const opacityAnimationTime = baseAnimationTime * .75;
+export const opacityAnimationTime = 180;
 
-export const buttonAnimationTime = baseAnimationTime * .35;
+export const buttonAnimationTime = 85;
 	
-export const pageAnimationTime = baseAnimationTime * .475;
-export const backgroundColorAnimationTime = baseAnimationTime * 2;
+export const pageAnimationTime = 120;
 
-export const cardAnimationTime = baseAnimationTime * 2;
-
-export const fullscreenAnimationTime = baseAnimationTime * .5;
+export const cardAnimationTime = 500;
 
 export const carouselSwitchAnimationTime = 250;
 export const carouselFillAnimationTime = 20000;

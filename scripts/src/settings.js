@@ -13,7 +13,7 @@ import {
 	pageUrl
 } from "./main.js";
 import { getDisplayUrl } from "./navigation.js";
-import { animate } from "./utils.js";
+import { animate, viewTransition } from "./utils.js";
 
 export const forceThemePages =
 {
@@ -481,12 +481,12 @@ export async function toggleReduceMotion()
 {
 	if (document.startViewTransition)
 	{
-		document.startViewTransition(() =>
+		await viewTransition(() =>
 		{
 			siteSettings.reduceMotion = !siteSettings.reduceMotion;
 
 			history.replaceState({ url: pageUrl }, document.title, getDisplayUrl());
-		});
+		}, 200);
 	}
 
 	else
@@ -530,12 +530,12 @@ export async function toggleIncreaseContrast({
 
 	if (!noAnimation && document.startViewTransition)
 	{
-		document.startViewTransition(() =>
+		viewTransition(() =>
 		{
 			rootElement.style.setProperty("--contrast", siteSettings.increaseContrast ? 1 : 0);
 
 			history.replaceState({ url: pageUrl }, document.title, getDisplayUrl());
-		});
+		}, 200);
 	}
 
 	else
