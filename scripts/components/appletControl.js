@@ -365,6 +365,7 @@ export class AppletInputControl extends AppletControl
 	lastPointerType;
 	isExpanded = false;
 	#isAnimating = false;
+	#lastPlaceholderHeight;
 	#boundOnPointerdown;
 	#boundOnKeydown;
 
@@ -693,6 +694,8 @@ export class AppletInputControl extends AppletControl
 		placeholder.style.gridColumn = computed.gridColumn;
 		placeholder.style.gridRow = computed.gridRow;
 		placeholder.style.left = computed.left;
+		placeholder.style.height = `${appletControlRect.height}px`;
+		this.#lastPlaceholderHeight = appletControlRect.height;
 		placeholder.style.maxWidth = computed.maxWidth;
 		placeholder.style.borderRadius = "10px";
 		placeholder.style.boxShadow =
@@ -1063,7 +1066,9 @@ export class AppletInputControl extends AppletControl
 			throw new Error("Cannot find expanded data");
 		}
 
-		const rect = expandedData.placeholder.getBoundingClientRect();
+		const placeholder = expandedData.placeholder;
+
+		const rect = placeholder.getBoundingClientRect();
 
 		const expandedLeftAndWidth = this.getExpandedLeftAndWidth(rect.left, rect.width);
 
@@ -1073,12 +1078,31 @@ export class AppletInputControl extends AppletControl
 			height: "auto",
 		});
 
+
+
+		// The height of the placeholder can change due to other elements' height changing,
+		// so we need to recalculate it. However, setting the height to auto can make it
+		// zero if it's the only thing on its row.
+		placeholder.style.height = "auto";
+
+		const rect2 = placeholder.getBoundingClientRect();
+		let placeholderHeight = rect2.height;
+
+		if (placeholderHeight === 0)
+		{
+			placeholder.style.height = `${this.#lastPlaceholderHeight}px`;
+			placeholderHeight = this.#lastPlaceholderHeight;
+		}
+
+		const rect3 = placeholder.getBoundingClientRect();
+		this.#lastPlaceholderHeight = rect3.height;
+
 		const expandedNaturalAppletControlHeight = this.appletControlElement
 			.getBoundingClientRect().height;
 
 		const expandedAppletControlHeight = Math.max(
 			expandedNaturalAppletControlHeight,
-			rect.height + expandedCoveringControlHeightAdd
+			rect3.height + expandedCoveringControlHeightAdd
 		);
 
 		this.appletControlElement.style.height = `${expandedAppletControlHeight}px`;
@@ -1086,11 +1110,11 @@ export class AppletInputControl extends AppletControl
 		const headerHeight = headerElement.getBoundingClientRect().height;
 
 		// Viewport coordinates.
-		const naturalTop = rect.top;
+		const naturalTop = rect3.top;
 
 		const adjustedTop = naturalTop - (
 			this.expandVerticallyCentered
-				? (expandedAppletControlHeight - rect.height) / 2
+				? (expandedAppletControlHeight - rect3.height) / 2
 				: 0
 		);
 

@@ -62,7 +62,7 @@ export default function()
 		previewCanvas: $("#preview-canvas"),
 		switchJuliaModeButton,
 		generatingCode: "vec2(z.x * z.x - z.y * z.y, 2.0 * z.x * z.y) + c",
-		worldAdjust: [-0.75, 0],
+		worldAdjust: [-0.625, 0],
 	});
 
 	applet.wilsonPreview.canvas.style.display = "none";
