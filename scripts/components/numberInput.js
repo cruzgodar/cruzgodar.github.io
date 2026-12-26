@@ -5,7 +5,6 @@ import { animate, clamp } from "../src/utils.js";
 import { AppletInputControl, appletControlEasing } from "./appletControl.js";
 
 const thumbWidth = 24;
-const openSliderPadding = "25.5px";
 
 export class Slider
 {
@@ -362,6 +361,7 @@ export class NumberInput extends AppletInputControl
 {
 	slider;
 
+	#sliderPadding;
 	#expandedSliderWidth;
 	#nameValueElementDistance;
 	#nameValueElementLeft;
@@ -565,8 +565,13 @@ export class NumberInput extends AppletInputControl
 			transform: "translateX(0)",
 		});
 
+		const appletControlRect = this.appletControlElement.getBoundingClientRect();
+
+		// Remove the border and the slider track's heights.
+		this.#sliderPadding = `${(appletControlRect.height - 4 - 2.5) / 2}px`;
+
 		// CSS variables can't be set with Object.assign.
-		this.slider.containerElement.style.setProperty("--slider-padding", openSliderPadding);
+		this.slider.containerElement.style.setProperty("--slider-padding", this.#sliderPadding);
 
 		this.#expandedSliderWidth = this.slider.containerElement.getBoundingClientRect().width;
 
@@ -595,7 +600,7 @@ export class NumberInput extends AppletInputControl
 		// transform on the name-value element is nameValueElementDistance.
 		const showSliderAnimation = this.slider.containerElement.animate([
 			{ "left": `${this.#nameValueElementDistance}px`, "opacity": 0,  "--slider-padding": "0px" },
-			{ "left": "0", "opacity": 1, "--slider-padding": openSliderPadding }
+			{ "left": "0", "opacity": 1, "--slider-padding": this.#sliderPadding }
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
 		const moveNameValueElementAnimation = this.nameValueElement.animate([
@@ -678,7 +683,7 @@ export class NumberInput extends AppletInputControl
 		});
 
 		const hideSliderAnimation = this.slider.containerElement.animate([
-			{ "left": "0", "opacity": 1, "--slider-padding": openSliderPadding },
+			{ "left": "0", "opacity": 1, "--slider-padding": this.#sliderPadding },
 			{ "left": `${this.#nameValueElementDistance}px`, "opacity": 0, "--slider-padding": "0px" },
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
@@ -707,7 +712,17 @@ export class NumberInput extends AppletInputControl
 
 	onResize()
 	{
+		// If we don't zero this out beforehand, the slider will keep the control from shrinking to
+		// its natural height.
+		this.slider.containerElement.style.setProperty("--slider-padding", "0px");
+
 		super.onResize();
+
+		const appletControlRect = this.appletControlElement.getBoundingClientRect();
+
+		this.#sliderPadding = `${(appletControlRect.height - 4 - 2.5) / 2}px`;
+
+		this.slider.containerElement.style.setProperty("--slider-padding", this.#sliderPadding);
 
 		this.slider.onResize();
 	}

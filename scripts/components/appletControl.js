@@ -634,10 +634,18 @@ export class AppletInputControl extends AppletControl
 		}
 
 		// This keeps non-string controls from perfectly covering others when they expand.
+		// The extra checks are because we don't care about covering the placeholder.
 		if (expandedRight - expandedLeft >= contractedWidth * 1.5)
 		{
-			expandedLeft += expandedCoveringControlWidthSubtract / 2;
-			expandedRight -= expandedCoveringControlWidthSubtract / 2;
+			if (expandedLeft !== contractedLeft)
+			{
+				expandedLeft += expandedCoveringControlWidthSubtract / 2;
+			}
+
+			if (expandedRight !== contractedLeft + contractedWidth)
+			{
+				expandedRight -= expandedCoveringControlWidthSubtract / 2;
+			}
 		}
 
 		return [
@@ -686,7 +694,6 @@ export class AppletInputControl extends AppletControl
 		placeholder.style.gridRow = computed.gridRow;
 		placeholder.style.left = computed.left;
 		placeholder.style.maxWidth = computed.maxWidth;
-		placeholder.style.height = `${appletControlRect.height}px`;
 		placeholder.style.borderRadius = "10px";
 		placeholder.style.boxShadow =
 			"0 0 calc(var(--theme) * 2px + 8px) calc(var(--theme) * 3px) inset #000";
