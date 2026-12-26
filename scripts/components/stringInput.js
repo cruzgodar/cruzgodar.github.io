@@ -79,6 +79,10 @@ export class StringInput extends AppletInputControl
 		// Copy everything over to the overlay.
 		this.overlayElement.style.width = `calc(${this.valueElement.value.length}ch + 2px)`;
 		this.overlayElement.style.height = `${height}px`;
+
+		// Necessary because otherwise the container height lags behind the actual height by
+		// one input. Calling super instead of this avoids an infinite loop.
+		super.onResize();
 	}
 
 	onEditValueElement()
