@@ -9,11 +9,18 @@ export const appletControlEasing = "cubic-bezier(0.5, 1, 0.75, 1)";
 
 const maxColumnsInLandscape = 3;
 const stringInputMaxSpanAmount = 3;
-// Must be kept in sync with the grid-template-columns attribute of .applet-controls
-const nonStretchyAppletControlSize = 125;
+// Must be kept in sync with the grid-template-columns attribute of .applet-controls.
+const nonStretchyAppletControlSize = 115;
 const maxCanvasSizePortrait = 800;
 const maxCanvasSizeLandscape = 800;
 const minCanvasSize = 200;
+
+// When a control expands over other controls, this many pixels are subtracted from its
+// width so a tiny edge of the controls underneath peek out, reminding the user they're there.
+const expandedCoveringControlWidthSubtract = 12;
+
+// Similarly, this many pixels more than the contracted height is the minimum expanded height.
+const expandedCoveringControlHeightAdd = 12;
 
 
 
@@ -423,12 +430,7 @@ export class AppletInputControl extends AppletControl
 
 		this.#boundOnKeydown = (e) =>
 		{
-			if (e.key === "Escape")
-			{
-				this.contract();
-			}
-
-			else if (e.key === "Enter" && e.composedPath().includes(this.valueElement))
+			if (e.key === "Escape" || e.key === "Enter")
 			{
 				e.preventDefault();
 				this.contract();
@@ -581,8 +583,6 @@ export class AppletInputControl extends AppletControl
 
 	getExpandedLeftAndWidth(contractedLeft, contractedWidth)
 	{
-		const center = contractedLeft + contractedWidth / 2;
-
 		const margin = window.innerWidth >= 500 ? 32 : 16;
 
 		// Figure out the left/right positioning.
@@ -616,6 +616,7 @@ export class AppletInputControl extends AppletControl
 			minLeft
 		);
 
+		// If we didn't get the full width, try to get what we missed to either side.
 		if (expandedRight === maxRight)
 		{
 			expandedLeft = Math.max(
@@ -628,8 +629,15 @@ export class AppletInputControl extends AppletControl
 		{
 			expandedRight = Math.min(
 				expandedRight + (maxExpandedWidth - (expandedRight - expandedLeft)),
-				minLeft
+				maxRight
 			);
+		}
+
+		// This keeps non-string controls from perfectly covering others when they expand.
+		if (expandedRight - expandedLeft >= contractedWidth * 1.5)
+		{
+			expandedLeft += expandedCoveringControlWidthSubtract / 2;
+			expandedRight -= expandedCoveringControlWidthSubtract / 2;
 		}
 
 		return [
@@ -746,9 +754,11 @@ export class AppletInputControl extends AppletControl
 		const expandedNaturalAppletControlHeight = this.appletControlElement
 			.getBoundingClientRect().height;
 
+
+		// Ensures the expanded rect isn't tangent to its neighbors.
 		const expandedAppletControlHeight = Math.max(
 			expandedNaturalAppletControlHeight,
-			appletControlRect.height
+			appletControlRect.height + expandedCoveringControlHeightAdd
 		);
 
 		this.appletControlElement.style.pointerEvents = "none";
@@ -760,7 +770,7 @@ export class AppletInputControl extends AppletControl
 
 		const adjustedTop = expandedAppletControlTop - (
 			this.expandVerticallyCentered
-				? Math.max((expandedAppletControlHeight - appletControlRect.height) / 2, 0)
+				? (expandedAppletControlHeight - appletControlRect.height) / 2
 				: 0
 		);
 
@@ -1061,7 +1071,7 @@ export class AppletInputControl extends AppletControl
 
 		const expandedAppletControlHeight = Math.max(
 			expandedNaturalAppletControlHeight,
-			rect.height
+			rect.height + expandedCoveringControlHeightAdd
 		);
 
 		this.appletControlElement.style.height = `${expandedAppletControlHeight}px`;
@@ -1073,7 +1083,7 @@ export class AppletInputControl extends AppletControl
 
 		const adjustedTop = naturalTop - (
 			this.expandVerticallyCentered
-				? Math.max((expandedAppletControlHeight - rect.height) / 2, 0)
+				? (expandedAppletControlHeight - rect.height) / 2
 				: 0
 		);
 

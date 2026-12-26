@@ -1187,7 +1187,7 @@ body:has(#banner)
 	width: 100%;
 	max-width: var(--text-width);
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
 	/* Size each row to the row's tallest element. */
 	grid-auto-rows: auto;
 	gap: 8px;
