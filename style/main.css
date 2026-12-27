@@ -1351,6 +1351,11 @@ body:has(#banner)
 	cursor: pointer;
 }
 
+.applet-string-input:not(.expanded) .applet-input-control-value
+{
+	cursor: text;
+}
+
 .applet-input-control:not(.expanded) .applet-input-control-value::selection
 {
 	background: transparent;

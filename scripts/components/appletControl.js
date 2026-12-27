@@ -445,10 +445,18 @@ export class AppletInputControl extends AppletControl
 			this.lastPointerType = e.pointerType;
 		});
 
-		this.appletControlElement.addEventListener("click", () =>
+		this.appletControlElement.addEventListener("click", (e) =>
 		{
 			if (!this.isExpanded && this.canExpand)
 			{
+				// Used to set the caret position when open for StringInputs.
+				const caret = document.caretPositionFromPoint?.(e.clientX, e.clientY);
+
+				const caretIndex = caret && caret.offsetNode === this.valueElement
+					? caret.offset
+					// If the element wasn't clicked, place the cursor at the end.
+					: this.valueElement.value.length;
+					
 				if (document.startViewTransition && siteSettings.reduceMotion)
 				{
 					this.isExpanded = true;
@@ -465,7 +473,7 @@ export class AppletInputControl extends AppletControl
 
 					if (this.lastPointerType === "mouse")
 					{
-						this.focusValueElement(true);
+						this.focusValueElement(true, caretIndex);
 					}
 				}
 
@@ -475,7 +483,7 @@ export class AppletInputControl extends AppletControl
 
 					if (this.lastPointerType === "mouse")
 					{
-						this.focusValueElement(true);
+						this.focusValueElement(true, caretIndex);
 					}
 				}
 			}
@@ -572,13 +580,18 @@ export class AppletInputControl extends AppletControl
 		});
 	}
 
-	focusValueElement(preventScroll)
+	focusValueElement(preventScroll, caretIndex)
 	{
 		this.valueElement.focus({ preventScroll });
 
 		if (this.selectEntireValueOnFocus)
 		{
 			setTimeout(() => this.valueElement.select(), 0);
+		}
+
+		else if (caretIndex !== undefined)
+		{
+			this.valueElement.setSelectionRange(caretIndex, caretIndex);
 		}
 	}
 
