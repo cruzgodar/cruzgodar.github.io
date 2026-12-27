@@ -11,8 +11,8 @@ const maxColumnsInLandscape = 3;
 const stringInputMaxSpanAmount = 3;
 // Must be kept in sync with the grid-template-columns attribute of .applet-controls.
 const nonStretchyAppletControlSize = 115;
-const maxCanvasSizePortrait = 800;
-const maxCanvasSizeLandscape = 800;
+const maxCanvasSizePortrait = 1000;
+const maxCanvasSizeLandscape = 1000;
 const minCanvasSize = 200;
 
 // When a control expands over other controls, this many pixels are subtracted from its
