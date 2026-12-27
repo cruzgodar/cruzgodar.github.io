@@ -560,6 +560,7 @@ export class AppletInputControl extends AppletControl
 		this.setValue({
 			value: persistedValue ? parse(decodeURIComponent(persistedValue)) : this.value,
 			callOnInput: false,
+			animationTime: 0,
 		});
 
 		if (this.persistState)

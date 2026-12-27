@@ -134,4 +134,11 @@ export class ToggleButton extends AppletInputControl
 
 		this.toggleOpacityAnimation?.cancel?.();
 	}
+
+	onResize()
+	{
+		const rect = this.appletControlElement.getBoundingClientRect();
+
+		this.nameElement.style.maxWidth = `${rect.width - 30}px`;
+	}
 }
