@@ -1,3 +1,7 @@
+@@@
+	import { canvas, controls } from "../../build/spruce.js";
+@@@
+
 Ever wanted to make your own maze? If you've tried, you might find it's not as easy as you might think. Draw just one long path, and it's too easy; draw lots of small ones and you'll often run into the same problem. If even a small maze is tricky to make, a massive one seems downright impossible --- and yet pick up any puzzle book for children and you'll see pages upon pages of them. How do they do it?
 
 Enter Wilson's Algorithm. It's a method that makes maze-making as easy as following a recipe, and what's more, it produces a truly random one --- every possible maze of a given size has the same chance of being created.
@@ -6,42 +10,15 @@ It's not too hard to describe the algorithm. Draw a square grid of black dots an
 
 The other thing to watch out for is hitting the single white dot you selected at the very start. When you do, stop drawing your path, pick a new black point, and start again. This time, stop not just when you hit the first white dot, but when you hit any of the white dots along the old path, too. Keep this up until every dot is white, and you'll have yourself a maze.
 
-<div id="canvas-landscape">
+<div id="canvas-and-controls">
+	@canvas
 
-<div id="canvas-landscape-left">
-
-### text-boxes
-	grid-size
-###
-
-### checkboxes
-	animate-maze
-	animate-coloring
-	draw-borders
-###
-
-### buttons
-	generate
-###
-
-</div>
-
-
-
-<div id="canvas-landscape-middle">
-
-### canvas
-
-</div>
-
-
-
-<div id="canvas-landscape-right">
-
-### buttons
-	download
-###
-
-</div>
-
+	@controls({
+		"grid-size": "number",
+		"animate-maze": "boolean",
+		"animate-color": "boolean",
+		"draw-borders": "boolean",
+		"generate": "button",
+		"download": "button",
+	})
 </div>

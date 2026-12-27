@@ -360,7 +360,7 @@ export class AppletInputControl extends AppletControl
 	selectEntireValueOnFocus = true;
 
 	onInput;
-	onEnter;
+	onConfirm;
 
 	lastPointerType;
 	isExpanded = false;
@@ -378,14 +378,14 @@ export class AppletInputControl extends AppletControl
 		name,
 		value,
 		onInput = () => {},
-		onEnter = () => {},
+		onConfirm = () => {},
 		persistState = true,
 		appletControlElement
 	}) {
 		super({ element, name });
 
 		this.onInput = onInput;
-		this.onEnter = onEnter;
+		this.onConfirm = onConfirm;
 
 		this.persistState = persistState;
 
@@ -434,6 +434,7 @@ export class AppletInputControl extends AppletControl
 			if (e.key === "Escape" || e.key === "Enter")
 			{
 				e.preventDefault();
+				this.onConfirm();
 				this.contract();
 			}
 		};

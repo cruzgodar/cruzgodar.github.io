@@ -377,7 +377,7 @@ export class NumberInput extends AppletInputControl
 		integer = false,
 		persistState = true,
 		onInput = () => {},
-		onEnter = () => {}
+		onConfirm = () => {}
 	}) {
 		super({
 			element,
@@ -386,7 +386,7 @@ export class NumberInput extends AppletInputControl
 			appletControlElement: element,
 			persistState,
 			onInput,
-			onEnter
+			onConfirm
 		});
 
 		this.slider = new Slider({
@@ -424,7 +424,7 @@ export class NumberInput extends AppletInputControl
 
 	onReleaseSlider()
 	{
-		this.onEnter();
+		this.onConfirm();
 	}
 
 	updateValueElement()

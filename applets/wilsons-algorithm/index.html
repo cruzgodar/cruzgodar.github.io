@@ -2,9 +2,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-	<title>Wilson&#x2019;s Algorithm</title>
+	<title>Wilson's Algorithm</title>
 
-	<meta property="og:title" content="Wilson&#x2019;s Algorithm"/>
+	<meta property="og:title" content="Wilson's Algorithm"/>
 
 	<meta property="og:type" content="website"/>
 
@@ -94,6 +94,18 @@
 
 		window.OFFLINE = params.get("debug") === "2";
 		window.DEBUG = window.OFFLINE || params.get("debug") === "1";
+
+		if (window.DEBUG)
+		{
+			const style = document.createElement("link");
+			style.setAttribute("rel", "stylesheet");
+			style.setAttribute("type", "text/css");
+			style.setAttribute("href", "/style/main.css");
+
+			const oldStyle = document.head.querySelector("#INDEXCSS");
+			oldStyle.before(style);
+			oldStyle.remove();
+		}
 
 		import(window.DEBUG ? "/scripts/src/main.js" : "/scripts/src/main.min.js").then(module => module.loadSite("/applets/wilsons-algorithm"));
 	</script>

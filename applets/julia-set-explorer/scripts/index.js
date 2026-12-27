@@ -2,18 +2,11 @@ import { NumberInput } from "../../../scripts/components/numberInput.js";
 import { JuliaSetExplorer } from "./class.js";
 import { BooleanInput } from "/scripts/components/booleanInput.js";
 import { DownloadButton, ToggleButton } from "/scripts/components/button.js";
-import { StringInput } from "/scripts/components/stringInput.js";
 import { changeOpacity } from "/scripts/src/animation.js";
 import { $ } from "/scripts/src/main.js";
 
 export default function()
 {
-	const test = new StringInput({
-		element: $("#test-input"),
-		name: "Test",
-		value: ";igbs;igb;sigub;dgbdkjgb;igrba;eibfaieubg;ieurbg;iebg;iuebsrg;iube;igb;eiubga;eirub;aieubg",
-	});
-
 	const resolutionInput = new NumberInput({
 		element: $("#resolution-input"),
 		name: "Resolution",
@@ -50,12 +43,6 @@ export default function()
 		onInputs: [advanceJuliaMode, advanceJuliaMode],
 		persistState: false,
 	});
-	const switchJuliaModeButton2 = new ToggleButton({
-		element: $("#switch-julia-mode-2-button"),
-		names: ["Pick Julia Set", "Return to Mandelbrot"],
-		onInputs: [advanceJuliaMode, advanceJuliaMode],
-		persistState: false,
-	});
 
 	const applet = new JuliaSetExplorer({
 		canvas: $("#output-canvas"),
@@ -70,15 +57,6 @@ export default function()
 	// TODO: replace with a download hires button
 	new DownloadButton({
 		element: $("#download-button"),
-		applet,
-		filename: () => applet.juliaMode === "mandelbrot"
-			? "the-mandelbrot-set.png"
-			: "a-julia-set.png"
-	});
-
-	// TODO: replace with a download hires button
-	new DownloadButton({
-		element: $("#download-2-button"),
 		applet,
 		filename: () => applet.juliaMode === "mandelbrot"
 			? "the-mandelbrot-set.png"

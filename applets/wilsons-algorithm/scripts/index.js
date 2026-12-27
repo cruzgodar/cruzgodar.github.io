@@ -1,25 +1,45 @@
-import { DownloadButton, GenerateButton } from "../../../scripts/components/buttonsOld.js";
 import { WilsonsAlgorithm } from "./class.js";
-import { Checkbox } from "/scripts/components/checkboxes.js";
-import { TextBox } from "/scripts/components/textBoxes.js";
+import { BooleanInput } from "/scripts/components/booleanInput.js";
+import { Button, DownloadButton } from "/scripts/components/button.js";
+import { NumberInput } from "/scripts/components/numberInput.js";
 import { $ } from "/scripts/src/main.js";
 
 export default function()
 {
 	const applet = new WilsonsAlgorithm({ canvas: $("#output-canvas") });
 
-	const gridSizeInput = new TextBox({
+	const gridSizeInput = new NumberInput({
 		element: $("#grid-size-input"),
 		name: "Grid Size",
 		value: 50,
-		minValue: 5,
-		maxValue: 200,
-		onEnter: run
+		min: 5,
+		max: 200,
+		integer: true,
+		onConfirm: run,
 	});
 
-	new GenerateButton({
+	const animateMazeInput = new BooleanInput({
+		element: $("#animate-maze-input"),
+		name: "Animate paths",
+		value: true
+	});
+
+	const animateColoringInput = new BooleanInput({
+		element: $("#animate-color-input"),
+		name: "Animate color",
+		value: true
+	});
+
+	const drawBordersInput = new BooleanInput({
+		element: $("#draw-borders-input"),
+		name: "Draw borders",
+		value: true
+	});
+
+	new Button({
 		element: $("#generate-button"),
-		onClick: run
+		name: "Generate",
+		onInput: run
 	});
 
 	new DownloadButton({
@@ -28,31 +48,13 @@ export default function()
 		filename: () => "wilsons-algorithm.png"
 	});
 
-	const animateMazeCheckbox = new Checkbox({
-		element: $("#animate-maze-checkbox"),
-		name: "Animate drawing maze",
-		checked: true
-	});
-
-	const animateColoringCheckbox = new Checkbox({
-		element: $("#animate-coloring-checkbox"),
-		name: "Animate coloring",
-		checked: true
-	});
-
-	const drawBordersCheckbox = new Checkbox({
-		element: $("#draw-borders-checkbox"),
-		name: "Draw borders",
-		checked: true
-	});
-
 	function run()
 	{
 		applet.run({
 			gridSize: gridSizeInput.value,
-			animateMaze: animateMazeCheckbox.checked,
-			animateColoring: animateColoringCheckbox.checked,
-			noBorders: !drawBordersCheckbox.checked
+			animateMaze: animateMazeInput.value,
+			animateColoring: animateColoringInput.value,
+			noBorders: !drawBordersInput.value
 		});
 	}
 
@@ -60,6 +62,6 @@ export default function()
 		gridSize: gridSizeInput.value,
 		animateMaze: false,
 		animateColoring: false,
-		noBorders: !drawBordersCheckbox.checked
+		noBorders: !drawBordersInput.value
 	});
 }
