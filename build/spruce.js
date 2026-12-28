@@ -204,7 +204,7 @@ const controlsFunctions = {
 	number,
 	string,
 	boolean,
-	// dropdown,
+	dropdown,
 	button,
 };
 
@@ -278,6 +278,13 @@ function boolean(id, newRowClass)
 				<div id="${id}-value" class="applet-boolean-input-value"><div></div></div>
 			</div>
 		</div>
+	`;
+}
+
+function dropdown(id, newRowClass)
+{
+	return /* html */`
+		
 	`;
 }
 

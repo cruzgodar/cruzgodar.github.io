@@ -419,7 +419,7 @@ export class NumberInput extends AppletInputControl
 	{
 		this.#unlockNameWidth();
 
-		// Unlike getBoundingClientRect, this ignores the hover scale.
+		// Ignores potential hover scale.
 		this.nameElement.style.width = getComputedStyle(this.nameElement).width;
 		this.nameValueElement.style.flexShrink = 0;
 	}
