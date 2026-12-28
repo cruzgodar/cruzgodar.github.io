@@ -171,13 +171,4 @@ export class BooleanInput extends AppletInputControl
 		this.toggleThumbAnimation.cancel();
 		this.toggleSwitchBackgroundAnimation.cancel();
 	}
-
-
-
-	onResize()
-	{
-		super.onResize();
-
-		this.updateValueElement();
-	}
 }

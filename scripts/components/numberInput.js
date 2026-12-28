@@ -414,6 +414,32 @@ export class NumberInput extends AppletInputControl
 		this.loadInitialValue(parseFloat);
 	}
 
+	// Keeps the name wrapped as it is when contracted, and makes the slider give up space instead.
+	#lockNameWidth()
+	{
+		this.#unlockNameWidth();
+
+		// Unlike getBoundingClientRect, this ignores the hover scale.
+		this.nameElement.style.width = getComputedStyle(this.nameElement).width;
+		this.nameValueElement.style.flexShrink = 0;
+	}
+
+	#unlockNameWidth()
+	{
+		this.nameElement.style.width = "";
+		this.nameValueElement.style.flexShrink = "";
+	}
+
+	beforeExpand()
+	{
+		this.#lockNameWidth();
+	}
+
+	afterContract()
+	{
+		this.#unlockNameWidth();
+	}
+
 	onDragSlider()
 	{
 		this.setValue({
@@ -650,6 +676,9 @@ export class NumberInput extends AppletInputControl
 
 		// The padding would otherwise stretch the grid rows and throw off the measurements.
 		this.slider.containerElement.style.setProperty("--slider-padding", "0px");
+
+		// The contracted width may have changed if the window was resized while expanded.
+		this.#lockNameWidth();
 
 		const appletControlFinalRect = this.appletControlElement.getBoundingClientRect();
 
