@@ -1427,7 +1427,7 @@ body:has(#banner)
 	outline: 2px var(--normal-contrast);
 }
 
-.applet-setelement-input-value > *.hover
+.applet-setelement-input.expanded .applet-setelement-input-value > *.hover
 {
 	cursor: pointer;
 	

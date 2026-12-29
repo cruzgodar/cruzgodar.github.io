@@ -338,8 +338,12 @@ export class AppletInputControl extends AppletControl
 
 	canExpand = true;
 	bounceOnTouch = false;
+
 	// If false, the control will try to expand only downward instead of symmetrically.
 	expandVerticallyCentered = true;
+
+	// If true, the expanded width will fit the content rather than the constant width.
+	expandWidthToFit = false;
 
 	nameElement;
 	// May be undefined.
@@ -456,7 +460,7 @@ export class AppletInputControl extends AppletControl
 				const caretIndex = caret && caret.offsetNode === this.valueElement
 					? caret.offset
 					// If the element wasn't clicked, place the cursor at the end.
-					: this.valueElement.value.length;
+					: this.valueElement?.value?.length;
 					
 				if (document.startViewTransition && siteSettings.reduceMotion)
 				{
@@ -584,6 +588,11 @@ export class AppletInputControl extends AppletControl
 
 	focusValueElement(preventScroll, caretIndex)
 	{
+		if (!this.valueElement)
+		{
+			return;
+		}
+
 		this.valueElement.focus({ preventScroll });
 
 		if (this.selectEntireValueOnFocus)
@@ -607,7 +616,7 @@ export class AppletInputControl extends AppletControl
 			? this.appletControlParentElement.canvasElement.getBoundingClientRect()
 			: undefined;
 
-		const maxExpandedWidth = this.appletControlParentElement.maxExpandedControlWidth;
+		const targetExpandedWidth = this.appletControlParentElement.maxExpandedControlWidth;
 
 		const maxRight = window.innerWidth - margin; // The window edge.
 
@@ -622,13 +631,13 @@ export class AppletInputControl extends AppletControl
 
 		// Start by expanding halfway to the right.
 		let expandedRight = Math.min(
-			contractedLeft + contractedWidth / 2 + maxExpandedWidth / 2,
+			contractedLeft + contractedWidth / 2 + targetExpandedWidth / 2,
 			maxRight
 		);
 
 		// Now attempt to expand as far as possible to the left.
 		let expandedLeft = Math.max(
-			contractedLeft + contractedWidth / 2 - maxExpandedWidth / 2,
+			contractedLeft + contractedWidth / 2 - targetExpandedWidth / 2,
 			minLeft
 		);
 
@@ -636,7 +645,7 @@ export class AppletInputControl extends AppletControl
 		if (expandedRight === maxRight)
 		{
 			expandedLeft = Math.max(
-				expandedLeft - (maxExpandedWidth - (expandedRight - expandedLeft)),
+				expandedLeft - (targetExpandedWidth - (expandedRight - expandedLeft)),
 				minLeft
 			);
 		}
@@ -644,7 +653,7 @@ export class AppletInputControl extends AppletControl
 		else if (expandedLeft === minLeft)
 		{
 			expandedRight = Math.min(
-				expandedRight + (maxExpandedWidth - (expandedRight - expandedLeft)),
+				expandedRight + (targetExpandedWidth - (expandedRight - expandedLeft)),
 				maxRight
 			);
 		}
@@ -688,7 +697,7 @@ export class AppletInputControl extends AppletControl
 		this.appletControlElement.classList.add("no-hover");
 
 
-		// Cache any current tranform
+		// Cache any current tranform.
 		const computed = getComputedStyle(this.appletControlElement);
 		const originalTransform = computed.transform;
 		const originalScale = computed.scale;

@@ -408,6 +408,8 @@ export class NumberInput extends AppletInputControl
 			this.slider.integerMode ? "numeric" : "decimal"
 		);
 
+		this.valueElement.setAttribute("name", this.name);
+
 		
 
 		this.loadInitialValue(parseFloat);

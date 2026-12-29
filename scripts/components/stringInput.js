@@ -43,7 +43,8 @@ export class StringInput extends AppletInputControl
 		{
 			throw new Error("Cannot initialize a StringInput without an overlay");
 		}
-
+		
+		this.valueElement.setAttribute("name", this.name);
 		this.valueElement.style.color = "transparent";
 
 		this.loadInitialValue();

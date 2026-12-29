@@ -60,7 +60,7 @@ export default function()
 	const palettesDropdown = new SetElementInput({
 		element: $("#palette-input"),
 		name: "Palette",
-		value: "desert",
+		value: "nectarine",
 		options: {
 			nectarine: "Nectarine",
 			desert: "Desert",
