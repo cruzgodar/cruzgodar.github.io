@@ -1394,6 +1394,53 @@ body:has(#banner)
 	background: var(--normal-contrast);
 }
 
+.applet-setelement-input-value-container
+{
+	overflow: hidden;
+	margin-top: 2px;
+}
+
+.applet-setelement-input-value
+{
+	display: grid;
+	grid-template-columns: repeat(1, 1fr);
+
+	align-items: center;
+	justify-items: center;
+}
+
+.applet-setelement-input-value.two-column
+{
+	grid-template-columns: repeat(2, 1fr);
+}
+
+.applet-setelement-input-value > *
+{
+	width: fit-content;
+	text-align: center;
+	padding: 6px;
+	border-radius: 8px;
+}
+
+.applet-setelement-input-value > *.selected
+{
+	outline: 2px var(--normal-contrast);
+}
+
+.applet-setelement-input-value > *.hover
+{
+	cursor: pointer;
+	
+	background: var(--neutral-hover);
+
+	outline: 2px var(--contrast-border-color);
+}
+
+.applet-setelement-input-value > *
+{
+	font-family: Menlo, Monaco, Consolas, monospace;
+}
+
 .applet-button
 {
 	border-radius: 1000px;

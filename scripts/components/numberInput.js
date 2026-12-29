@@ -82,6 +82,11 @@ export class Slider
 		this.logMin = Math.log(this.min);
 		this.logMax = Math.log(this.max);
 
+		if (this.exponentialMode && (this.logMin === -Infinity || this.logMax === -Infinity))
+		{
+			throw new Error("Invalid bounds on an exponential slider!");
+		}
+
 		this.snapPoints = snapPoints;
 
 		this.onDrag = onDrag;
@@ -234,13 +239,7 @@ export class Slider
 
 	addTickMarks()
 	{
-		const ticks = this.snapPoints.length
-			? this.snapPoints
-			: this.integerMode && this.max - this.min < 10
-				? Array.from({ length: this.max - this.min + 1 }, (_, i) => this.min + i)
-				: [];
-
-		for (const tick of ticks)
+		for (const tick of this.snapPoints)
 		{
 			const tickElement = document.createElement("div");
 			tickElement.classList.add("slider-tick");
@@ -388,7 +387,7 @@ export class NumberInput extends AppletInputControl
 			onInput,
 			onConfirm
 		});
-
+		
 		this.slider = new Slider({
 			appletControlId: this.id,
 			containerElement: this.appletControlElement.querySelector(".slider-container"),

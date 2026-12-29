@@ -24,7 +24,7 @@ export class StringInput extends AppletInputControl
 		value,
 		persistState = true,
 		onInput = () => {},
-		onEnter = () => {}
+		onConfirm = () => {}
 	}) {
 		super({
 			element,
@@ -33,7 +33,7 @@ export class StringInput extends AppletInputControl
 			appletControlElement: element,
 			persistState,
 			onInput,
-			onEnter
+			onConfirm
 		});
 
 		this.overlayElement = this.appletControlElement

@@ -7,6 +7,7 @@ import { animate, sleep } from "/scripts/src/utils.js";
 import { WilsonGL } from "/scripts/wilson.js";
 
 const bubbleRadius = 1;
+const initialBrightnessScale = 6.710345586140951;
 
 export class JuliaSetExplorer extends AnimationFrameApplet
 {
@@ -29,7 +30,7 @@ export class JuliaSetExplorer extends AnimationFrameApplet
 
 	switchJuliaModeButton;
 	ignoreBrightnessCalculation = false;
-	pastBrightnessScales = [];
+	pastBrightnessScales = new Array(10).fill(initialBrightnessScale);
 	c = [0, 0];
 	onClickCanvas;
 	

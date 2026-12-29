@@ -1,8 +1,7 @@
-import { DownloadButton, GenerateButton } from "../../../scripts/components/buttonsOld.js";
-import { Slider } from "../../../scripts/components/numberInput.js";
+import { NumberInput } from "../../../scripts/components/numberInput.js";
 import { AbelianSandpiles } from "./class.js";
-import { Dropdown } from "/scripts/components/dropdowns.js";
-import { TextBox } from "/scripts/components/textBoxes.js";
+import { Button, DownloadButton } from "/scripts/components/button.js";
+import { SetElementInput } from "/scripts/components/setElementInput.js";
 import { $ } from "/scripts/src/main.js";
 
 const palettes = {
@@ -17,48 +16,38 @@ export default function()
 {
 	const applet = new AbelianSandpiles({ canvas: $("#output-canvas") });
 
-	const palettesDropdown = new Dropdown({
-		element: $("#palettes-dropdown"),
-		name: "Palettes",
-		options: {
-			nectarine: "Nectarine",
-			desert: "Desert",
-			sakura: "Sakura",
-			parchment: "Parchment",
-			ivory: "Ivory"
-		},
-		onChange: run
-	});
-
-	const resolutionInput = new TextBox({
+	const resolutionInput = new NumberInput({
 		element: $("#resolution-input"),
 		name: "Grid Size",
 		value: 319,
-		minValue: 10,
-		maxValue: 2000,
-		onEnter: run,
+		min: 10,
+		max: 2000,
+		onConfirm: run,
 	});
 
-	const centerGrainsInput = new TextBox({
+	const centerGrainsInput = new NumberInput({
 		element: $("#center-grains-input"),
 		name: "Center Grains",
 		value: 16384,
-		minValue: 0,
-		maxValue: 1000000,
-		onEnter: run,
+		min: 1,
+		max: 1000000,
+		integer: true,
+		exponential: true,
+		onConfirm: run,
 	});
 
-	const surroundingGrainsInput = new TextBox({
+	const surroundingGrainsInput = new NumberInput({
 		element: $("#surrounding-grains-input"),
 		name: "Surrounding Grains",
 		value: 0,
-		minValue: 0,
-		maxValue: 8,
-		onEnter: run,
+		min: 0,
+		max: 8,
+		integer: true,
+		onConfirm: run,
 	});
 
-	const computationsPerFrameSlider = new Slider({
-		element: $("#computations-per-frame-slider"),
+	const computationSpeedInput = new NumberInput({
+		element: $("#computation-speed-input"),
 		name: "Computation Speed",
 		value: 1,
 		min: 1,
@@ -68,9 +57,24 @@ export default function()
 		onInput: onSliderInput,
 	});
 
-	new GenerateButton({
+	const palettesDropdown = new SetElementInput({
+		element: $("#palette-input"),
+		name: "Palette",
+		value: "desert",
+		options: {
+			nectarine: "Nectarine",
+			desert: "Desert",
+			sakura: "Sakura",
+			parchment: "Parchment",
+			ivory: "Ivory"
+		},
+		onConfirm: run
+	});
+
+	new Button({
 		element: $("#generate-button"),
-		onClick: run
+		name: "Generate",
+		onInput: run
 	});
 
 	new DownloadButton({
@@ -85,7 +89,7 @@ export default function()
 			resolution: resolutionInput.value,
 			numGrains: centerGrainsInput.value,
 			floodGrains: surroundingGrainsInput.value,
-			computationsPerFrame: computationsPerFrameSlider.value,
+			computationsPerFrame: computationSpeedInput.value,
 			palette: palettes[palettesDropdown.value || "nectarine"]
 		});
 	}
@@ -99,6 +103,6 @@ export default function()
 
 	function onSliderInput()
 	{
-		applet.computationsPerFrame = computationsPerFrameSlider.value;
+		applet.computationsPerFrame = computationSpeedInput.value;
 	}
 }

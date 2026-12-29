@@ -204,7 +204,7 @@ const controlsFunctions = {
 	number,
 	string,
 	boolean,
-	dropdown,
+	setelement,
 	button,
 };
 
@@ -242,8 +242,8 @@ function number(id, newRowClass)
 	return /* html */`
 		<div id="${id}-input" data-control-id="${id}" class="applet-input-control applet-number-input${newRowClass}">
 			<div class="name-value">
-				<div id="${id}-name" class="applet-input-control-name"></div>
-				<input id="${id}-value" class="applet-input-control-value" type="text" enterkeyhint="done">
+				<div class="applet-input-control-name"></div>
+				<input class="applet-input-control-value" type="text" enterkeyhint="done">
 			</div>
 
 			<div class="slider-container">
@@ -259,9 +259,9 @@ function string(id, newRowClass)
 	return /* html */`
 		<div id="${id}-input" data-control-id="${id}" class="applet-input-control applet-string-input${newRowClass}">
 			<div class="name-value">
-				<div id="${id}-name" class="applet-input-control-name"></div>
+				<div class="applet-input-control-name"></div>
 				<div class="applet-input-control-value-container">
-					<textarea id="${id}-value" class="applet-input-control-value" enterkeyhint="done" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+					<textarea class="applet-input-control-value" enterkeyhint="done" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
 					<div class="applet-input-control-value-overlay"></div>
 				</div>
 			</div>
@@ -274,17 +274,24 @@ function boolean(id, newRowClass)
 	return /* html */`
 		<div id="${id}-input" data-control-id="${id}" class="applet-input-control applet-boolean-input${newRowClass}">
 			<div class="name-value">
-				<div id="${id}-name" class="applet-input-control-name"></div>
-				<div id="${id}-value" class="applet-boolean-input-value"><div></div></div>
+				<div class="applet-input-control-name"></div>
+				<div class="applet-boolean-input-value"><div></div></div>
 			</div>
 		</div>
 	`;
 }
 
-function dropdown(id, newRowClass)
+function setelement(id, newRowClass)
 {
 	return /* html */`
-		
+		<div id="${id}-input" data-control-id="${id}" class="applet-input-control applet-setelement-input${newRowClass}">
+			<div class="name-value">
+				<div class="applet-input-control-name"></div>
+				<div class="applet-setelement-input-value-container">
+					<div class="applet-setelement-input-value"></div>
+				</div>
+			</div>
+		</div>
 	`;
 }
 
@@ -293,7 +300,7 @@ function button(id, newRowClass)
 	return /* html */`
 		<div id="${id}-button" data-control-id="${id}" class="applet-input-control applet-button${newRowClass}">
 			<div class="name-value">
-				<div id="${id}-name" class="applet-input-control-name"></div>
+				<div class="applet-input-control-name"></div>
 			</div>
 		</div>
 	`;
