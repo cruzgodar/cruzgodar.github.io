@@ -18,7 +18,7 @@ const contractedContainerMarginBottom = -6;
 const expandedContainerMarginTop = 2;
 const expandedContainerMarginBottom = 0;
 
-const selectionChangeAnimationTime = 100;
+const selectionChangeAnimationTime = 75;
 const bounceAnimationTime = 75;
 const bounceScale = 1.075;
 const scaleUpEasing = "cubic-bezier(0.5, 1, 0.75, 1)";
@@ -122,6 +122,12 @@ export class SetElementInput extends AppletInputControl
 			this.optionsGridElement.classList.add("two-column");
 		}
 
+		
+
+		const containerRect = this.optionsContainerElement.getBoundingClientRect();
+		// Keeps the options wrapping when expanded the same way tey do when contracted.
+		this.optionsContainerElement.style.maxWidth = `${containerRect.width}px`;
+
 
 
 		this.loadInitialValue();
@@ -206,7 +212,7 @@ export class SetElementInput extends AppletInputControl
 		{
 			try {this.#bounceScaleAnimation.cancel();}
 			catch { /* No running animation */ }
-			
+
 			this.optionsContainerElement.style.overflow = "visible";
 
 			const style = getComputedStyle(newOption);
@@ -355,9 +361,9 @@ export class SetElementInput extends AppletInputControl
 		this.optionsContainerElement.style.marginTop = `${expandedContainerMarginTop}px`;
 		this.optionsContainerElement.style.marginBottom = `${expandedContainerMarginBottom}px`;
 
-		const rect = this.optionsGridElement.getBoundingClientRect();
-		this.#optionsGridElementExpandedWidth = rect.width;
-		this.#optionsGridElementExpandedHeight = rect.height;
+		const gridRect = this.optionsGridElement.getBoundingClientRect();
+		this.#optionsGridElementExpandedWidth = gridRect.width;
+		this.#optionsGridElementExpandedHeight = gridRect.height;
 	}
 
 	async onExpand(animationTime)
@@ -444,6 +450,8 @@ export class SetElementInput extends AppletInputControl
 		expandValueElementAnimation.cancel();
 		highlightSelectedOptionAnimation.cancel();
 		showOptionsAnimations.forEach(animation => animation.cancel());
+
+		console.log(highlightSelectedOptionAnimation)
 	}
 
 	resetToContractedState()

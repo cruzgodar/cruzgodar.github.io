@@ -62,7 +62,7 @@ export default function()
 		name: "Palette",
 		value: "nectarine",
 		options: {
-			nectarine: "Nectarine test",
+			nectarine: "Nectarine",
 			desert: "Desert",
 			sakura: "Sakura",
 			parchment: "Parchment",
