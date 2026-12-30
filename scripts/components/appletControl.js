@@ -370,6 +370,8 @@ export class AppletInputControl extends AppletControl
 	onInput;
 	onConfirm;
 
+	attemptingConfirm = false;
+
 	lastPointerType;
 	#lastPointerTime = -Infinity;
 	isExpanded = false;
@@ -438,12 +440,19 @@ export class AppletInputControl extends AppletControl
 			}
 		};
 
-		this.#boundOnKeydown = (e) =>
+		this.#boundOnKeydown = async (e) =>
 		{
 			if (e.key === "Escape" || e.key === "Enter")
 			{
+				if (this.attemptingConfirm)
+				{
+					return;
+				}
+
 				e.preventDefault();
-				this.onConfirm();
+
+				await this.attemptConfirm();
+
 				this.contract();
 			}
 		};
@@ -545,7 +554,7 @@ export class AppletInputControl extends AppletControl
 			// blur the input. To treat that as pressing enter, this listens for the blur,
 			// but only on a touchscreen, and only when what caused the blur was not a
 			// pointer event (i.e. there is enough time since the last event).
-			this.valueElement.addEventListener("blur", () =>
+			this.valueElement.addEventListener("blur", async () =>
 			{
 				if (
 					this.isExpanded
@@ -553,7 +562,8 @@ export class AppletInputControl extends AppletControl
 					&& this.lastPointerType === "touch"
 					&& performance.now() - this.#lastPointerTime > keyboardDismissPointerDelay
 				) {
-					this.onConfirm();
+					await this.attemptConfirm();
+
 					this.contract();
 				}
 			});
@@ -952,7 +962,7 @@ export class AppletInputControl extends AppletControl
 
 		this.valueElement?.blur?.();
 
-		this.beforeContract();
+		await this.beforeContract();
 
 
 
@@ -1106,7 +1116,7 @@ export class AppletInputControl extends AppletControl
 	async onExpand(_animationTime, _nameValueElementDistance) {}
 	afterExpand() {}
 
-	beforeContract() {}
+	async beforeContract() {}
 	resetToContractedState() {}
 	async onContract(_animationTime, _nameValueElementDistance) {}
 	afterContract() {}
@@ -1211,14 +1221,23 @@ export class AppletInputControl extends AppletControl
 				- expandedAppletControlHeight - 8
 		);
 
+		if (this.attemptingConfirm)
+		{
+			this.appletControlElement.style.position = "absolute";
+			this.appletControlElement.style.top = `${naturalTop + window.scrollY}px`;
+			return;
+		}
+
 		// Like position sticky, pin to the viewport only while clamped, and otherwise
 		// scroll with the document. On touchscreens, this is skipped and the control only
 		// ever gets absolute positioning: iOS is really weird with position fixed elements
 		// in general (specifically resizing the browser chrome is super choppy) and if the user
 		// opened the control with touch, it's reasonable to assume they can't scroll the document
 		// without touching the screen, which closes the control anyway.
-		if (clampedTop !== naturalTop && this.lastPointerType !== "touch")
-		{
+		if (
+			clampedTop !== naturalTop
+			&& this.lastPointerType !== "touch"
+		) {
 			this.appletControlElement.style.position = "fixed";
 			this.appletControlElement.style.top = `${clampedTop}px`;
 		}
@@ -1251,5 +1270,16 @@ export class AppletInputControl extends AppletControl
 				});
 			}
 		}, { once: true });
+	}
+
+
+
+	async attemptConfirm()
+	{
+		this.attemptingConfirm = true;
+
+		this.onConfirm();
+
+		this.attemptingConfirm = false;
 	}
 }

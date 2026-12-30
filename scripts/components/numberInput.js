@@ -1,10 +1,13 @@
-import { addHoverEvent } from "../src/hoverEvents.js";
+import { addHoverEvent, addHoverEventWithScale } from "../src/hoverEvents.js";
 import { addStyle, addTemporaryListener } from "../src/main.js";
 import { setPersistedState } from "../src/navigation.js";
-import { animate, clamp } from "../src/utils.js";
+import { siteSettings } from "../src/settings.js";
+import { animate, clamp, viewTransition } from "../src/utils.js";
 import { AppletInputControl, appletControlEasing } from "./appletControl.js";
 
 const thumbWidth = 24;
+let uncapInputs = false;
+let uncapModalContainer = false;
 
 export class Slider
 {
@@ -203,7 +206,7 @@ export class Slider
 			? Math.round(this.value)
 			: this.value;
 
-		const left = this.#maxThumbLeft * this.#proportion;
+		const left = this.#maxThumbLeft * clamp(this.#proportion, 0, 1);
 		this.thumbElement.style.left = `${left}px`;
 
 		if (this.#proportion !== lastProportion)
@@ -368,6 +371,8 @@ export class NumberInput extends AppletInputControl
 {
 	slider;
 
+	#attemptedOutOfBoundsValue = undefined;
+
 	#sliderPadding;
 	#expandedSliderWidth;
 	#nameValueElementDistance;
@@ -457,9 +462,9 @@ export class NumberInput extends AppletInputControl
 		});
 	}
 
-	onReleaseSlider()
+	async onReleaseSlider()
 	{
-		this.onConfirm();
+		await this.attemptConfirm();
 	}
 
 	updateValueElement()
@@ -531,8 +536,10 @@ export class NumberInput extends AppletInputControl
 	{
 		this.setValueElementFontSize();
 
+		this.#attemptedOutOfBoundsValue = parseFloat(this.valueElement.value || this.defaultValue);
+
 		this.setValue({
-			value: parseFloat(this.valueElement.value || this.defaultValue),
+			value: this.#attemptedOutOfBoundsValue,
 			callOnInput: true,
 			updateValueElement: false,
 		});
@@ -553,7 +560,10 @@ export class NumberInput extends AppletInputControl
 			this.value = this.defaultValue;
 		}
 
-		this.value = clamp(this.value, this.slider.min, this.slider.max);
+		if (!uncapInputs)
+		{
+			this.value = clamp(this.value, this.slider.min, this.slider.max);
+		}
 
 		if (updateSlider)
 		{
@@ -658,7 +668,7 @@ export class NumberInput extends AppletInputControl
 		});
 	}
 
-	beforeContract()
+	async beforeContract()
 	{
 		this.#expandedSliderWidth = this.slider.containerElement.getBoundingClientRect().width;
 		
@@ -763,5 +773,171 @@ export class NumberInput extends AppletInputControl
 		this.slider.containerElement.style.setProperty("--slider-padding", this.#sliderPadding);
 
 		this.slider.onResize();
+
+
+
+		if (uncapModalContainer)
+		{
+			const rect = this.appletControlParentElement.element.getBoundingClientRect();
+
+			uncapModalContainer.style.top = `${window.scrollY + rect.top}px`;
+			uncapModalContainer.style.left = `${rect.left}px`;
+			uncapModalContainer.style.width = `${rect.width}px`;
+			uncapModalContainer.style.height = `${rect.height}px`;
+		}
+	}
+
+	async attemptConfirm()
+	{
+		this.attemptingConfirm = true;
+
+		if (this.#attemptedOutOfBoundsValue !== this.value)
+		{
+			await this.showUncapModal();
+
+			if (uncapInputs)
+			{
+				this.setValue({
+					value: this.#attemptedOutOfBoundsValue,
+					callOnInput: true,
+					updateValueElement: true,
+				});
+			}
+		}
+
+		this.onConfirm();
+
+		this.attemptingConfirm = false;
+	}
+
+	async showUncapModal()
+	{
+		let resolve;
+		const promise = new Promise(r => resolve = r);
+
+		if (uncapModalContainer)
+		{
+			return Promise.resolve();
+		}
+
+		uncapModalContainer = document.createElement("div");
+		uncapModalContainer.classList.add("uncap-modal-container");
+
+		const rect = this.appletControlParentElement.element.getBoundingClientRect();
+
+		uncapModalContainer.style.top = `${window.scrollY + rect.top}px`;
+		uncapModalContainer.style.left = `${rect.left}px`;
+		uncapModalContainer.style.width = `${rect.width}px`;
+		uncapModalContainer.style.height = `${rect.height}px`;
+
+		document.body.appendChild(uncapModalContainer);
+
+		uncapModalContainer.innerHTML = /* html */`
+			<div class="uncap-modal">
+				<p class="body-text" style="margin-top: -6px; width: calc(100% - 32px); padding-top: 14px; padding-bottom: 4px">That value is outside the slider range; it may take a long time to compute, cause substantial lag, or crash the tab or entire browser. Do you want to disable all slider caps until the next time you reload the page?</p>
+
+				<div class="applet-controls">
+					<div class="applet-input-control applet-button"><div class="name-value"><div class="applet-input-control-name">Cancel</div></div></div>
+
+					<div class="applet-input-control applet-button"><div class="name-value"><div class="applet-input-control-name">Disable Caps</div></div></div>
+				</div>
+			</div>
+		`;
+
+		uncapModalContainer.scrollIntoView();
+
+		if (siteSettings.reduceMotion)
+		{
+			uncapModalContainer.style.opacity = 0;
+
+			await viewTransition(() =>
+			{
+				uncapModalContainer.style.opacity = 1;
+			}, 250);
+		}
+
+		else
+		{
+			const animation = uncapModalContainer.animate([
+				{ opacity: 0, scale: 0.95 },
+				{ opacity: 1, scale: 1 }
+			], { duration: 125, easing: appletControlEasing, fill: "forwards" });
+
+			await animation.finished;
+
+			animation.cancel();
+		}
+
+		const buttons = uncapModalContainer.querySelectorAll(".applet-button");
+		const cancelButton = buttons[0];
+		const confirmButton = buttons[1];
+
+		addHoverEventWithScale({
+			element: cancelButton,
+			scale: 1.05,
+			addBounceOnTouch: () => true,
+		});
+
+		addHoverEventWithScale({
+			element: confirmButton,
+			scale: 1.05,
+			addBounceOnTouch: () => true,
+		});
+
+		const boundOnKeyDown = async (e) =>
+		{
+			if (e.key === "Escape")
+			{
+				closeModal();
+			}
+			
+			else if (e.key === "Enter")
+			{
+				uncapInputs = true;
+				closeModal();
+			}
+		};
+
+		async function closeModal()
+		{
+			if (siteSettings.reduceMotion)
+			{
+				await viewTransition(() =>
+				{
+					uncapModalContainer.style.opacity = 0;
+				}, 250);
+			}
+
+			else
+			{
+				const animation = uncapModalContainer.animate([
+					{ opacity: 1, scale: 1 },
+					{ opacity: 0, scale: 0.95 },
+				], { duration: 125, easing: appletControlEasing, fill: "forwards" });
+
+				await animation.finished;
+
+				animation.cancel();
+			}
+
+			uncapModalContainer.remove();
+
+			uncapModalContainer = undefined;
+
+			document.documentElement.removeEventListener("keydown", boundOnKeyDown);
+
+			resolve();
+		}
+
+		cancelButton.addEventListener("click", closeModal);
+		confirmButton.addEventListener("click", () =>
+		{
+			uncapInputs = true;
+			closeModal();
+		});
+
+		document.documentElement.addEventListener("keydown", boundOnKeyDown);
+
+		return promise;
 	}
 }
