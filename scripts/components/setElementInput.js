@@ -32,7 +32,8 @@ export class SetElementInput extends AppletInputControl
 
 	#optionsGridElementContractedWidth;
 	#optionsGridElementContractedHeight;
-	#optionsGridElementContractedTransform;
+	#optionsGridElementContractedLeft;
+	#optionsGridElementContractedTop;
 	#optionsGridElementExpandedWidth;
 	#optionsGridElementExpandedHeight;
 
@@ -156,12 +157,18 @@ export class SetElementInput extends AppletInputControl
 		Object.assign(this.optionsGridElement.style, {
 			width: `${width}px`,
 			height: `${height}px`,
-			transform: `translate(${left}px, ${top}px)`
+			// These are left and top rather than a transform because the width is animated
+			// alongside them, and the two need to cancel out exactly to keep the option in place.
+			// Safari runs transform animations on the compositor but width ones on the main thread,
+			// so they drift out of sync and the option wiggles.
+			left: `${left}px`,
+			top: `${top}px`,
 		});
 
 		this.#optionsGridElementContractedWidth = width;
 		this.#optionsGridElementContractedHeight = height;
-		this.#optionsGridElementContractedTransform = `translate(${left}px, ${top}px)`;
+		this.#optionsGridElementContractedLeft = left;
+		this.#optionsGridElementContractedTop = top;
 
 		// Necessary because resetToExpandedState sets these to their expanded values.
 		this.optionsContainerElement.style.marginTop = `${contractedContainerMarginTop}px`;
@@ -340,7 +347,8 @@ export class SetElementInput extends AppletInputControl
 		Object.assign(this.optionsGridElement.style, {
 			height: "auto",
 			width: "auto",
-			transform: "none"
+			left: "0",
+			top: "0",
 		});
 
 		this.appletControlElement.style.width = "fit-content";
@@ -380,12 +388,14 @@ export class SetElementInput extends AppletInputControl
 			{
 				width: `${this.#optionsGridElementContractedWidth}px`,
 				height: `${this.#optionsGridElementContractedHeight}px`,
-				transform: this.#optionsGridElementContractedTransform,
+				left: `${this.#optionsGridElementContractedLeft}px`,
+				top: `${this.#optionsGridElementContractedTop}px`,
 			},
 			{
 				width: `${this.#optionsGridElementExpandedWidth}px`,
 				height: `${this.#optionsGridElementExpandedHeight}px`,
-				transform: "none",
+				left: "0",
+				top: "0",
 			},
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
@@ -463,12 +473,14 @@ export class SetElementInput extends AppletInputControl
 			{
 				width: `${this.#optionsGridElementExpandedWidth}px`,
 				height: `${this.#optionsGridElementExpandedHeight}px`,
-				transform: "none"
+				left: "0",
+				top: "0",
 			},
 			{
 				width: `${this.#optionsGridElementContractedWidth}px`,
 				height: `${this.#optionsGridElementContractedHeight}px`,
-				transform: this.#optionsGridElementContractedTransform
+				left: `${this.#optionsGridElementContractedLeft}px`,
+				top: `${this.#optionsGridElementContractedTop}px`,
 			},
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 

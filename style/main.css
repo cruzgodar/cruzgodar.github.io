@@ -1404,6 +1404,7 @@ body:has(#banner)
 
 .applet-setelement-input-value
 {
+	position: relative;
 	display: grid;
 	grid-template-columns: repeat(1, 1fr);
 
