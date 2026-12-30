@@ -334,9 +334,9 @@ export class Slider
 
 
 	setBounds({
-		min = this.min,
-		max = this.max,
-		callOnInput = false
+		_min = this.min,
+		_max = this.max,
+		_callOnInput = false
 	}) {
 		// if (min > max)
 		// {

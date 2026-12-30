@@ -19,7 +19,7 @@ const expandedContainerMarginTop = 2;
 const expandedContainerMarginBottom = 0;
 
 const selectionChangeAnimationTime = 75;
-const bounceAnimationTime = 75;
+const bounceAnimationTime = 100;
 const bounceScale = 1.075;
 const scaleUpEasing = "cubic-bezier(0.5, 1, 0.75, 1)";
 const scaleDownEasing = "cubic-bezier(0.25, 0, 0.5, 0)";

@@ -624,7 +624,12 @@ export class AppletInputControl extends AppletControl
 			return;
 		}
 
-		this.valueElement.focus({ preventScroll });
+		this.valueElement.focus({ preventScroll: true });
+
+		if (!preventScroll)
+		{
+			this.#scrollAboveKeyboard();
+		}
 
 		if (this.selectEntireValueOnFocus)
 		{
@@ -1202,7 +1207,8 @@ export class AppletInputControl extends AppletControl
 		const clampedTop = clamp(
 			adjustedTop,
 			headerHeight + 8,
-			window.innerHeight - expandedAppletControlHeight - 8
+			window.innerHeight + (window.visualViewport?.offsetTop ?? 0)
+				- expandedAppletControlHeight - 8
 		);
 
 		// Like position sticky, pin to the viewport only while clamped, and otherwise
@@ -1222,5 +1228,28 @@ export class AppletInputControl extends AppletControl
 			this.appletControlElement.style.position = "absolute";
 			this.appletControlElement.style.top = `${clampedTop + window.scrollY}px`;
 		}
+	}
+
+	#scrollAboveKeyboard()
+	{
+		// The keyboard only shrinks the visual viewport, and only once it opens.
+		window.visualViewport?.addEventListener("resize", () =>
+		{
+			if (document.activeElement !== this.valueElement)
+			{
+				return;
+			}
+
+			const { bottom } = this.appletControlElement.getBoundingClientRect();
+			const overlap = bottom + 8 - window.visualViewport.height;
+
+			if (overlap > 0)
+			{
+				window.scrollBy({
+					top: overlap,
+					behavior: "smooth"
+				});
+			}
+		}, { once: true });
 	}
 }
