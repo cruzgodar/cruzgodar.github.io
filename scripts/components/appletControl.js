@@ -26,6 +26,10 @@ const expandedCoveringControlHeightAdd = 12;
 
 const expandAnimationTime = 170;
 
+// If the value element blurs within this many milliseconds of a pointer event, then
+// the blur came from touching the page and not from dismissing the keyboard.
+const keyboardDismissPointerDelay = 250;
+
 const expandedControlBoxShadow = "0px 0px 12px 2px rgba(0, 0, 0, 0.25)";
 
 export const valueElementBoxShadow = "0px 0px 4px 0px inset rgba(0, 0, 0, calc(1 - var(--theme)))";
@@ -367,6 +371,7 @@ export class AppletInputControl extends AppletControl
 	onConfirm;
 
 	lastPointerType;
+	#lastPointerTime = -Infinity;
 	isExpanded = false;
 	#isAnimating = false;
 	#lastPlaceholderHeight;
@@ -524,6 +529,32 @@ export class AppletInputControl extends AppletControl
 				if (!this.isExpanded)
 				{
 					this.valueElement.blur();
+				}
+			});
+
+			for (const event of ["pointerdown", "pointerup"])
+			{
+				addTemporaryListener({
+					object: document.documentElement,
+					event,
+					callback: () => this.#lastPointerTime = performance.now()
+				});
+			}
+
+			// The numeric keyboards on iOS don't have a done key, only a button to
+			// blur the input. To treat that as pressing enter, this listens for the blur,
+			// but only on a touchscreen, and only when what caused the blur was not a
+			// pointer event (i.e. there is enough time since the last event).
+			this.valueElement.addEventListener("blur", () =>
+			{
+				if (
+					this.isExpanded
+					&& !this.#isAnimating
+					&& this.lastPointerType === "touch"
+					&& performance.now() - this.#lastPointerTime > keyboardDismissPointerDelay
+				) {
+					this.onConfirm();
+					this.contract();
 				}
 			});
 		}
