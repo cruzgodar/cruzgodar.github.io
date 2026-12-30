@@ -450,8 +450,6 @@ export class SetElementInput extends AppletInputControl
 		expandValueElementAnimation.cancel();
 		highlightSelectedOptionAnimation.cancel();
 		showOptionsAnimations.forEach(animation => animation.cancel());
-
-		console.log(highlightSelectedOptionAnimation)
 	}
 
 	resetToContractedState()
@@ -535,10 +533,12 @@ export class SetElementInput extends AppletInputControl
 			...(hideOptionsAnimations.map(animation => animation.finished))
 		]);
 
+		this.optionElements[this.value].style.border = borderOff;
+
 		scaleAppletControlElementAniamtion.cancel();
 		contractContainerElementAnimation.cancel();
 		contractValueElementAnimation.cancel();
-		unhighlightSelectedOptionAnimation.finished,
+		unhighlightSelectedOptionAnimation.cancel();
 		hideOptionsAnimations.map(animation => animation.cancel());
 	}
 
