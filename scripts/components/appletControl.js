@@ -962,7 +962,7 @@ export class AppletInputControl extends AppletControl
 
 		this.valueElement?.blur?.();
 
-		await this.beforeContract();
+		this.beforeContract();
 
 
 
@@ -1116,7 +1116,7 @@ export class AppletInputControl extends AppletControl
 	async onExpand(_animationTime, _nameValueElementDistance) {}
 	afterExpand() {}
 
-	async beforeContract() {}
+	beforeContract() {}
 	resetToContractedState() {}
 	async onContract(_animationTime, _nameValueElementDistance) {}
 	afterContract() {}

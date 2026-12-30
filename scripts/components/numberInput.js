@@ -456,6 +456,8 @@ export class NumberInput extends AppletInputControl
 
 	onDragSlider()
 	{
+		this.#attemptedOutOfBoundsValue = this.slider.value;
+
 		this.setValue({
 			value: this.slider.value,
 			updateSlider: false
@@ -668,7 +670,7 @@ export class NumberInput extends AppletInputControl
 		});
 	}
 
-	async beforeContract()
+	beforeContract()
 	{
 		this.#expandedSliderWidth = this.slider.containerElement.getBoundingClientRect().width;
 		

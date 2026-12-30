@@ -60,10 +60,10 @@ export default function()
 	const palettesDropdown = new SetElementInput({
 		element: $("#palette-input"),
 		name: "Palette",
-		value: "nectarine",
+		value: "desert",
 		options: {
-			nectarine: "Nectarine",
 			desert: "Desert",
+			nectarine: "Nectarine",
 			sakura: "Sakura",
 			parchment: "Parchment",
 			ivory: "Ivory",
@@ -91,20 +91,20 @@ export default function()
 			numGrains: centerGrainsInput.value,
 			floodGrains: surroundingGrainsInput.value,
 			computationsPerFrame: computationSpeedInput.value,
-			palette: palettes[palettesDropdown.value || "nectarine"]
+			palette: palettes[palettesDropdown.value]
 		});
 	}
 
 	function setPalette()
 	{
-		applet.setPalette(palettes[palettesDropdown.value || "nectarine"]);
+		applet.setPalette(palettes[palettesDropdown.value]);
 	}
 
 	applet.run({
 		resolution: 50,
 		numGrains: 2048,
 		computationsPerFrame: 100,
-		palette: palettes[palettesDropdown.value || "nectarine"]
+		palette: palettes[palettesDropdown.value]
 	});
 
 	function onSliderInput()
