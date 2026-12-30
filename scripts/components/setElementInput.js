@@ -7,7 +7,7 @@ import {
 	AppletInputControl,
 } from "./appletControl.js";
 
-const maxSingleColumnOptions = 7;
+const maxSingleColumnOptions = 9;
 
 const borderOff = "2px solid transparent";
 const borderOn = "2px solid var(--normal-contrast)";
@@ -35,7 +35,6 @@ export class SetElementInput extends AppletInputControl
 	#optionsGridElementContractedTransform;
 	#optionsGridElementExpandedWidth;
 	#optionsGridElementExpandedHeight;
-	#optionsGridElementExpandedScale = 1;
 
 	#bounceScaleAnimation;
 
@@ -301,18 +300,6 @@ export class SetElementInput extends AppletInputControl
 				: -Infinity
 		);
 
-		const availableWidth = maxRight - minLeft;
-
-		if (targetExpandedWidth > availableWidth)
-		{
-			this.#optionsGridElementExpandedScale = targetExpandedWidth / availableWidth;
-
-			return [
-				minLeft,
-				maxRight - minLeft,
-			];
-		}
-
 		// Start by expanding halfway to the right.
 		let expandedRight = Math.min(
 			contractedLeft + contractedWidth / 2 + targetExpandedWidth / 2,
@@ -378,15 +365,6 @@ export class SetElementInput extends AppletInputControl
 		// could measure the width correctly.
 		this.appletControlElement.style.width = "auto";
 
-		const scaleAppletControlElementAniamtion = this.appletControlElement.animate([
-			{
-				scale: 1,
-			},
-			{
-				scale: this.#optionsGridElementExpandedScale,
-			},
-		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
-
 		const expandContainerElementAnimation = this.optionsContainerElement.animate([
 			{
 				marginTop: `${contractedContainerMarginTop}px`,
@@ -435,7 +413,6 @@ export class SetElementInput extends AppletInputControl
 		const showOptionsAnimations = await Promise.all(showOptionsAnimationsPromises);
 
 		await Promise.all([
-			scaleAppletControlElementAniamtion.finished,
 			expandContainerElementAnimation.finished,
 			expandValueElementAnimation.finished,
 			highlightSelectedOptionAnimation.finished,
@@ -445,7 +422,6 @@ export class SetElementInput extends AppletInputControl
 		nonSelectedOptions.forEach(option => option.style.opacity = 1);
 		this.optionElements[this.value].style.border = borderOn;
 
-		scaleAppletControlElementAniamtion.cancel();
 		expandContainerElementAnimation.cancel();
 		expandValueElementAnimation.cancel();
 		highlightSelectedOptionAnimation.cancel();
@@ -471,15 +447,6 @@ export class SetElementInput extends AppletInputControl
 				setPersistedState({ [this.id]: undefined });
 			}
 		}
-
-		const scaleAppletControlElementAniamtion = this.appletControlElement.animate([
-			{
-				scale: this.#optionsGridElementExpandedScale,
-			},
-			{
-				scale: 1,
-			},
-		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
 		const contractContainerElementAnimation = this.optionsContainerElement.animate([
 			{
@@ -526,7 +493,6 @@ export class SetElementInput extends AppletInputControl
 			});
 
 		await Promise.all([
-			scaleAppletControlElementAniamtion.finished,
 			contractContainerElementAnimation.finished,
 			contractValueElementAnimation.finished,
 			unhighlightSelectedOptionAnimation.finished,
@@ -535,7 +501,6 @@ export class SetElementInput extends AppletInputControl
 
 		this.optionElements[this.value].style.border = borderOff;
 
-		scaleAppletControlElementAniamtion.cancel();
 		contractContainerElementAnimation.cancel();
 		contractValueElementAnimation.cancel();
 		unhighlightSelectedOptionAnimation.cancel();

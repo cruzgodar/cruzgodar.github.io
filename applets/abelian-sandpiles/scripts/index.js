@@ -66,7 +66,7 @@ export default function()
 			desert: "Desert",
 			sakura: "Sakura",
 			parchment: "Parchment",
-			ivory: "Ivory"
+			ivory: "Ivory",
 		},
 		contractOnConfirm: false,
 		onConfirm: setPalette
