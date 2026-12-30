@@ -37,6 +37,8 @@ export class SetElementInput extends AppletInputControl
 	#optionsGridElementExpandedHeight;
 	#optionsGridElementExpandedScale = 1;
 
+	#bounceScaleAnimation;
+
 	optionElements;
 
 	justifyContent = "center";
@@ -159,6 +161,8 @@ export class SetElementInput extends AppletInputControl
 		// Necessary because resetToExpandedState sets these to their expanded values.
 		this.optionsContainerElement.style.marginTop = `${contractedContainerMarginTop}px`;
 		this.optionsContainerElement.style.marginBottom = `${contractedContainerMarginBottom}px`;
+
+		this.appletControlElement.style.width = "auto";
 	}
 
 
@@ -197,41 +201,38 @@ export class SetElementInput extends AppletInputControl
 		const oldOption = this.optionElements[oldValue];
 		const newOption = this.optionElements[newValue];
 
+		// Clicking on the same element just makes it bounce.
 		if (oldValue === newValue)
 		{
-			// Clicking on the same element just makes it bounce.
+			try {this.#bounceScaleAnimation.cancel();}
+			catch { /* No running animation */ }
+			
 			this.optionsContainerElement.style.overflow = "visible";
 
 			const style = getComputedStyle(newOption);
 			const currentScale = style.scale;
 
-			let bounceScaleAnimation = newOption.animate([
+			this.#bounceScaleAnimation = newOption.animate([
 				{ scale: currentScale },
 				{ scale: bounceScale },
 			], { duration: bounceAnimationTime, easing: scaleUpEasing, fill: "forwards" });
 
-			try { await bounceScaleAnimation.finished; }
-			catch
-			{
-				this.optionsContainerElement.style.overflow = "hidden";
-				return;
-			}
+			try { await this.#bounceScaleAnimation.finished; }
+			catch { return; }
 
-			bounceScaleAnimation.cancel();
-			bounceScaleAnimation = newOption.animate([
+			this.#bounceScaleAnimation.cancel();
+			this.#bounceScaleAnimation = newOption.animate([
 				{ scale: bounceScale },
 				{ scale: 1 },
 			], { duration: bounceAnimationTime, easing: scaleDownEasing, fill: "forwards" });
 
-			try { await bounceScaleAnimation.finished; }
-			catch
-			{
-				this.optionsContainerElement.style.overflow = "hidden";
-				return;
-			}
+			try { await this.#bounceScaleAnimation.finished; }
+			catch { return; }
 			
+			// We do this here only and not in the catches. Doing it there makes double clicks
+			// make the second animation clip, and the final animation will reach here regardless.
 			this.optionsContainerElement.style.overflow = "hidden";
-			bounceScaleAnimation.cancel();
+			this.#bounceScaleAnimation.cancel();
 			return;
 		}
 
@@ -278,6 +279,7 @@ export class SetElementInput extends AppletInputControl
 			: undefined;
 
 		this.resetToExpandedState();
+		
 		const rect = this.appletControlElement.getBoundingClientRect();
 
 		const targetExpandedWidth = rect.width;
@@ -348,6 +350,8 @@ export class SetElementInput extends AppletInputControl
 			transform: "none"
 		});
 
+		this.appletControlElement.style.width = "fit-content";
+
 		this.optionsContainerElement.style.marginTop = `${expandedContainerMarginTop}px`;
 		this.optionsContainerElement.style.marginBottom = `${expandedContainerMarginBottom}px`;
 
@@ -363,6 +367,10 @@ export class SetElementInput extends AppletInputControl
 			.map(data => data[1]);
 		
 		nonSelectedOptions.forEach(option => option.style.opacity = 0);
+
+		// Reset here because it needed to stay after resetToExpandedState so the parent class
+		// could measure the width correctly.
+		this.appletControlElement.style.width = "auto";
 
 		const scaleAppletControlElementAniamtion = this.appletControlElement.animate([
 			{

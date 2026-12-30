@@ -1428,7 +1428,7 @@ body:has(#banner)
 	padding-right: 6px;
 
 	/* Concentricity demands it. */
-	border-radius: 7px;
+	border-radius: 5px;
 	border: 2px solid transparent;
 }
 
