@@ -24,7 +24,7 @@ const expandedCoveringControlHeightAdd = 12;
 
 
 
-const expandAnimationTime = 170;
+const expandAnimationTime = 1700;
 
 const expandedControlBoxShadow = "0px 0px 12px 2px rgba(0, 0, 0, 0.25)";
 
@@ -660,15 +660,19 @@ export class AppletInputControl extends AppletControl
 
 		// This keeps non-string controls from perfectly covering others when they expand.
 		// The extra checks are because we don't care about covering the placeholder.
+		// The weird tolerances are because otherwise the new width triggers the check on the next
+		// resize event so the width flickers.
 		if (expandedRight - expandedLeft >= contractedWidth * 1.5)
 		{
-			if (expandedLeft !== contractedLeft)
+			if (Math.abs(expandedLeft - contractedLeft) > expandedCoveringControlWidthSubtract)
 			{
 				expandedLeft += expandedCoveringControlWidthSubtract / 2;
 			}
 
-			if (expandedRight !== contractedLeft + contractedWidth)
-			{
+			if (
+				Math.abs(expandedRight - (contractedLeft + contractedWidth))
+					> expandedCoveringControlWidthSubtract
+			) {
 				expandedRight -= expandedCoveringControlWidthSubtract / 2;
 			}
 		}
@@ -722,8 +726,6 @@ export class AppletInputControl extends AppletControl
 		this.#lastPlaceholderHeight = appletControlRect.height;
 		placeholder.style.maxWidth = computed.maxWidth;
 		placeholder.style.borderRadius = "10px";
-		placeholder.style.boxShadow =
-			"0 0 calc(var(--theme) * 2px + 8px) calc(var(--theme) * 3px) inset #000";
 		placeholder.style.opacity = 1;
 		
 		if (this.appletControlElement.classList.contains("applet-string-input"))
@@ -1105,15 +1107,31 @@ export class AppletInputControl extends AppletControl
 
 
 		// The height of the placeholder can change due to other elements' height changing,
-		// so we need to recalculate it. However, setting the height to auto can make it
-		// zero if it's the only thing on its row.
+		// so we need to recalculate it. However, there are multiple problems:
+		// first, setting the height to auto can make it zero if it's the only thing on its row.
+		// Second, if there is something else on the row, then setting the height to auto
+		// can shrink them, because this element was the only thing keeping the
+		// height where it was.
+		const previousSibling = placeholder.previousElementSibling;
+		// The next sibling is the expanded element.
+		const nextSibling = placeholder.nextElementSibling.nextElementSibling;
+
+		const previousSiblingHeight = previousSibling.getBoundingClientRect().height;
+		const nextSiblingHeight = nextSibling.getBoundingClientRect().height;
+
 		placeholder.style.height = "auto";
 
 		const rect2 = placeholder.getBoundingClientRect();
 		let placeholderHeight = rect2.height;
 
-		if (placeholderHeight === 0)
-		{
+		const newPreviousSiblingHeight = previousSibling.getBoundingClientRect().height;
+		const newNextSiblingHeight = nextSibling.getBoundingClientRect().height;
+
+		if (
+			placeholderHeight === 0
+			|| newPreviousSiblingHeight !== previousSiblingHeight
+			|| newNextSiblingHeight !== nextSiblingHeight
+		) {
 			placeholder.style.height = `${this.#lastPlaceholderHeight}px`;
 			placeholderHeight = this.#lastPlaceholderHeight;
 		}

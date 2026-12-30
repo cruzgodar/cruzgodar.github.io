@@ -9,6 +9,9 @@ import {
 
 const maxSingleColumnOptions = 7;
 
+const borderOff = "2px solid transparent";
+const borderOn = "2px solid var(--normal-contrast)";
+
 export class SetElementInput extends AppletInputControl
 {
 	options;
@@ -30,7 +33,6 @@ export class SetElementInput extends AppletInputControl
 	contractOnConfirm;
 
 	overlayElement;
-	#openHeight;
 
 	expandedValueElementMarginTop = 8;
 	expandedAppletControlPaddingTop = 2;
@@ -80,11 +82,6 @@ export class SetElementInput extends AppletInputControl
 
 			option.textContent = name;
 
-			if (id === this.value)
-			{
-				option.classList.add("selected");
-			}
-
 			this.optionsGridElement.appendChild(option);
 			this.optionElements[id] = option;
 
@@ -128,6 +125,7 @@ export class SetElementInput extends AppletInputControl
 		const optionElement = this.optionElements[this.value];
 
 		const style = getComputedStyle(optionElement);
+
 		const padding = {
 			top: parseFloat(style.paddingTop),
 			bottom: parseFloat(style.paddingBottom),
@@ -139,11 +137,11 @@ export class SetElementInput extends AppletInputControl
 
 		const gridRect = this.optionsGridElement.getBoundingClientRect();
 		
-		const left = gridRect.left - optionRect.left - padding.left;
-		const top = gridRect.top - optionRect.top - padding.top;
+		const left = gridRect.left - optionRect.left;
+		const top = gridRect.top - optionRect.top;
 
-		const width = optionRect.width - padding.left - padding.right;
-		const height = optionRect.height - padding.top - padding.bottom;
+		const width = optionRect.width;
+		const height = optionRect.height;
 
 		Object.assign(this.optionsGridElement.style, {
 			width: `${width}px`,
@@ -272,28 +270,42 @@ export class SetElementInput extends AppletInputControl
 		
 		nonSelectedOptions.forEach(option => option.style.opacity = 0);
 
+		const scaleAppletControlElementAniamtion = this.appletControlElement.animate([
+			{
+				scale: 1,
+			},
+			{
+				scale: this.#optionsGridElementExpandedScale,
+			},
+		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
+
 		const expandValueElementAnimation = this.optionsGridElement.animate([
 			{
 				width: `${this.#optionsGridElementContractedWidth}px`,
 				height: `${this.#optionsGridElementContractedHeight}px`,
-				transform: this.#optionsGridElementContractedTransform
+				transform: this.#optionsGridElementContractedTransform,
 			},
 			{
 				width: `${this.#optionsGridElementExpandedWidth}px`,
 				height: `${this.#optionsGridElementExpandedHeight}px`,
-				transform: "none"
+				transform: "none",
 			},
+		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
+
+		const highlightSelectedOptionAnimation = this.optionElements[this.value].animate([
+			{ border: borderOff },
+			{ border: borderOn },
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
 		// These get delayed on their starting, so the syntax is a bit more complicated.
 		const showOptionsAnimationsPromises = nonSelectedOptions.map(option =>
 		{
-			return sleep(animationTime * 0).then(() =>
+			return sleep(animationTime * 0.25).then(() =>
 			{
 				return option.animate(
 					[{ opacity: 0 }, { opacity: 1 }],
 					{
-						duration: animationTime,
+						duration: animationTime * 0.75,
 						easing: appletControlEasing,
 						fill: "forwards"
 					}
@@ -304,13 +316,18 @@ export class SetElementInput extends AppletInputControl
 		const showOptionsAnimations = await Promise.all(showOptionsAnimationsPromises);
 
 		await Promise.all([
+			scaleAppletControlElementAniamtion.finished,
 			expandValueElementAnimation.finished,
+			highlightSelectedOptionAnimation.finished,
 			...(showOptionsAnimations.map(animation => animation.finished))
 		]);
 
 		nonSelectedOptions.forEach(option => option.style.opacity = 1);
+		this.optionElements[this.value].style.border = borderOn;
 
+		scaleAppletControlElementAniamtion.cancel();
 		expandValueElementAnimation.cancel();
+		highlightSelectedOptionAnimation.cancel();
 		showOptionsAnimations.forEach(animation => animation.cancel());
 	}
 
@@ -342,6 +359,15 @@ export class SetElementInput extends AppletInputControl
 			}
 		}
 
+		const scaleAppletControlElementAniamtion = this.appletControlElement.animate([
+			{
+				scale: this.#optionsGridElementExpandedScale,
+			},
+			{
+				scale: 1,
+			},
+		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
+
 		const contractValueElementAnimation = this.optionsGridElement.animate([
 			{
 				width: `${this.#optionsGridElementExpandedWidth}px`,
@@ -353,6 +379,11 @@ export class SetElementInput extends AppletInputControl
 				height: `${this.#optionsGridElementContractedHeight}px`,
 				transform: this.#optionsGridElementContractedTransform
 			},
+		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
+
+		const unhighlightSelectedOptionAnimation = this.optionElements[this.value].animate([
+			{ border: borderOn },
+			{ border: borderOff },
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
 		const hideOptionsAnimations = Object.entries(this.optionElements)
@@ -371,11 +402,15 @@ export class SetElementInput extends AppletInputControl
 			});
 
 		await Promise.all([
+			scaleAppletControlElementAniamtion.finished,
 			contractValueElementAnimation.finished,
+			unhighlightSelectedOptionAnimation.finished,
 			...(hideOptionsAnimations.map(animation => animation.finished))
 		]);
 
+		scaleAppletControlElementAniamtion.cancel();
 		contractValueElementAnimation.cancel();
+		unhighlightSelectedOptionAnimation.finished,
 		hideOptionsAnimations.map(animation => animation.cancel());
 	}
 

@@ -1397,7 +1397,9 @@ body:has(#banner)
 .applet-setelement-input-value-container
 {
 	overflow: hidden;
-	margin-top: 2px;
+	/* Keeps the total height correct relative to other controls. */
+	margin-top: -4px;
+	margin-bottom: -6px;
 }
 
 .applet-setelement-input-value
@@ -1418,13 +1420,15 @@ body:has(#banner)
 {
 	width: fit-content;
 	text-align: center;
-	padding: 6px;
-	border-radius: 8px;
-}
+	margin: 1px;
+	
+	padding-top: 4px;
+	padding-bottom: 4px;
+	padding-left: 6px;
+	padding-right: 6px;
 
-.applet-setelement-input-value > *.selected
-{
-	outline: 2px var(--normal-contrast);
+	border-radius: 6px;
+	border: 2px solid transparent;
 }
 
 .applet-setelement-input.expanded .applet-setelement-input-value > *.hover
@@ -1433,7 +1437,7 @@ body:has(#banner)
 	
 	background: var(--neutral-hover);
 
-	outline: 2px var(--contrast-border-color);
+	border: 2px solid var(--contrast-border-color);
 }
 
 .applet-setelement-input-value > *
