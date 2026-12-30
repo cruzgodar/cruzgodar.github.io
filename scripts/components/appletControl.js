@@ -1119,6 +1119,12 @@ export class AppletInputControl extends AppletControl
 		const previousSiblingHeight = previousSibling?.getBoundingClientRect?.()?.height;
 		const nextSiblingHeight = nextSibling?.getBoundingClientRect?.()?.height;
 
+		// Collapsing the placeholder can briefly make the page shorter, and if it's scrolled to
+		// the bottom, measuring it in that state makes the browser clamp the scroll position
+		// and never restore it. Holding the body's height prevents that.
+		const originalBodyMinHeight = document.body.style.minHeight;
+		document.body.style.minHeight = `${document.body.getBoundingClientRect().height}px`;
+
 		placeholder.style.height = "auto";
 
 		const rect2 = placeholder.getBoundingClientRect();
@@ -1135,6 +1141,8 @@ export class AppletInputControl extends AppletControl
 			placeholder.style.height = `${this.#lastPlaceholderHeight}px`;
 			placeholderHeight = this.#lastPlaceholderHeight;
 		}
+
+		document.body.style.minHeight = originalBodyMinHeight;
 
 		const rect3 = placeholder.getBoundingClientRect();
 		this.#lastPlaceholderHeight = rect3.height;
