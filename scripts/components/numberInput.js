@@ -42,6 +42,7 @@ export class Slider
 	#requestedProportion;
 	#thumbAnimationTime = 130;
 	#currentlyAnimatingThumb = false;
+	#doneAnimatingThumb = Promise.resolve();
 
 	constructor({
 		containerElement,
@@ -216,6 +217,10 @@ export class Slider
 		this.#requestedProportion = proportion;
 
 		this.#currentlyAnimatingThumb = true;
+
+		let resolve;
+		this.#doneAnimatingThumb = new Promise(r => resolve = r);
+
 		const startProportion = this.#proportion;
 
 		await animate((t) =>
@@ -230,6 +235,7 @@ export class Slider
 		}, this.#thumbAnimationTime);
 
 		this.#currentlyAnimatingThumb = false;
+		resolve();
 
 		// Ensure snapping happens at the end.
 		this.setProportion({ proportion: this.#proportion });
@@ -285,10 +291,12 @@ export class Slider
 		}
 	}
 
-	onEndDrag()
+	async onEndDrag()
 	{
 		if (this.#currentlyDragging)
 		{
+			await this.#doneAnimatingThumb;
+			
 			this.onReleaseThumb();
 
 			this.onRelease();
