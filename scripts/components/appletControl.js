@@ -213,7 +213,7 @@ class AppletControlParentElement
 
 
 		// Now adjust each section to be centered. This first requires recomputing the number
-		// of columns in each group, since 
+		// of columns in each group.
 		for (let i = 0; i < groups.length; i++)
 		{
 			for (const element of groups[i])
@@ -1114,18 +1114,18 @@ export class AppletInputControl extends AppletControl
 		// height where it was.
 		const previousSibling = placeholder.previousElementSibling;
 		// The next sibling is the expanded element.
-		const nextSibling = placeholder.nextElementSibling.nextElementSibling;
+		const nextSibling = placeholder.nextElementSibling?.nextElementSibling;
 
-		const previousSiblingHeight = previousSibling.getBoundingClientRect().height;
-		const nextSiblingHeight = nextSibling.getBoundingClientRect().height;
+		const previousSiblingHeight = previousSibling?.getBoundingClientRect?.()?.height;
+		const nextSiblingHeight = nextSibling?.getBoundingClientRect?.()?.height;
 
 		placeholder.style.height = "auto";
 
 		const rect2 = placeholder.getBoundingClientRect();
 		let placeholderHeight = rect2.height;
 
-		const newPreviousSiblingHeight = previousSibling.getBoundingClientRect().height;
-		const newNextSiblingHeight = nextSibling.getBoundingClientRect().height;
+		const newPreviousSiblingHeight = previousSibling?.getBoundingClientRect?.()?.height;
+		const newNextSiblingHeight = nextSibling?.getBoundingClientRect?.()?.height;
 
 		if (
 			placeholderHeight === 0

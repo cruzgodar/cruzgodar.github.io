@@ -12,6 +12,12 @@ const maxSingleColumnOptions = 7;
 const borderOff = "2px solid transparent";
 const borderOn = "2px solid var(--normal-contrast)";
 
+// Mirroring the values in main.css.
+const contractedContainerMarginTop = -4;
+const contractedContainerMarginBottom = -6;
+const expandedContainerMarginTop = 2;
+const expandedContainerMarginBottom = 0;
+
 export class SetElementInput extends AppletInputControl
 {
 	options;
@@ -124,15 +130,6 @@ export class SetElementInput extends AppletInputControl
 
 		const optionElement = this.optionElements[this.value];
 
-		const style = getComputedStyle(optionElement);
-
-		const padding = {
-			top: parseFloat(style.paddingTop),
-			bottom: parseFloat(style.paddingBottom),
-			left: parseFloat(style.paddingLeft),
-			right: parseFloat(style.paddingRight),
-		};
-
 		const optionRect = optionElement.getBoundingClientRect();
 
 		const gridRect = this.optionsGridElement.getBoundingClientRect();
@@ -152,6 +149,10 @@ export class SetElementInput extends AppletInputControl
 		this.#optionsGridElementContractedWidth = width;
 		this.#optionsGridElementContractedHeight = height;
 		this.#optionsGridElementContractedTransform = `translate(${left}px, ${top}px)`;
+
+		// Necessary because resetToExpandedState sets these to their expanded values.
+		this.optionsContainerElement.style.marginTop = `${contractedContainerMarginTop}px`;
+		this.optionsContainerElement.style.marginBottom = `${contractedContainerMarginBottom}px`;
 	}
 
 
@@ -257,6 +258,9 @@ export class SetElementInput extends AppletInputControl
 			transform: "none"
 		});
 
+		this.optionsContainerElement.style.marginTop = `${expandedContainerMarginTop}px`;
+		this.optionsContainerElement.style.marginBottom = `${expandedContainerMarginBottom}px`;
+
 		const rect = this.optionsGridElement.getBoundingClientRect();
 		this.#optionsGridElementExpandedWidth = rect.width;
 		this.#optionsGridElementExpandedHeight = rect.height;
@@ -276,6 +280,17 @@ export class SetElementInput extends AppletInputControl
 			},
 			{
 				scale: this.#optionsGridElementExpandedScale,
+			},
+		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
+
+		const expandContainerElementAnimation = this.optionsContainerElement.animate([
+			{
+				marginTop: `${contractedContainerMarginTop}px`,
+				marginBottom: `${contractedContainerMarginBottom}px`,
+			},
+			{
+				marginTop: `${expandedContainerMarginTop}px`,
+				marginBottom: `${expandedContainerMarginBottom}px`,
 			},
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
@@ -317,6 +332,7 @@ export class SetElementInput extends AppletInputControl
 
 		await Promise.all([
 			scaleAppletControlElementAniamtion.finished,
+			expandContainerElementAnimation.finished,
 			expandValueElementAnimation.finished,
 			highlightSelectedOptionAnimation.finished,
 			...(showOptionsAnimations.map(animation => animation.finished))
@@ -326,6 +342,7 @@ export class SetElementInput extends AppletInputControl
 		this.optionElements[this.value].style.border = borderOn;
 
 		scaleAppletControlElementAniamtion.cancel();
+		expandContainerElementAnimation.cancel();
 		expandValueElementAnimation.cancel();
 		highlightSelectedOptionAnimation.cancel();
 		showOptionsAnimations.forEach(animation => animation.cancel());
@@ -368,6 +385,17 @@ export class SetElementInput extends AppletInputControl
 			},
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
+		const contractContainerElementAnimation = this.optionsContainerElement.animate([
+			{
+				marginTop: `${expandedContainerMarginTop}px`,
+				marginBottom: `${expandedContainerMarginBottom}px`,
+			},
+			{
+				marginTop: `${contractedContainerMarginTop}px`,
+				marginBottom: `${contractedContainerMarginBottom}px`,
+			},
+		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
+
 		const contractValueElementAnimation = this.optionsGridElement.animate([
 			{
 				width: `${this.#optionsGridElementExpandedWidth}px`,
@@ -403,12 +431,14 @@ export class SetElementInput extends AppletInputControl
 
 		await Promise.all([
 			scaleAppletControlElementAniamtion.finished,
+			contractContainerElementAnimation.finished,
 			contractValueElementAnimation.finished,
 			unhighlightSelectedOptionAnimation.finished,
 			...(hideOptionsAnimations.map(animation => animation.finished))
 		]);
 
 		scaleAppletControlElementAniamtion.cancel();
+		contractContainerElementAnimation.cancel();
 		contractValueElementAnimation.cancel();
 		unhighlightSelectedOptionAnimation.finished,
 		hideOptionsAnimations.map(animation => animation.cancel());
