@@ -1427,7 +1427,8 @@ body:has(#banner)
 	padding-left: 6px;
 	padding-right: 6px;
 
-	border-radius: 6px;
+	/* Concentricity demands it. */
+	border-radius: 7px;
 	border: 2px solid transparent;
 }
 
@@ -1437,7 +1438,7 @@ body:has(#banner)
 	
 	background: var(--neutral-hover);
 
-	border: 2px solid var(--contrast-border-color);
+	outline: 2px solid var(--contrast-border-color);
 }
 
 .applet-setelement-input-value > *

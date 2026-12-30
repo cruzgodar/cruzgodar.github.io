@@ -18,6 +18,12 @@ const contractedContainerMarginBottom = -6;
 const expandedContainerMarginTop = 2;
 const expandedContainerMarginBottom = 0;
 
+const selectionChangeAnimationTime = 100;
+const bounceAnimationTime = 75;
+const bounceScale = 1.075;
+const scaleUpEasing = "cubic-bezier(0.5, 1, 0.75, 1)";
+const scaleDownEasing = "cubic-bezier(0.25, 0, 0.5, 0)";
+
 export class SetElementInput extends AppletInputControl
 {
 	options;
@@ -29,7 +35,7 @@ export class SetElementInput extends AppletInputControl
 	#optionsGridElementContractedTransform;
 	#optionsGridElementExpandedWidth;
 	#optionsGridElementExpandedHeight;
-	#optionsGridElementExpandedScale;
+	#optionsGridElementExpandedScale = 1;
 
 	optionElements;
 
@@ -162,17 +168,101 @@ export class SetElementInput extends AppletInputControl
 		callOnInput = true,
 		updateValueElement = true,
 	}) {
+		const oldValue = this.value;
 		this.value = value;
 
 		if (updateValueElement)
 		{
+			if (this.isExpanded)
+			{
+				this.animateBorderChange(oldValue, this.value);
+			}
+			
 			this.updateValueElement();
+		}
+
+		if (this.contractOnConfirm)
+		{
+			this.contract();
 		}
 
 		if (callOnInput)
 		{
-			this.onInput();
+			this.onConfirm();
 		}
+	}
+
+	async animateBorderChange(oldValue, newValue)
+	{
+		const oldOption = this.optionElements[oldValue];
+		const newOption = this.optionElements[newValue];
+
+		if (oldValue === newValue)
+		{
+			// Clicking on the same element just makes it bounce.
+			this.optionsContainerElement.style.overflow = "visible";
+
+			const style = getComputedStyle(newOption);
+			const currentScale = style.scale;
+
+			let bounceScaleAnimation = newOption.animate([
+				{ scale: currentScale },
+				{ scale: bounceScale },
+			], { duration: bounceAnimationTime, easing: scaleUpEasing, fill: "forwards" });
+
+			try { await bounceScaleAnimation.finished; }
+			catch
+			{
+				this.optionsContainerElement.style.overflow = "hidden";
+				return;
+			}
+
+			bounceScaleAnimation.cancel();
+			bounceScaleAnimation = newOption.animate([
+				{ scale: bounceScale },
+				{ scale: 1 },
+			], { duration: bounceAnimationTime, easing: scaleDownEasing, fill: "forwards" });
+
+			try { await bounceScaleAnimation.finished; }
+			catch
+			{
+				this.optionsContainerElement.style.overflow = "hidden";
+				return;
+			}
+			
+			this.optionsContainerElement.style.overflow = "hidden";
+			bounceScaleAnimation.cancel();
+			return;
+		}
+
+		oldOption.style.border = borderOff;
+		newOption.style.border = borderOn;
+
+		const deselectOldOptionAnimation = oldOption.animate([
+			{ border: borderOn },
+			{ border: borderOff },
+		], {
+			duration: selectionChangeAnimationTime,
+			easing: appletControlEasing,
+			fill: "forwards"
+		});
+
+		const selectNewOptionAnimation = newOption.animate([
+			{ border: borderOff },
+			{ border: borderOn },
+		], {
+			duration: selectionChangeAnimationTime,
+			easing: appletControlEasing,
+			fill: "forwards"
+		});
+
+		await Promise.all([
+			deselectOldOptionAnimation.finished,
+			selectNewOptionAnimation.finished
+		]);
+
+		deselectOldOptionAnimation.cancel();
+		selectNewOptionAnimation.cancel();
 	}
 
 	
@@ -346,14 +436,6 @@ export class SetElementInput extends AppletInputControl
 		expandValueElementAnimation.cancel();
 		highlightSelectedOptionAnimation.cancel();
 		showOptionsAnimations.forEach(animation => animation.cancel());
-	}
-
-	beforeContract()
-	{
-		this.setValue({
-			value: this.value,
-			callOnInput: false,
-		});
 	}
 
 	resetToContractedState()

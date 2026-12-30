@@ -68,7 +68,8 @@ export default function()
 			parchment: "Parchment",
 			ivory: "Ivory"
 		},
-		onConfirm: run
+		contractOnConfirm: false,
+		onConfirm: setPalette
 	});
 
 	new Button({
@@ -92,6 +93,11 @@ export default function()
 			computationsPerFrame: computationSpeedInput.value,
 			palette: palettes[palettesDropdown.value || "nectarine"]
 		});
+	}
+
+	function setPalette()
+	{
+		applet.setPalette(palettes[palettesDropdown.value || "nectarine"]);
 	}
 
 	applet.run({

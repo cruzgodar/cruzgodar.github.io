@@ -272,7 +272,7 @@ export class AbelianSandpiles extends AnimationFrameApplet
 		numGrains = 10000,
 		floodGrains = 0,
 		computationsPerFrame = 25,
-		palette = [[229, 190, 237], [149, 147, 217], [124, 144, 219]],
+		palette,
 	}) {
 		await Promise.all([
 			this.wilson.allShadersReady(),
@@ -304,23 +304,7 @@ export class AbelianSandpiles extends AnimationFrameApplet
 
 		this.wilsonUpdate.resizeCanvas({ width: this.resolutionUpdate });
 
-		this.wilson.setUniforms({
-			color1: [
-				palette[0][0] / 255,
-				palette[0][1] / 255,
-				palette[0][2] / 255
-			],
-			color2: [
-				palette[1][0] / 255,
-				palette[1][1] / 255,
-				palette[1][2] / 255
-			],
-			color3: [
-				palette[2][0] / 255,
-				palette[2][1] / 255,
-				palette[2][2] / 255
-			]
-		});
+		this.setPalette(palette);
 
 		this.wilson.resizeCanvas({ width: this.resolution });
 
@@ -367,6 +351,31 @@ export class AbelianSandpiles extends AnimationFrameApplet
 		this.wilsonUpdate.useTexture("0");
 
 		this.resume();
+	}
+
+	
+
+	setPalette(palette = [[229, 190, 237], [149, 147, 217], [124, 144, 219]])
+	{
+		this.wilson.setUniforms({
+			color1: [
+				palette[0][0] / 255,
+				palette[0][1] / 255,
+				palette[0][2] / 255
+			],
+			color2: [
+				palette[1][0] / 255,
+				palette[1][1] / 255,
+				palette[1][2] / 255
+			],
+			color3: [
+				palette[2][0] / 255,
+				palette[2][1] / 255,
+				palette[2][2] / 255
+			]
+		});
+
+		this.wilson.drawFrame();
 	}
 
 
