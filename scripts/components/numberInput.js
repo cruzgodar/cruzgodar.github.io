@@ -1,5 +1,5 @@
 import { addHoverEvent, addHoverEventWithScale } from "../src/hoverEvents.js";
-import { addStyle, addTemporaryListener } from "../src/main.js";
+import { addStyle, addTemporaryListener, pageElement } from "../src/main.js";
 import { setPersistedState } from "../src/navigation.js";
 import { siteSettings } from "../src/settings.js";
 import { animate, clamp, viewTransition } from "../src/utils.js";
@@ -871,7 +871,7 @@ export class NumberInput extends AppletInputControl
 		uncapModalContainer.style.width = `${width}px`;
 		uncapModalContainer.style.height = `${rect.height}px`;
 
-		document.body.appendChild(uncapModalContainer);
+		pageElement.appendChild(uncapModalContainer);
 
 		uncapModalContainer.innerHTML = /* html */`
 			<div class="uncap-modal">
