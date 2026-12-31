@@ -74,6 +74,11 @@ export class Slider
 		this.exponentialMode = exponentialMode;
 		this.integerMode = integerMode;
 
+		if (this.integerMode)
+		{
+			this.snapThreshold = Infinity;
+		}
+
 		this.value = value;
 		this.min = min;
 		this.max = max;
@@ -181,18 +186,26 @@ export class Slider
 			return;
 		}
 
-		if (doSnapping)
+		if (doSnapping || this.integerMode)
 		{
+			let minDistance = Infinity;
+			let minProportion = undefined;
+
 			for (const [, tickProportion] of this.ticks)
 			{
 				const proportionToTick = Math.abs(tickProportion - proportion);
 				const pixelsToTick = proportionToTick * this.#trackRect.width;
 
-				if (pixelsToTick < this.snapThreshold)
+				if (pixelsToTick < minDistance)
 				{
-					proportion = tickProportion;
-					break;
+					minProportion = tickProportion;
+					minDistance = pixelsToTick;
 				}
+			}
+
+			if (minDistance < this.snapThreshold)
+			{
+				proportion = minProportion;
 			}
 		}
 
@@ -260,6 +273,18 @@ export class Slider
 			this.containerElement.appendChild(tickElement);
 
 			this.ticks.push([tickElement, proportion]);
+		}
+
+		if (this.integerMode && this.max - this.min < 10)
+		{
+			for (let tick = this.min; tick <= this.max; tick++)
+			{
+				const proportion = this.exponentialMode
+					? (Math.log(tick) - this.logMin) / (this.logMax - this.logMin)
+					: (tick - this.min) / (this.max - this.min);
+
+				this.ticks.push([undefined, proportion]);
+			}
 		}
 	}
 
@@ -330,7 +355,11 @@ export class Slider
 		for (const [tickElement, proportion] of this.ticks)
 		{
 			const left = proportion * usableWidth + (thumbWidth + 5) / 2 - 2.5 / 2;
-			tickElement.style.left = `${left}px`;
+
+			if (tickElement)
+			{
+				tickElement.style.left = `${left}px`;
+			}
 		}
 	}
 
@@ -426,6 +455,8 @@ export class NumberInput extends AppletInputControl
 		
 
 		this.loadInitialValue(parseFloat);
+
+		this.#attemptedOutOfBoundsValue = this.value;
 	}
 
 	// Keeps the name wrapped as it is when contracted, and makes the slider give up space instead.

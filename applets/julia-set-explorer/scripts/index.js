@@ -14,7 +14,6 @@ export default function()
 		min: 100,
 		max: 2000,
 		snapPoints: [500, 1000],
-		exponential: true,
 		integer: true,
 		onInput: changeResolution
 	});
