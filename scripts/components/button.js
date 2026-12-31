@@ -65,6 +65,7 @@ export class ToggleButton extends AppletInputControl
 	numStates;
 
 	toggleOpacityAnimation;
+	changeHeightAnimation;
 
 	constructor({
 		element,
@@ -106,33 +107,78 @@ export class ToggleButton extends AppletInputControl
 			this.onInputs[this.value]();
 		}
 
+		const cssText = this.appletControlElement.style.cssText;
+
+		Object.assign(this.appletControlElement.style, {
+			transition: "none",
+			transform: "none",
+			scale: "none",
+		});
+
+		const oldValue = this.value;
+
 		this.value = value;
+
+		const oldHeight = this.nameValueElement.getBoundingClientRect().height;
+
+		this.nameElement.innerHTML = this.names[this.value];
+
+		const newHeight = this.nameValueElement.getBoundingClientRect().height;
+
+		this.nameElement.innerHTML = this.names[oldValue];
+		this.nameValueElement.style.height = `${oldHeight}px`;
+
+		this.appletControlElement.style.cssText = cssText;
+
+
 
 		const opacity = getComputedStyle(this.appletControlElement).opacity;
 
 		this.toggleOpacityAnimation?.cancel?.();
+		this.changeHeightAnimation?.cancel?.();
 
 		this.toggleOpacityAnimation = this.appletControlElement.animate([
 			{ opacity },
 			{ opacity: 0 }
 		], { duration: toggleAnimationTime / 2, easing: fadeOutEasing, fill: "forwards" } );
 
+		if (newHeight > oldHeight)
+		{
+			this.changeHeightAnimation = this.nameValueElement.animate([
+				{ height: `${oldHeight}px` },
+				{ height: `${newHeight}px` }
+			], { duration: toggleAnimationTime / 2, easing: fadeOutEasing, fill: "forwards" } );
+		}
+
 		try { await this.toggleOpacityAnimation.finished; }
 		catch { return; }
 
-		this.nameElement.innerHTML = this.names[this.value];
-
 		this.toggleOpacityAnimation.cancel();
+		this.changeHeightAnimation?.cancel?.();
+
+		this.nameElement.innerHTML = this.names[this.value];
+		this.nameValueElement.style.height = "auto";
 
 		this.toggleOpacityAnimation = this.appletControlElement.animate([
 			{ opacity: 0 },
 			{ opacity: 1 }
 		], { duration: toggleAnimationTime / 2, easing: fadeInEasing, fill: "forwards" } );
 
+		if (oldHeight > newHeight)
+		{
+			this.changeHeightAnimation = this.nameValueElement.animate([
+				{ height: `${oldHeight}px` },
+				{ height: `${newHeight}px` }
+			], { duration: toggleAnimationTime / 2, easing: fadeOutEasing, fill: "forwards" } );
+		}
+
 		try { await this.toggleOpacityAnimation.finished; }
 		catch { return; }
 
+		this.nameValueElement.style.height = "auto";
+
 		this.toggleOpacityAnimation?.cancel?.();
+		this.changeHeightAnimation?.cancel?.();
 	}
 
 	onResize()
