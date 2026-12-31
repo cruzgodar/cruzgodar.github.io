@@ -1,39 +1,43 @@
-import { DownloadButton, GenerateButton } from "../../../scripts/components/buttonsOld.js";
 import { ChaosGame } from "./class.js";
-import { TextBox } from "/scripts/components/textBoxes.js";
+import { Button, DownloadButton } from "/scripts/components/button.js";
+import { NumberInput } from "/scripts/components/numberInput.js";
 import { $ } from "/scripts/src/main.js";
 
 export default function()
 {
 	const applet = new ChaosGame({ canvas: $("#output-canvas") });
 
-	new GenerateButton({
+	const resolutionInput = new NumberInput({
+		element: $("#resolution-input"),
+		name: "Resolution",
+		value: 750,
+		min: 100,
+		max: 1500,
+		snapPoints: [750],
+		integer: true,
+		onConfirm: run,
+	});
+
+	const numVerticesInput = new NumberInput({
+		element: $("#num-vertices-input"),
+		name: "Vertices",
+		value: 6,
+		min: 3,
+		max: 8,
+		integer: true,
+		onConfirm: run,
+	});
+
+	new Button({
 		element: $("#generate-button"),
-		onClick: run
+		name: "Generate",
+		onInput: run
 	});
 
 	new DownloadButton({
 		element: $("#download-button"),
 		applet,
 		filename: () => "a-chaos-game.png"
-	});
-
-	const resolutionInput = new TextBox({
-		element: $("#resolution-input"),
-		name: "Resolution",
-		value: 1000,
-		minValue: 100,
-		maxValue: 3000,
-		onEnter: run,
-	});
-
-	const numVerticesInput = new TextBox({
-		element: $("#num-vertices-input"),
-		name: "Vertices",
-		value: 6,
-		minValue: 3,
-		maxValue: 8,
-		onEnter: run,
 	});
 
 	function run()

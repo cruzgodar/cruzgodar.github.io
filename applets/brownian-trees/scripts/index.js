@@ -1,15 +1,27 @@
-import { DownloadButton, GenerateButton } from "../../../scripts/components/buttonsOld.js";
 import { BrownianTrees } from "./class.js";
-import { TextBox } from "/scripts/components/textBoxes.js";
+import { Button, DownloadButton } from "/scripts/components/button.js";
+import { NumberInput } from "/scripts/components/numberInput.js";
 import { $ } from "/scripts/src/main.js";
 
 export default function()
 {
 	const applet = new BrownianTrees({ canvas: $("#output-canvas") });
 
-	new GenerateButton({
+	const resolutionInput = new NumberInput({
+		element: $("#resolution-input"),
+		name: "Resolution",
+		value: 500,
+		min: 200,
+		max: 2000,
+		integer: true,
+		snapPoints: [500, 1000],
+		onConfirm: run,
+	});
+
+	new Button({
 		element: $("#generate-button"),
-		onClick: run
+		name: "Generate",
+		onInput: run
 	});
 
 	new DownloadButton({
@@ -18,19 +30,10 @@ export default function()
 		filename: () => "a-brownian-tree.png"
 	});
 
-	const resolutionInput = new TextBox({
-		element: $("#resolution-input"),
-		name: "Resolution",
-		value: 500,
-		minValue: 200,
-		maxValue: 2000,
-		onEnter: run,
-	});
-
 	function run()
 	{
 		applet.run({ resolution: resolutionInput.value });
 	}
 
-	applet.run({ resolution: 500 });
+	run();
 }

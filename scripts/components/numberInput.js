@@ -76,14 +76,14 @@ export class Slider
 		this.exponentialMode = exponentialMode;
 		this.integerMode = integerMode;
 
-		if (this.integerMode)
-		{
-			this.snapThreshold = Infinity;
-		}
-
 		this.value = value;
 		this.min = min;
 		this.max = max;
+
+		if (this.integerMode && this.max - this.min < maxIntegerRangeForForcedSnapping)
+		{
+			this.snapThreshold = Infinity;
+		}
 
 		if (this.value < this.min || this.value > this.max)
 		{

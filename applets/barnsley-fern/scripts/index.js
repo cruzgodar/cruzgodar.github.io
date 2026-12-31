@@ -29,12 +29,12 @@ export default function()
 		filename: () => "the-barnsley-fern.png"
 	});
 
-	run();
-
 	async function run()
 	{
 		await resolutionInput.loaded;
 		
 		applet.run({ resolution: resolutionInput.value });
 	}
+
+	run();
 }

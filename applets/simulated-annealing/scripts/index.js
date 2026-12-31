@@ -56,7 +56,7 @@ export default function()
 
 	applet.run({
 		resolution: resolutionInput.value,
-		numNodes: 10,
+		numNodes: numNodesInput.value,
 		maximumSpeed: true
 	});
 }

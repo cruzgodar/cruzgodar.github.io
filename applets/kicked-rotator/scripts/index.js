@@ -1,39 +1,43 @@
-import { DownloadButton, GenerateButton } from "../../../scripts/components/buttonsOld.js";
 import { KickedRotator } from "./class.js";
-import { TextBox } from "/scripts/components/textBoxes.js";
+import { Button, DownloadButton } from "/scripts/components/button.js";
+import { NumberInput } from "/scripts/components/numberInput.js";
 import { $ } from "/scripts/src/main.js";
 
 export default function()
 {
 	const applet = new KickedRotator({ canvas: $("#output-canvas") });
 
-	new GenerateButton({
+	const resolutionInput = new NumberInput({
+		element: $("#resolution-input"),
+		name: "Resolution",
+		value: 500,
+		min: 100,
+		max: 1000,
+		snapPoints: [500],
+		integer: true,
+		onConfirm: run
+	});
+
+	const kInput = new NumberInput({
+		element: $("#k-input"),
+		name: "K",
+		value: 1,
+		min: 0,
+		max: 4,
+		snapPoints: [1],
+		onConfirm: run
+	});
+
+	new Button({
 		element: $("#generate-button"),
-		onClick: run
+		name: "Generate",
+		onInput: run
 	});
 
 	new DownloadButton({
 		element: $("#download-button"),
 		applet,
 		filename: () => "a-kicked-rotator.png"
-	});
-
-	const resolutionInput = new TextBox({
-		element: $("#resolution-input"),
-		name: "Resolution",
-		value: 1000,
-		minValue: 100,
-		maxValue: 2000,
-		onEnter: run
-	});
-
-	const kInput = new TextBox({
-		element: $("#k-input"),
-		name: "K",
-		value: 1,
-		minValue: 0,
-		maxValue: 4,
-		onEnter: run
 	});
 
 	function run()
@@ -44,8 +48,5 @@ export default function()
 		});
 	}
 
-	applet.run({
-		resolution: 500,
-		k: 1,
-	});
+	run();
 }
