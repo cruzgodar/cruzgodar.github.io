@@ -2,9 +2,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-	<title>Newton&#x2019;s Method</title>
+	<title>Newton's Method</title>
 
-	<meta property="og:title" content="Newton&#x2019;s Method"/>
+	<meta property="og:title" content="Newton's Method"/>
 
 	<meta property="og:type" content="website"/>
 
@@ -14,7 +14,7 @@
 
 	<meta property="og:image:type" content="image/jpeg"/>
 
-	<meta property="og:description" content="Newton's method is a technique to find the roots of a function, commonly taught in beginning calculus courses. Given a function f(x) and...">
+	<meta property="og:description" content="Newton's method is a technique to find the roots of a function, commonly taught in beginning calculus courses. Given a function  and an...">
 
 	<meta property="og:locale" content="en_US"/>
 
@@ -22,7 +22,7 @@
 
 	<meta name="keywords" content="cruz,godar,cruzgodar,math,teaching,blog,notes,applet">
 	<meta name="author" content="Cruz Godar">
-	<meta name="description" content="Newton's method is a technique to find the roots of a function, commonly taught in beginning calculus courses. Given a function f(x) and...">
+	<meta name="description" content="Newton's method is a technique to find the roots of a function, commonly taught in beginning calculus courses. Given a function  and an...">
 
 	<meta charset="utf-8"/>
 
@@ -94,6 +94,18 @@
 
 		window.OFFLINE = params.get("debug") === "2";
 		window.DEBUG = window.OFFLINE || params.get("debug") === "1";
+
+		if (window.DEBUG)
+		{
+			const style = document.createElement("link");
+			style.setAttribute("rel", "stylesheet");
+			style.setAttribute("type", "text/css");
+			style.setAttribute("href", "/style/main.css");
+
+			const oldStyle = document.head.querySelector("#INDEXCSS");
+			oldStyle.before(style);
+			oldStyle.remove();
+		}
 
 		import(window.DEBUG ? "/scripts/src/main.js" : "/scripts/src/main.min.js").then(module => module.loadSite("/applets/newtons-method"));
 	</script>

@@ -1,4 +1,4 @@
-import { getFloatGlsl, hsvToRgb, rgbToHex } from "../../../scripts/applets/applet.js";
+import { getFloatGlsl, hsvToRgb } from "../../../scripts/applets/applet.js";
 import anime from "/scripts/anime.js";
 import { AnimationFrameApplet } from "/scripts/applets/animationFrameApplet.js";
 import { changeOpacity } from "/scripts/src/animation.js";
@@ -8,11 +8,6 @@ import { WilsonGL } from "/scripts/wilson.js";
 export class NewtonsMethod extends AnimationFrameApplet
 {
 	wilsonHidden;
-
-	rootSetterElement;
-	rootAInput;
-	rootBInput;
-	colorSetterElement;
 
 	colors = {
 		root0: [216 / 255, 1 / 255, 42 / 255],
@@ -40,18 +35,9 @@ export class NewtonsMethod extends AnimationFrameApplet
 
 	constructor({
 		canvas,
-		rootSetterElement,
-		rootAInput,
-		rootBInput,
-		colorSetterElement,
 		derivativePrecision = 10
 	}) {
 		super(canvas);
-
-		this.rootSetterElement = rootSetterElement;
-		this.rootAInput = rootAInput;
-		this.rootBInput = rootBInput;
-		this.colorSetterElement = colorSetterElement;
 
 		const hiddenCanvas = this.createHiddenCanvas();
 
@@ -410,20 +396,6 @@ export class NewtonsMethod extends AnimationFrameApplet
 
 		this.spreadRoots({ doAnimation: false });
 
-		if (this.colorSetterElement)
-		{
-			setTimeout(() =>
-			{
-				const color = this.colors.root0;
-
-				this.colorSetterElement.firstElementChild.value = rgbToHex(
-					color[0] * 255,
-					color[1] * 255,
-					color[2] * 255
-				);
-			}, 16);
-		}
-
 		this.wilson.setCurrentStateAsDefault();
 
 		this.resume();
@@ -610,8 +582,6 @@ export class NewtonsMethod extends AnimationFrameApplet
 				this.wilsonHidden.setUniforms({ [id]: location });
 			}
 
-			this.updateRootSetterValues();
-
 			this.needNewFrame = true;
 		}, doAnimation ? duration : 0, easing);
 	}
@@ -736,38 +706,6 @@ export class NewtonsMethod extends AnimationFrameApplet
 	onReleaseDraggable({ id })
 	{
 		this.lastActiveRoot = id;
-
-		if (this.rootSetterElement && this.colorSetterElement)
-		{
-			this.updateRootSetterValues();
-
-			if (this.lastActiveRoot in this.colors)
-			{
-				const color = this.colors[this.lastActiveRoot];
-
-				this.colorSetterElement.firstElementChild.value = rgbToHex(
-					color[0] * 255,
-					color[1] * 255,
-					color[2] * 255
-				);
-			}
-		}
-	}
-
-	updateRootSetterValues()
-	{
-		if (this.rootSetterElement && this.colorSetterElement)
-		{
-			this.rootAInput.setValue(
-				Math.round(this.wilson.draggables[this.lastActiveRoot].location[0] * 1000) / 1000,
-				false
-			);
-			
-			this.rootBInput.setValue(
-				Math.round(this.wilson.draggables[this.lastActiveRoot].location[1] * 1000) / 1000,
-				false
-			);
-		}
 	}
 
 	

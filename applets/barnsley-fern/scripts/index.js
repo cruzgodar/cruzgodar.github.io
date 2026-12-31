@@ -1,29 +1,32 @@
-import { DownloadButton, GenerateButton } from "../../../scripts/components/buttonsOld.js";
 import { BarnsleyFern } from "./class.js";
-import { TextBox } from "/scripts/components/textBoxes.js";
+import { Button, DownloadButton } from "/scripts/components/button.js";
+import { NumberInput } from "/scripts/components/numberInput.js";
 import { $ } from "/scripts/src/main.js";
 
 export default function()
 {
 	const applet = new BarnsleyFern({ canvas: $("#output-canvas") });
 
-	new GenerateButton({
+	const resolutionInput = new NumberInput({
+		element: $("#resolution-input"),
+		name: "Resolution",
+		value: 1500,
+		min: 500,
+		max: 2500,
+		integer: true,
+		onConfirm: run,
+	});
+
+	new Button({
 		element: $("#generate-button"),
-		onClick: run
+		name: "Generate",
+		onInput: run
 	});
 
 	new DownloadButton({
 		element: $("#download-button"),
 		applet,
 		filename: () => "the-barnsley-fern.png"
-	});
-
-	const resolutionInput = new TextBox({
-		element: $("#resolution-input"),
-		name: "Resolution",
-		value: 1500,
-		maxValue: 4000,
-		onEnter: run,
 	});
 
 	run();

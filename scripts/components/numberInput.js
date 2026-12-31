@@ -815,9 +815,12 @@ export class NumberInput extends AppletInputControl
 		{
 			const rect = this.appletControlParentElement.element.getBoundingClientRect();
 
+			const width = Math.max(rect.width, 500);
+			const leftAdjust = (width - rect.width) / 2;
+
 			uncapModalContainer.style.top = `${window.scrollY + rect.top}px`;
-			uncapModalContainer.style.left = `${rect.left}px`;
-			uncapModalContainer.style.width = `${rect.width}px`;
+			uncapModalContainer.style.left = `${rect.left - leftAdjust}px`;
+			uncapModalContainer.style.width = `${width}px`;
 			uncapModalContainer.style.height = `${rect.height}px`;
 		}
 	}
@@ -860,9 +863,12 @@ export class NumberInput extends AppletInputControl
 
 		const rect = this.appletControlParentElement.element.getBoundingClientRect();
 
+		const width = Math.max(rect.width, 500);
+		const leftAdjust = (width - rect.width) / 2;
+
 		uncapModalContainer.style.top = `${window.scrollY + rect.top}px`;
-		uncapModalContainer.style.left = `${rect.left}px`;
-		uncapModalContainer.style.width = `${rect.width}px`;
+		uncapModalContainer.style.left = `${rect.left - leftAdjust}px`;
+		uncapModalContainer.style.width = `${width}px`;
 		uncapModalContainer.style.height = `${rect.height}px`;
 
 		document.body.appendChild(uncapModalContainer);

@@ -1,63 +1,49 @@
-import { Button, DownloadHighResButton, ToggleButton } from "../../../scripts/components/buttonsOld.js";
 import { NewtonsMethod } from "./class.js";
-import { hexToRgb } from "/scripts/applets/applet.js";
-import { TextBox } from "/scripts/components/textBoxes.js";
+import { Button, DownloadButton, ToggleButton } from "/scripts/components/button.js";
+import { NumberInput } from "/scripts/components/numberInput.js";
 import { $ } from "/scripts/src/main.js";
 
 export default function()
 {
-	const rootSetterElement = $("#root-setter");
-
-	const colorSetterElement = $("#color-setter");
-
-	const rootAInput = new TextBox({
-		element: $("#root-a-input"),
-		name: "Root a",
-		value: 0,
-		onInput: setRoot,
-		persistState: false,
-	});
-
-	const rootBInput = new TextBox({
-		element: $("#root-b-input"),
-		name: "Root b",
-		value: 0,
-		onInput: setRoot,
-		persistState: false,
-	});
-
 	const applet = new NewtonsMethod({
 		canvas: $("#output-canvas"),
-		rootSetterElement,
-		rootAInput,
-		rootBInput,
-		colorSetterElement
+	});
+
+	const resolutionInput = new NumberInput({
+		element: $("#resolution-input"),
+		name: "Resolution",
+		value: 1000,
+		min: 100,
+		max: 3000,
+		integer: true,
+		onInput: changeResolution
 	});
 
 	new ToggleButton({
 		element: $("#switch-method-button"),
-		name0: "Switch to Secant Method",
-		name1: "Switch to Newton's Method",
-		onClick0: (instant) => applet.switchMethod(instant),
-		onClick1: (instant) => applet.switchMethod(instant)
+		names: ["Use Secant Method", "Use Newton's Method"],
+		onInputs: [
+			 (instant) => applet.switchMethod(instant),
+			 (instant) => applet.switchMethod(instant)
+		]
 	});
 
 	new Button({
 		element: $("#add-root-button"),
 		name: "Add Root",
-		onClick: () => applet.addRoot()
+		onInput: () => applet.addRoot()
 	});
 
 	new Button({
 		element: $("#remove-root-button"),
 		name: "Remove Root",
-		onClick: () => applet.removeRoot()
+		onInput: () => applet.removeRoot()
 	});
 
 	new Button({
 		element: $("#spread-roots-button"),
 		name: "Spread Roots",
-		onClick: () =>
+		onInput: () =>
 		{
 			applet.spreadRoots({
 				animate: true,
@@ -69,7 +55,7 @@ export default function()
 	new Button({
 		element: $("#randomize-roots-button"),
 		name: "Randomize Roots",
-		onClick: () =>
+		onInput: () =>
 		{
 			applet.spreadRoots({
 				animate: true,
@@ -81,44 +67,22 @@ export default function()
 	new Button({
 		element: $("#randomize-colors-button"),
 		name: "Randomize Colors",
-		onClick: () => applet.randomizeColors()
+		onInput: () => applet.randomizeColors()
 	});
 
-	new DownloadHighResButton({
-		element: $("#download-dropdown"),
+	new DownloadButton({
+		element: $("#download-button"),
 		applet,
 		filename: () => "newtons-method.png"
 	});
-
-	const resolutionInput = new TextBox({
-		element: $("#resolution-input"),
-		name: "Resolution",
-		value: 1000,
-		minValue: 100,
-		maxValue: 3000,
-		onInput: changeResolution
-	});
-
-	const rootColorInputElement = $("#root-color-input");
-
-	rootColorInputElement.addEventListener("input", () =>
-	{
-		const hex = rootColorInputElement.value;
-
-		const rgb = hexToRgb(hex);
-
-		applet.setColor({ rgb: [rgb[0], rgb[1], rgb[2]] });
-	});
-
-	function setRoot()
-	{
-		applet.setRoot(rootAInput.value, rootBInput.value);
-	}
 
 	function changeResolution()
 	{
 		applet.resolution = resolutionInput.value;
 
 		applet.wilson.resizeCanvas({ width: applet.resolution });
+
+		// Drawing is existential here to avoid flickering.
+		applet.drawFrame();
 	}
 }
