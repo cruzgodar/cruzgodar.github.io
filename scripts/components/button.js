@@ -107,28 +107,23 @@ export class ToggleButton extends AppletInputControl
 			this.onInputs[this.value]();
 		}
 
-		const cssText = this.appletControlElement.style.cssText;
-
-		Object.assign(this.appletControlElement.style, {
-			transition: "none",
-			transform: "none",
-			scale: "none",
-		});
-
 		const oldValue = this.value;
 
 		this.value = value;
 
-		const oldHeight = this.nameValueElement.getBoundingClientRect().height;
+		// Unlike getBoundingClientRect, this ignores the scale from hovering and bouncing.
+		const oldHeight = parseFloat(getComputedStyle(this.nameValueElement).height);
+
+		// Clear any height left over from an interrupted toggle.
+		this.changeHeightAnimation?.cancel?.();
+		this.nameValueElement.style.height = "auto";
 
 		this.nameElement.innerHTML = this.names[this.value];
 
-		const newHeight = this.nameValueElement.getBoundingClientRect().height;
+		const newHeight = parseFloat(getComputedStyle(this.nameValueElement).height);
 
 		this.nameElement.innerHTML = this.names[oldValue];
 		this.nameValueElement.style.height = `${oldHeight}px`;
-
-		this.appletControlElement.style.cssText = cssText;
 
 
 
