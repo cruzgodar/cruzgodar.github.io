@@ -6,6 +6,8 @@ import { animate, clamp, viewTransition } from "../src/utils.js";
 import { AppletInputControl, appletControlEasing } from "./appletControl.js";
 
 const thumbWidth = 24;
+const maxIntegerRangeForForcedSnapping = 20;
+
 let uncapInputs = false;
 let uncapModalContainer = false;
 
@@ -275,7 +277,7 @@ export class Slider
 			this.ticks.push([tickElement, proportion]);
 		}
 
-		if (this.integerMode && this.max - this.min < 10)
+		if (this.integerMode && this.max - this.min < maxIntegerRangeForForcedSnapping)
 		{
 			for (let tick = this.min; tick <= this.max; tick++)
 			{

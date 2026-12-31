@@ -251,8 +251,8 @@ class AppletControlParentElement
 
 		if (numColsSpanned === 1)
 		{
-			this.maxExpandedControlWidth = width * Math.min(numColumns, stringInputMaxSpanAmount)
-				+ 8 * (Math.min(numColumns, stringInputMaxSpanAmount) - 1);
+			this.maxExpandedControlWidth = width * stringInputMaxSpanAmount
+				+ 8 * (stringInputMaxSpanAmount - 1);
 		}
 
 		else

@@ -14,7 +14,7 @@
 
 	<meta property="og:image:type" content="image/jpeg"/>
 
-	<meta property="og:description" content="Calcudoku is a variation on Sudoku — given an n x n grid, fill it with the digits 1, ..., n so that no row or column contains a repeated...">
+	<meta property="og:description" content="Calcudoku is a variation on Sudoku — given an  grid, fill it with the digits  so that no row or column contains a repeated digit, and so...">
 
 	<meta property="og:locale" content="en_US"/>
 
@@ -22,7 +22,7 @@
 
 	<meta name="keywords" content="cruz,godar,cruzgodar,math,teaching,blog,notes,applet">
 	<meta name="author" content="Cruz Godar">
-	<meta name="description" content="Calcudoku is a variation on Sudoku — given an n x n grid, fill it with the digits 1, ..., n so that no row or column contains a repeated...">
+	<meta name="description" content="Calcudoku is a variation on Sudoku — given an  grid, fill it with the digits  so that no row or column contains a repeated digit, and so...">
 
 	<meta charset="utf-8"/>
 
@@ -94,6 +94,18 @@
 
 		window.OFFLINE = params.get("debug") === "2";
 		window.DEBUG = window.OFFLINE || params.get("debug") === "1";
+
+		if (window.DEBUG)
+		{
+			const style = document.createElement("link");
+			style.setAttribute("rel", "stylesheet");
+			style.setAttribute("type", "text/css");
+			style.setAttribute("href", "/style/main.css");
+
+			const oldStyle = document.head.querySelector("#INDEXCSS");
+			oldStyle.before(style);
+			oldStyle.remove();
+		}
 
 		import(window.DEBUG ? "/scripts/src/main.js" : "/scripts/src/main.min.js").then(module => module.loadSite("/applets/calcudoku-generator"));
 	</script>
