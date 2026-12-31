@@ -52,7 +52,7 @@ export default function()
 		value: 1,
 		min: 1,
 		max: 500,
-		logarithmic: true,
+		exponential: true,
 		integer: true,
 		onInput: onSliderInput,
 	});

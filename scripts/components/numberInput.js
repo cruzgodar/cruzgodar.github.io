@@ -335,12 +335,13 @@ export class Slider
 
 	updateProportion()
 	{
+		// Values <= 0 have no logarithm, so put the thumb at the far left.
 		this.#proportion = this.exponentialMode
-			? (Math.log(this.value) - this.logMin) / (this.logMax - this.logMin)
+			? (Math.log(Math.max(this.value, 0)) - this.logMin) / (this.logMax - this.logMin)
 			: (this.value - this.min) / (this.max - this.min);
-		
-		// Not snapping here makes things like typing in values work correctly.
-		this.setProportion({ proportion: this.#proportion, doSnapping: false });
+
+		const left = this.#maxThumbLeft * clamp(this.#proportion, 0, 1);
+		this.thumbElement.style.left = `${left}px`;
 	}
 
 	onResize()
