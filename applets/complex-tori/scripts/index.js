@@ -5,8 +5,8 @@ import { TextBox } from "/scripts/components/textBoxes.js";
 import { $ } from "/scripts/src/main.js";
 import { typesetMath } from "/scripts/src/math.js";
 
-// The largest imaginary part of tau that can be dragged to. Past about 3, the curve is
-// too close to singular for the shaders to tell the difference.
+// The largest imaginary part of tau that can be dragged to. Past this, the curve
+// is nearly singular and hardly changes.
 const maxTauY = 3;
 
 // The largest absolute value of g_2 and g_3, from the sliders.
@@ -21,28 +21,28 @@ export default function()
 	// so it keeps the size of the last curve chosen with the sliders or the other draggable.
 	let curveSize = getCurveSize(g2, g3);
 
+	let tau = getTau(g2, g3);
+
 	const ecApplet = new EllipticCurve({ canvas: $("#ec-plot-canvas") });
 
-	const uniformCode = "uniform float g2Arg; uniform float g3Arg;";
+	const uniformCode = "uniform vec2 tauArg;";
 
 	const wpApplet = new ComplexMaps({
 		canvas: $("#wp-canvas"),
-		generatingCode: "wp(z, inverse_g2_g3(-4.0 * g2Arg, -4.0 * g3Arg))",
+		generatingCode: "wp(z, tauArg)",
 		uniformCode,
 		uniforms: {
-			g2Arg: g2,
-			g3Arg: g3
+			tauArg: tau
 		},
 		worldWidth: 2
 	});
 
 	const wpprimeApplet = new ComplexMaps({
 		canvas: $("#wpprime-canvas"),
-		generatingCode: "wpprime(z, inverse_g2_g3(-4.0 * g2Arg, -4.0 * g3Arg))",
+		generatingCode: "wpprime(z, tauArg)",
 		uniformCode,
 		uniforms: {
-			g2Arg: g2,
-			g3Arg: g3
+			tauArg: tau
 		},
 		worldWidth: 2
 	});
@@ -57,7 +57,7 @@ export default function()
 		draggableCallback: onDragTau
 	});
 
-	kleinjApplet.wilson.setDraggables({ draggableArg: getTau(g2, g3) });
+	kleinjApplet.wilson.setDraggables({ draggableArg: tau });
 	kleinjApplet.wilson.setCurrentStateAsDefault();
 
 	const g2Applet = new ComplexMaps({
@@ -118,9 +118,17 @@ export default function()
 
 	function onDragTau({ x, y })
 	{
-		const tau = getClosestRealTau(x, y);
+		const onAxis = isOnAxis({
+			x,
+			y,
+			wasOnAxis: getDiscriminant(g2, g3) < 0,
+			// This is a fixed distance on the screen, unless the canvas is zoomed out.
+			tolerance: Math.min(0.1 * kleinjApplet.wilson.worldWidth, 0.2)
+		});
 
-		[g2, g3] = getCurve(tau, curveSize, g3);
+		tau = onAxis ? getClosestTauOnAxis(x, y) : getTauOnBoundary(x, y);
+
+		[g2, g3] = getCurve(tau, onAxis, curveSize);
 
 		g2Slider.setValue(g2);
 		g3Slider.setValue(g3);
@@ -144,17 +152,19 @@ export default function()
 
 		curveSize = getCurveSize(g2, g3);
 
-		kleinjApplet.wilson.setDraggables({ draggableArg: getTau(g2, g3) });
+		tau = getTau(g2, g3);
+
+		kleinjApplet.wilson.setDraggables({ draggableArg: tau });
 	}
 
 	function run()
 	{
 		ecApplet.run({ g2, g3 });
 
-		wpApplet.wilson.setUniforms({ g2Arg: g2, g3Arg: g3 });
+		wpApplet.wilson.setUniforms({ tauArg: tau });
 		wpApplet.needNewFrame = true;
 
-		wpprimeApplet.wilson.setUniforms({ g2Arg: g2, g3Arg: g3 });
+		wpprimeApplet.wilson.setUniforms({ tauArg: tau });
 		wpprimeApplet.needNewFrame = true;
 	}
 
@@ -203,14 +213,28 @@ function getCurveSize(g2, g3)
 	return 4 * Math.abs(g2) ** 3 + 27 * g3 * g3;
 }
 
-// Finds tau for y^2 = x^3 + g_2 x + g_3 in the same fundamental domain as inverse_g2_g3 in GLSL.
-// Since g_2 and g_3 are real, it's on the imaginary axis, the unit circle, or the line x = 1/2.
+function getDiscriminant(g2, g3)
+{
+	return 4 * g2 ** 3 + 27 * g3 * g3;
+}
+
+// The next functions use the values of tau that come from real g_2 and g_3. When the
+// discriminant above is negative, tau is on the imaginary axis. Otherwise, it's on the
+// boundary of the fundamental domain: the lines x = 1/2 and x = -1/2, and the part of the
+// unit circle between them.
+//
+// Negating g_3 gives an equivalent tau, so to make every point a different curve, g_3 is
+// negative on the left side of the boundary and on the part of the axis below i. That's also
+// what makes the curve change continuously along each one. They cross at i, but g_2 has
+// opposite signs there, so the curve has to jump when switching between them.
+
+// Finds tau for y^2 = x^3 + g_2 x + g_3.
 function getTau(g2, g3)
 {
-	// Negating g_3 doesn't change tau, and this sign avoids cancellation in the roots.
+	// Use the sign that avoids cancellation in the roots, and account for it at the end.
 	const b = Math.abs(g3);
 
-	const discriminant = 4 * g2 ** 3 + 27 * b * b;
+	const discriminant = getDiscriminant(g2, b);
 
 	// tau goes to infinity as the curve becomes singular.
 	const maxY = 100;
@@ -226,9 +250,10 @@ function getTau(g2, g3)
 		const low = r * Math.cos(theta + 2 * Math.PI / 3);
 
 		const a = Math.sqrt(high - low);
-		const y = agm(a, Math.sqrt(high - middle)) / agm(a, Math.sqrt(middle - low));
+		const ratio = agm(a, Math.sqrt(middle - low)) / agm(a, Math.sqrt(high - middle));
+		const y = Math.min(ratio, maxY);
 
-		return [0, Math.min(Math.max(y, 1 / y), maxY)];
+		return [0, g3 < 0 ? 1 / y : y];
 	}
 
 	// There's one real root e, and tau is equivalent to 1/2 + iy.
@@ -241,38 +266,79 @@ function getTau(g2, g3)
 
 	const y = Math.min(Math.max(ratio, 1 / ratio) / 2, maxY);
 
+	const sign = g3 < 0 ? -1 : 1;
+
 	// When 1/2 + iy is inside the unit circle, 1 - 1/tau is the equivalent point on it.
 	const magnitude = 0.25 + y * y;
 
-	return magnitude >= 1 ? [0.5, y] : [1 - 0.5 / magnitude, y / magnitude];
+	return magnitude >= 1
+		? [sign * 0.5, y]
+		: [sign * (1 - 0.5 / magnitude), y / magnitude];
 }
 
-// Finds the closest point to (x, y) among the values of tau that come from real g_2 and g_3.
-function getClosestRealTau(x, y)
+function getClosestTauOnAxis(x, y)
 {
-	const angle = Math.min(Math.max(Math.atan2(y, x), Math.PI / 3), Math.PI / 2);
-
-	const candidates = [
-		[0, Math.min(Math.max(y, 1), maxTauY)],
-		[0.5, Math.min(Math.max(y, Math.sqrt(3) / 2), maxTauY)],
-		[Math.cos(angle), Math.sin(angle)]
-	];
-
-	const distances = candidates.map(tau => Math.hypot(tau[0] - x, tau[1] - y));
-
-	return candidates[distances.indexOf(Math.min(...distances))];
+	return [0, Math.min(Math.max(y, 1 / maxTauY), maxTauY)];
 }
 
-// Finds g_2 and g_3 from one of the points given by getClosestRealTau. Both signs of g_3
-// have the same tau, so this uses the sign of oldG3.
-function getCurve([x, y], size, oldG3)
+// Using the closest point on the boundary would skip over the corners between the lines and the
+// circle, so points above the circle move directly away from 2i until they reach the boundary.
+function getTauOnBoundary(x, y)
 {
-	// Points on the unit circle are equivalent to ones on the line x = 1/2,
-	// so that q = e^(2 pi i tau) is always real.
-	const onCircle = x > 0 && x < 0.5;
-	const q = onCircle
-		? -Math.exp(-2 * Math.PI * Math.sqrt(0.5 / (1 - x) - 0.25))
-		: Math.sign(0.25 - x) * Math.exp(-2 * Math.PI * y);
+	const sign = x < 0 ? -1 : 1;
+	const cappedX = Math.min(Math.max(Math.abs(x), 1e-9), 0.5);
+
+	if (Math.hypot(cappedX, y) <= 1)
+	{
+		const angle = Math.max(Math.atan2(y, cappedX), Math.PI / 3);
+
+		return [sign * Math.cos(angle), Math.sin(angle)];
+	}
+
+	const yOnLine = 2 + (y - 2) * 0.5 / cappedX;
+
+	if (yOnLine >= Math.sqrt(3) / 2)
+	{
+		return [sign * 0.5, Math.min(yOnLine, maxTauY)];
+	}
+
+	// Solve |2i + t(x + iy - 2i)| = 1 for the smaller value of t.
+	const a = cappedX ** 2 + (y - 2) ** 2;
+	const b = 2 * (2 - y);
+	const t = (b - Math.sqrt(b * b - 3 * a)) / a;
+
+	return [sign * t * cappedX, 2 + t * (y - 2)];
+}
+
+// Only switches between the axis and the boundary when the other one is closer by more than
+// the tolerance, so that dragging past i along one of them doesn't briefly jump to the other.
+function isOnAxis({ x, y, wasOnAxis, tolerance })
+{
+	const axisDistance = Math.hypot(x, y - getClosestTauOnAxis(x, y)[1]);
+
+	const boundaryDistance = Math.min(
+		Math.abs(Math.hypot(x, y) - 1),
+		Math.hypot(Math.abs(x) - 0.5, Math.max(Math.sqrt(3) / 2 - y, 0))
+	);
+
+	return wasOnAxis
+		? axisDistance <= boundaryDistance + tolerance
+		: axisDistance < boundaryDistance - tolerance;
+}
+
+// Finds g_2 and g_3 from a point on the axis or the boundary.
+function getCurve([x, y], onAxis, size)
+{
+	// Every one of these points is equivalent to one on the axis above i or on the line
+	// x = 1/2, which makes q = e^(2 pi i tau) real.
+	const isOnCircle = !onAxis && Math.abs(x) < 0.5;
+	const equivalentY = onAxis
+		? Math.max(y, 1 / y)
+		: isOnCircle
+			? Math.sqrt(0.5 / (1 - Math.abs(x)) - 0.25)
+			: y;
+
+	const q = (onAxis ? 1 : -1) * Math.exp(-2 * Math.PI * equivalentY);
 
 	let e4 = 1;
 	let e6 = 1;
@@ -285,7 +351,7 @@ function getCurve([x, y], size, oldG3)
 		e6 -= 504 * n ** 5 * term;
 	}
 
-	// These are for the lattice generated by 1 and tau.
+	// These are for the lattice generated by 1 and the equivalent point.
 	const g2 = -(Math.PI ** 4) / 3 * e4;
 	const g3 = 2 * Math.PI ** 6 / 27 * Math.abs(e6);
 
@@ -295,5 +361,7 @@ function getCurve([x, y], size, oldG3)
 		(maxG / g3) ** (1 / 6)
 	);
 
-	return [scale ** 4 * g2, (oldG3 < 0 ? -1 : 1) * scale ** 6 * g3];
+	const sign = (onAxis ? y < 1 : x < 0) ? -1 : 1;
+
+	return [scale ** 4 * g2, sign * scale ** 6 * g3];
 }
