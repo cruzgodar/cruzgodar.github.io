@@ -111,6 +111,8 @@ export default async function()
 		/* glsl */ `return kleinJ(0.05*I).x > 10000000000.0;`,
 		/* glsl */ `return equal_within_relative_tolerance(kleinj_from_g2_g3(1.0,0.0),1728.0);`,
 		/* glsl */ `return equal_within_relative_tolerance(kleinj_from_g2_g3(-2.0,0.8),3756.5217391);`,
+			// map_to_fun_domain (this is just outside the unit circle, and maps to the right side of it)
+		/* glsl */ `return equal_within_relative_tolerance(map_to_fun_domain(vec2(-0.3,0.95394)),vec2(0.3,0.95394));`,
 			// inverse_g2_g3
 		/* glsl */ `return equal_within_relative_tolerance(inverse_g2_g3(4.0,0.0),I);`,
 			// these two used to differ because of cancellation

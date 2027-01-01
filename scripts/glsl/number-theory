@@ -1085,7 +1085,9 @@ const int MAX_FUN = 100;
 
 vec2 map_to_fun_domain(vec2 z) {
 	for (int i = 0; i < MAX_FUN; i++) {
-		if (cmag2(z)<1.0) {
+		float mag2 = cmag2(z);
+		// On the unit circle, z and -1/z are both in the domain, so always use the one on the right.
+		if (mag2 < 0.99999 || (mag2 < 1.00001 && z.x < 0.0)) {
 			z = -cinv(z);
 		} else if (z.x <= -0.49999) { // not quite -.5, so that rounding error can't flip between the two sides
 			z += ONE;
