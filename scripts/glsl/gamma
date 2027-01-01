@@ -83,46 +83,113 @@ float gamma(int a) {
 
 
 
-// Assumption: real(z)>0
 #function digamma digamma_helper
+#requires clog ccot
+// Only for Re(z) >= 0. Shift z to the right with digamma(z) = digamma(z+1) - 1/z, and then use the asymptotic series.
 vec2 digamma_helper(vec2 z) {
-	
-	vec2 summer = -0.57721566490153286060*ONE;
-	for (int k = 0; k < 1000; k++) {
-		summer += cdiv(z-ONE,float(k+1)*(float(k)*ONE+z));
+	vec2 summer = ZERO;
+	for (int k = 0; k < 6; k++) {
+		if (z.x >= 6.0) {
+			break;
+		}
+		summer -= cinv(z);
+		z.x += 1.0;
 	}
-	return summer;
-
+	vec2 zinv = cinv(z);
+	vec2 zinv2 = cmul(zinv,zinv);
+	// The coefficients are B_2j/(2j)
+	vec2 series = ONE/12.0 - cmul(zinv2,ONE/120.0 - zinv2/252.0);
+	return summer + clog(z) - 0.5*zinv - cmul(zinv2,series);
 }
 
-// TODO: consider implementing bernoulli formula
 // check: digamma(z+ONE)-digamma(z)-cinv(z)
 vec2 digamma(vec2 z) {
-	// can use reflection formula:
-	//gamma(x) = gamma(1-x) - pi cot pi x
-
+	if (z.x < 0.0) {
+		// digamma(z) = digamma(1-z) - pi cot(pi z), and cot(pi z) has period 1
+		return digamma_helper(ONE-z) - PI*ccot(PI*vec2(fract(z.x),z.y));
+	}
 	return digamma_helper(z);
 }
 #endfunction
 
 
 
-#function polygamma polygamma_helper
-#requires cpow gamma digamma
-vec2 polygamma_helper(float m, vec2 z) {
-	vec2 summer = ZERO;
-	float m_plus_one = m+1.0;
-	for (int k = 0; k < 1000; k++) {
-		summer += cpow(z+float(k)*ONE,-m_plus_one);
+#function polygamma polygamma_phase polygamma_sum polygamma_helper
+#requires cexp cpow gamma digamma
+// e^(pi i x)
+vec2 polygamma_phase(float x) {
+	x = mod(x,2.0);
+	if (x == floor(x)) {
+		// sin(PI) isn't exactly 0, but real inputs should have real outputs
+		return vec2(1.0 - 2.0*x,0.0);
 	}
-	return cpow(-1.0,m_plus_one)*gamma(m_plus_one) * summer;
+	return vec2(cos(PI*x),sin(PI*x));
 }
 
-// Returns (m+1)th logarithmic derivative of the gamma function
+// The sum of (z+k)^(-s) over k >= 0, only for Re(z) >= 0. This is Euler-Maclaurin summation, like in hurwitz_zeta.
+vec2 polygamma_sum(float s, vec2 z) {
+	vec2 summer = ZERO;
+	for (int k = 0; k < 30; k++) {
+		if (z.x >= 5.0 + 0.5*s) {
+			break;
+		}
+		summer += cpow(z,-s);
+		z.x += 1.0;
+	}
+
+	vec2 z_power = cpow(z,-s);
+	summer += cmul(z_power,z/(s-1.0) + 0.5*ONE);
+
+	// The coefficients are B_2j/(2j)!
+	vec2 zinv = cinv(z);
+	vec2 zinv2 = cmul(zinv,zinv);
+	vec2 term = s*cmul(z_power,zinv);
+	summer += term/12.0;
+	term = (s+1.0)*(s+2.0)*cmul(term,zinv2);
+	summer -= term/720.0;
+	term = (s+3.0)*(s+4.0)*cmul(term,zinv2);
+	summer += term/30240.0;
+	term = (s+5.0)*(s+6.0)*cmul(term,zinv2);
+	summer -= term/1209600.0;
+	return summer;
+}
+
+// (-1)^s gamma(s) * sum (z+k)^(-s), where s = m+1
+vec2 polygamma_helper(float m, vec2 z) {
+	float s = m+1.0;
+	vec2 scale = gamma(s)*polygamma_phase(s);
+	if (z.x >= 0.0) {
+		return cmul(scale,polygamma_sum(s,z));
+	}
+
+	// Take the sum over every integer k, and subtract the terms with k < 0. Those are
+	// (z+k)^(-s) = e^(-+pi i s) (-z-k)^(-s), which add up to another polygamma_sum.
+	float side = z.y < 0.0 ? -1.0 : 1.0;
+	vec2 reflect_phase = polygamma_phase(-side*s);
+	vec2 result = -cmul(cmul(scale,reflect_phase),polygamma_sum(s,ONE-z));
+
+	// The sum over every integer has period 1.
+	z.x = fract(z.x);
+	if (abs(z.y) < 1.0) {
+		return result + cmul(scale,polygamma_sum(s,z) + cmul(reflect_phase,polygamma_sum(s,ONE-z)));
+	}
+
+	// Away from the real axis, those terms nearly cancel, so use the Lipschitz summation formula:
+	// the sum is (-+2 pi i)^s / gamma(s) * sum n^(s-1) e^(+-2 pi i n z) over n >= 1.
+	vec2 summer = ZERO;
+	for (int j = 1; j <= 20; j++) {
+		float n = float(j);
+		summer += cexp(vec2(s*log(2.0*PI) + m*log(n) - 2.0*PI*n*abs(z.y), 2.0*PI*side*n*z.x));
+	}
+	return result + cmul(polygamma_phase(s - 0.5*side*s),summer);
+}
+
+// Returns the mth derivative of digamma, for m >= 0
 // https://en.wikipedia.org/wiki/Polygamma_function
 // Example: polygamma(0,z) is digamma
+// If m isn't an integer, this is e^(pi i (m+1)) * gamma(m+1) * hurwitz_zeta(m+1,z). There are other ways
+// to extend polygamma to these m, and Mathematica's PolyGamma uses a different one.
 vec2 polygamma(float m, vec2 z) {
-	// can think about rewriting these using hurwitz zeta
 	if (m == 0.0) {
 		return digamma(z);
 	}

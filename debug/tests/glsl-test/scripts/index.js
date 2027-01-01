@@ -148,17 +148,16 @@ export default async function()
 		/* glsl */ `return equal_within_relative_tolerance(lambert_w(ONE),vec2(0.56714329041,0.0));`,
 /*80*/	/* glsl */ `return equal_within_relative_tolerance(lambert_w(-ONE*PI/2.0),vec2(0.0,1.57079632679));`,
 		/* glsl */ `return cabs(lambert_w(-ONE*cinv(2.7181828459)) - vec2(-1.0,0.0)) < 0.01;`,
-			// digamma -- this and polygamma add up 1000 terms of a series, so they're not as accurate as the rest
-		/* glsl */ `return cabs(digamma(40.45959427318573*ONE + 25.50759401525997*I) - vec2(3.85877389385,0.568114054368)) < 0.05;`,
+			// digamma
+		/* glsl */ `return equal_within_relative_tolerance(digamma(40.45959427318573*ONE + 25.50759401525997*I),vec2(3.85877389385,0.568114054368));`,
 		/* glsl */ `return equal_within_relative_tolerance(digamma(ONE),-0.57721566490153286060*ONE);`,
-		/* glsl */ `return cabs(digamma(ONE/2.0) - vec2(-1.96351002602,0.0)) < 0.002;`,
-		/* glsl */ `return cabs(digamma(-I) - vec2(0.0946503206225,-2.07667404747)) < 0.002;`,
+		/* glsl */ `return equal_within_relative_tolerance(digamma(ONE/2.0),vec2(-1.96351002602,0.0));`,
+		/* glsl */ `return equal_within_relative_tolerance(digamma(-I),vec2(0.0946503206225,-2.07667404747));`,
 			// polygamma
-		/* glsl */ `return cabs(polygamma(1,I) - vec2(-0.536999903377,-0.794233542759)) < 0.002;`,
+		/* glsl */ `return equal_within_relative_tolerance(polygamma(1,I),vec2(-0.536999903377,-0.794233542759));`,
 		/* glsl */ `return equal_within_relative_tolerance(polygamma(10,2.0*ONE+I),vec2(-185.173065575,-484.878199418));`,
-			// Fractional orders don't work: polygamma(2.5,z) is always 0, since it only uses the real part of (-1)^3.5.
-			// This only passed because the tolerance was 0.1, and its expected value doesn't match the usual definitions either.
-		// `return equal_within_relative_tolerance(polygamma(2.5,2.0*ONE+I),vec2(-0.0258830, -0.0752557 ));`,
+			// for fractional orders, this is e^(pi i (m+1)) gamma(m+1) zeta(m+1,z)
+		/* glsl */ `return equal_within_relative_tolerance(polygamma(2.5,2.0*ONE+I),vec2(-0.284268317452,-0.0549917785154));`,
 			// arithmetic_geometric_mean
 		/* glsl */ `return equal_within_relative_tolerance(agm(2.0*ONE,I),vec2(1.01005159362,0.7426464224));`,
 		/* glsl */ `return powermod(2,31,7) == 2;`,
@@ -289,10 +288,18 @@ export default async function()
 		/* glsl */ `return equal_within_relative_tolerance(gamma(vec2(0.2,-4.0)),vec2(0.00147511985426,-0.0027150029215));`,
 		/* glsl */ `return equal_within_relative_tolerance(gamma(vec2(-0.5,0.0)),vec2(-3.54490770181,0.0));`,
 		/* glsl */ `return equal_within_relative_tolerance(gamma(-2.5),-0.945308720483);`,
-		/* glsl */ `return cabs(digamma(vec2(-3.3,1.2)) - vec2(1.38784313787,2.83616098696)) < 0.01;`,
-		/* glsl */ `return cabs(trigamma(vec2(-2.3,1.2)) - vec2(-0.294153592988,-0.106701738598)) < 0.002;`,
-		/* glsl */ `return cabs(trigamma(vec2(3.0,-2.0)) - vec2(0.244931162141,0.192825550147)) < 0.002;`,
+		/* glsl */ `return equal_within_relative_tolerance(digamma(vec2(-3.3,1.2)),vec2(1.38784313787,2.83616098696));`,
+		/* glsl */ `return equal_within_relative_tolerance(trigamma(vec2(-2.3,1.2)),vec2(-0.294153592988,-0.106701738598));`,
+		/* glsl */ `return equal_within_relative_tolerance(trigamma(vec2(3.0,-2.0)),vec2(0.244931162141,0.192825550147));`,
 		/* glsl */ `return equal_within_relative_tolerance(polygamma(3,vec2(0.7,0.4)),vec2(-6.34865652827,-13.0181640783));`,
+		/* glsl */ `return equal_within_relative_tolerance(digamma(vec2(-250.3,0.5)),vec2(5.77571632152,3.04661787621));`,
+		/* glsl */ `return equal_within_relative_tolerance(digamma(vec2(-2.7,-30.0)),vec2(3.40680939693,-1.67707084889));`,
+		/* glsl */ `return equal_within_relative_tolerance(trigamma(vec2(-6.3,0.0)),vec2(14.9326179347,0.0));`,
+		/* glsl */ `return equal_within_relative_tolerance(polygamma(2,vec2(-90.25,-0.375)),vec2(-21.6561900052,-8.59931918271));`,
+		/* glsl */ `return equal_within_relative_tolerance(polygamma(3,vec2(-5.6,2.5)),vec2(-0.00296154120044,-0.00620673531416));`,
+		/* glsl */ `return equal_within_relative_tolerance(polygamma(10,vec2(-3.3,-4.0)),vec2(-0.00549627302301,0.0114967489885));`,
+		/* glsl */ `return equal_within_relative_tolerance(polygamma(2.5,vec2(-3.3,0.6)),vec2(-12.9913365358,-4.70148574382));`,
+		/* glsl */ `return equal_within_relative_tolerance(polygamma(0.5,vec2(-1.7,-1.4)),vec2(1.05400223478,-0.304128348387));`,
 			// zeta functions
 		/* glsl */ `return equal_within_relative_tolerance(zeta(vec2(0.5,14.0)),vec2(0.02224114261,-0.103258123266));`,
 		/* glsl */ `return equal_within_relative_tolerance(zeta(vec2(-3.5,2.0)),vec2(-0.00356097996492,0.0426225373148));`,
@@ -419,6 +426,26 @@ export default async function()
 				for (int k = 0; k < 12; k++) {
 					vec2 z = vec2(-6.0 + 12.0*(float(j)+0.4)/12.0, -6.0 + 12.0*(float(k)+0.6)/12.0);
 					if (!equal_within_relative_tolerance(gamma(z+ONE), cmul(z,gamma(z)))) {
+						return false;
+					}
+				}
+			}
+			return true;`,
+			// digamma(2z) = (digamma(z) + digamma(z+1/2))/2 + log(2)
+		/* glsl */ `for (int j = 0; j < 12; j++) {
+				for (int k = 0; k < 12; k++) {
+					vec2 z = vec2(-6.0 + 12.0*(float(j)+0.4)/12.0, -6.0 + 12.0*(float(k)+0.6)/12.0);
+					if (!equal_within_relative_tolerance(digamma(2.0*z), 0.5*(digamma(z) + digamma(z+0.5*ONE)) + log(2.0)*ONE)) {
+						return false;
+					}
+				}
+			}
+			return true;`,
+			// polygamma(3,z) = polygamma(3,z+1) + 6/z^4
+		/* glsl */ `for (int j = 0; j < 12; j++) {
+				for (int k = 0; k < 12; k++) {
+					vec2 z = vec2(-6.0 + 12.0*(float(j)+0.4)/12.0, -6.0 + 12.0*(float(k)+0.6)/12.0);
+					if (!equal_within_relative_tolerance(polygamma(3,z), polygamma(3,z+ONE) + 6.0*cpow(z,-4.0))) {
 						return false;
 					}
 				}
