@@ -16,7 +16,7 @@ export default function()
 
 	const wpApplet = new ComplexMaps({
 		canvas: $("#wp-canvas"),
-		generatingCode: "wp(z, inverse_g2_g3(g2Arg, g3Arg))",
+		generatingCode: "wp(z, inverse_g2_g3(-4.0 * g2Arg, -4.0 * g3Arg))",
 		uniformCode,
 		uniforms: {
 			g2Arg: g2,
@@ -27,7 +27,7 @@ export default function()
 
 	const wpprimeApplet = new ComplexMaps({
 		canvas: $("#wpprime-canvas"),
-		generatingCode: "wpprime(z, inverse_g2_g3(g2Arg, g3Arg))",
+		generatingCode: "wpprime(z, inverse_g2_g3(-4.0 * g2Arg, -4.0 * g3Arg))",
 		uniformCode,
 		uniforms: {
 			g2Arg: g2,
