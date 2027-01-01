@@ -482,7 +482,7 @@ vec2 eisenstein(float k, vec2 z) {
 
 // Returns eta^24 where eta is the dedekind eta function
 // Note: this is the modular discriminant over (2pi)^12
-// equivalently, E_4^3 - 27E_6^2
+// equivalently, (E_4^3 - E_6^2)/1728
 #function delta
 #requires cexp cpow reduce_to_fundamental_domain
 vec2 delta(vec2 z) {
@@ -517,9 +517,10 @@ vec2 delta(vec2 z) {
 	b = 2.0 * b + ONE;
 	c = 2.0 * c + ONE;
 
-	vec2 prod = cpow(0.5*cmul(cmul(a,b),c),8.0);
+	// near the real axis, prod^2 can underflow even though the answer doesn't
+	vec2 prod = cpow(0.5*cmul(cmul(a,b),c),4.0);
 	// can multiply by (2*pi)^12... or not
-	return cmul(automorphyFactor,prod);
+	return cmul(cmul(automorphyFactor,prod),prod);
 }
 #endfunction
 
@@ -527,18 +528,15 @@ vec2 delta(vec2 z) {
 
 // delta(q)
 #function deltaq
-#requires cpow
+#requires delta clog
 vec2 deltaq(vec2 z) {
-	if (cmag2(z) >= 1.0)
+	if (cmag2(z) >= 1.0 || cmag2(z) == 0.0)
 	{
 		return ZERO;
 	}
-	vec2 q = z;
-	vec2 prod = q;
-	for (int j = 1; j < DELTA_BOUND; j++) {
-		prod = cmul(prod,cpow(ONE-cpow(q,float(j)),24.0));
-	}
-	return prod;
+	// z = e^(2 pi i tau). Going through tau is accurate even when |z| is close to 1, where the product converges slowly.
+	vec2 log_q = clog(z);
+	return delta(vec2(log_q.y,-log_q.x)/(2.0*PI));
 }
 #endfunction
 
@@ -854,34 +852,17 @@ vec2 kleinJ(vec2 z) {
 
 // Klein's j-invariant as a function of q = exp(2 pi i z)
 #function kleinjq
-#requires cpow
+#requires kleinj clog
 vec2 kleinjq(vec2 q) {
 	if (q.x*q.x+q.y*q.y >= 1.0) {
 		return ZERO;
 	}
-	q = cpow(q,0.5);
-
-	vec2 a = ONE;
-	vec2 b = ZERO;
-	vec2 c = ZERO;
-
-	float alternate_j = -1.0;
-	for (int j = 1; j < THETA_BOUND; j++) {
-		a += cpow(q,float(j*(j+1)));
-		b += cpow(q,float(j*j));
-		c += alternate_j *cpow(q,float(j*j));
-
-		alternate_j = -alternate_j;
+	if (cmag2(q) == 0.0) {
+		return kleinj(8.0*I);
 	}
-
-	a = 2.0 * a;
-	b = 2.0 * b + ONE;
-	c = 2.0 * c + ONE;
-
-	a = cmul(q,cmul(q,cpow(a,8.0)));
-	b = cpow(b,8.0);
-	c = cpow(c,8.0);
-	return 32.0 * cdiv(cpow(a+b+c,3.0),cmul(cmul(a,b),c));
+	// Going through tau is accurate even when |q| is close to 1
+	vec2 log_q = clog(q);
+	return kleinj(vec2(log_q.y,-log_q.x)/(2.0*PI));
 }
 #endfunction
 
@@ -889,34 +870,9 @@ vec2 kleinjq(vec2 q) {
 
 // =kleinjq(z)/1728
 #function kleinJq
-#requires cpow
+#requires kleinjq
 vec2 kleinJq(vec2 q) {
-	if (q.x*q.x+q.y*q.y >= 1.0) {
-		return ZERO;
-	}
-	q = cpow(q,0.5); //???
-
-	vec2 a = ONE;
-	vec2 b = ZERO;
-	vec2 c = ZERO;
-
-	float alternate_j = -1.0;
-	for (int j = 1; j < THETA_BOUND; j++) {
-		a += cpow(q,float(j*(j+1)));
-		b += cpow(q,float(j*j));
-		c += alternate_j *cpow(q,float(j*j));
-
-		alternate_j = -alternate_j;
-	}
-
-	a = 2.0 * a;
-	b = 2.0 * b + ONE;
-	c = 2.0 * c + ONE;
-
-	a = cmul(q,cmul(q,cpow(a,8.0)));
-	b = cpow(b,8.0);
-	c = cpow(c,8.0);
-	return cdiv(cpow(a+b+c,3.0),54.0*cmul(cmul(a,b),c));
+	return kleinjq(q)/1728.0;
 }
 #endfunction
 
