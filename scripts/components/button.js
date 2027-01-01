@@ -26,6 +26,11 @@ export class Button extends AppletInputControl
 
 		this.appletControlElement.addEventListener("click", () =>
 		{
+			if (this.disabled)
+			{
+				return;
+			}
+
 			this.onInput();
 		});
 	}
@@ -94,6 +99,11 @@ export class ToggleButton extends AppletInputControl
 
 		this.appletControlElement.addEventListener("click", () =>
 		{
+			if (this.disabled)
+			{
+				return;
+			}
+			
 			this.setValue({});
 		});
 	}

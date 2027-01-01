@@ -1245,7 +1245,7 @@ body:has(#banner)
 	position: relative;
 }
 
-.applet-input-control:not(.expanded)
+.applet-input-control:not(.expanded, .disabled)
 {
 	cursor: pointer;
 }
@@ -1268,10 +1268,10 @@ body:has(#banner)
 	min-height: 40px;
 }
 
-.applet-number-input .applet-input-control-name
+.applet-number-input  .name-value
 {
-	margin-left: 4px;
-	margin-right: 4px;
+	margin-left: 8px;
+	margin-right: 8px;
 }
 
 .applet-input-control-value-container

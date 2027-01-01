@@ -640,7 +640,7 @@ export class NumberInput extends AppletInputControl
 	}) {
 		Object.assign(this.slider.containerElement.style, {
 			width: "100%",
-			marginLeft: "8px",
+			marginLeft: "4px",
 			marginRight: "8px",
 			display: "block",
 			transform: "translateX(0)",
@@ -760,7 +760,7 @@ export class NumberInput extends AppletInputControl
 		
 		Object.assign(this.slider.containerElement.style, {
 			width: `${this.#expandedSliderWidth}px`,
-			marginLeft: "8px",
+			marginLeft: "4px",
 			marginRight: "8px",
 			transform: "translateX(0)",
 			flexShrink: 0,

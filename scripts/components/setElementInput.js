@@ -109,7 +109,7 @@ export class SetElementInput extends AppletInputControl
 				event: "click",
 				callback: () =>
 				{
-					if (this.isExpanded)
+					if (this.isExpanded && !this.disabled)
 					{
 						this.setValue({ value: id });
 					}

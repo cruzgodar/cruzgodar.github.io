@@ -325,6 +325,7 @@ export class AppletControl
 	appletControlParentElement;
 	name;
 	disabled = false;
+	#disabledAnimation;
 	loaded;
 	loadResolve;
 
@@ -347,6 +348,43 @@ export class AppletControl
 
 			appletControlParentElements.set(parentElement, this.appletControlParentElement);
 		}
+	}
+
+	async setDisabled(disabled)
+	{
+		this.disabled = disabled;
+
+		const filter = getComputedStyle(this.element).filter;
+		const opacityMatch = filter.match(/opacity\(([^)]+)\)/);
+		const oldOpacity = opacityMatch ? parseFloat(opacityMatch[1]) : 1;
+		
+		if (this.disabled)
+		{
+			this.element.classList.add("disabled");
+			this.element.dispatchEvent(new MouseEvent("mouseleave"));
+		}
+
+		else
+		{
+			this.element.classList.remove("disabled");
+		}
+
+		if (this.disabled && this.isExpanded)
+		{
+			this.contract?.();
+		}
+
+		this.#disabledAnimation = this.element.animate([
+			{ filter: `opacity(${oldOpacity})` },
+			{ filter: `opacity(${this.disabled ? 0.5 : 1})` },
+		], { duration: expandAnimationTime, easing: appletControlEasing, fill: "forwards" });
+
+		try { await this.#disabledAnimation.finished; }
+		catch { return; }
+
+		this.element.style.filter = `opacity(${this.disabled ? 0.5 : 1})`;
+
+		this.#disabledAnimation.cancel();
 	}
 }
 
@@ -493,7 +531,7 @@ export class AppletInputControl extends AppletControl
 
 		this.appletControlElement.addEventListener("click", (e) =>
 		{
-			if (!this.isExpanded && this.canExpand)
+			if (!this.isExpanded && this.canExpand && !this.disabled)
 			{
 				// Used to set the caret position when open for StringInputs.
 				const caret = document.caretPositionFromPoint?.(e.clientX, e.clientY);
@@ -543,6 +581,7 @@ export class AppletInputControl extends AppletControl
 					this.isExpanded
 					&& !this.#isAnimating
 					&& this.lastPointerType === "touch"
+					&& !this.disabled
 				) {
 					this.focusValueElement(false);
 				}
@@ -600,6 +639,11 @@ export class AppletInputControl extends AppletControl
 			element: this.element,
 			scale: () =>
 			{
+				if (this.disabled)
+				{
+					return 1;
+				}
+
 				const rect = this.element.getBoundingClientRect();
 				const d = rect.height + rect.width * 0.5;
 				return (d + 7) / d;

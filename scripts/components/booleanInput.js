@@ -58,6 +58,11 @@ export class BooleanInput extends AppletInputControl
 
 		this.appletControlElement.addEventListener("click", () =>
 		{
+			if (this.disabled)
+			{
+				return;
+			}
+
 			this.setValue({
 				value: !this.value
 			});

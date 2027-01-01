@@ -940,7 +940,7 @@ export class JuliaSetExplorer extends AnimationFrameApplet
 
 		if (this.switchJuliaModeButton)
 		{
-			this.switchJuliaModeButton.disabled = this.juliaMode === "juliaPicker";
+			this.switchJuliaModeButton.setDisabled(this.juliaMode === "juliaPicker");
 		}
 
 		resolve();
