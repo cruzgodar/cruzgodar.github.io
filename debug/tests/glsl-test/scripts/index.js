@@ -45,7 +45,7 @@ export default async function()
 			// asin
 		/* glsl */ `return casin(I) == cmul(I,clog(ONE+cpow(2.0,0.5)*ONE));`,
 			// acos
-		/* glsl */ `return cacos(I) == PI*ONE/2.0 + cmul(I,clog(-ONE+cpow(2.0,0.5)*ONE));`,
+		/* glsl */ `return equal_within_relative_tolerance(cacos(I), PI*ONE/2.0 + cmul(I,clog(-ONE+cpow(2.0,0.5)*ONE)));`,
 			// atan
 		/* glsl */ `return equal_within_relative_tolerance(catan(0.5*ONE),ONE*0.463647609000806116214256);`,
 		/* glsl */ `return equal_within_relative_tolerance(catan(ONE+I), PI/4.0*ONE + 0.5*cmul(I,clog(2.0*ONE-I)));`,
@@ -83,7 +83,7 @@ export default async function()
 		/* glsl */ `return equal_within_relative_tolerance(cacsch(ONE+I/2.0), vec2(0.763884345953711, -0.311225797244761));`,
 		/* glsl */ `return equal_within_relative_tolerance(cacsch(ONE-I/2.0), vec2(0.763884345953711, 0.311225797244761));`,
 			// asech
-		/* glsl */ `return equal_within_relative_tolerance(casech(ONE/2.0), vec2(0.533218290584112, -0.797709970075392));`,
+		/* glsl */ `return equal_within_relative_tolerance(casech(ONE+I/2.0), vec2(0.533218290584112, -0.797709970075392));`,
 		
 		/* glsl */ `return equal_within_relative_tolerance(casech(ONE-I/2.0), vec2(0.533218290584112, 0.797709970075392));`,
 			// acoth
@@ -127,8 +127,7 @@ export default async function()
 		/* glsl */ `return equal_within_relative_tolerance(delta(I),ONE*cpow(gamma(1.0/4.0),24.0)/(16777216.0* cpow(PI,18.0)));`, // .001785
 		/* glsl */ `return equal_within_sharp_absolute_tolerance(delta(rho),-27.0*ONE*cpow(gamma(1.0/3.0),36.0)/(16777216.0* cpow(PI,24.0)));`, // -.004805
 			// SU3 stuff
-			// unstable at zero
-		/* glsl */ `return equal_within_absolute_tolerance(su3_character(3,4,.01*I),90.0*ONE);`,
+		/* glsl */ `return equal_within_absolute_tolerance(su3_character(3,4,ZERO),90.0*ONE);`,
 			// rising factorials
 		/* glsl */ `return equal_within_relative_tolerance(rising_factorial(-8.0,2),56.0);`,
 		/* glsl */ `return equal_within_relative_tolerance(rising_factorial(7.5,3),605.625);`,
@@ -144,8 +143,7 @@ export default async function()
 			// Lambert W
 		/* glsl */ `return equal_within_absolute_tolerance(lambert_w(vec2(-3.249538538483136,3.2274562027852958)),vec2(0.98397810868565668,1.4010764370433776));`,
 		/* glsl */ `return equal_within_absolute_tolerance(lambert_w(vec2(-0.009898889724885729, 0.20871443884942303)),vec2(0.030846799185485886,0.20024000517866644));`,
-			//why doesn't this work for ONE exactly?
-		/* glsl */ `return equal_within_absolute_tolerance(lambert_w(ONE+.0000001*I), 0.5671432904097838729999686622103*ONE);`,
+		/* glsl */ `return equal_within_absolute_tolerance(lambert_w(ONE), 0.5671432904097838729999686622103*ONE);`,
 /*80*/	/* glsl */ `return equal_within_absolute_tolerance(lambert_w(-ONE*PI/2.0), I*PI/2.0);`,
 		/* glsl */ `return equal_within_absolute_tolerance(lambert_w(-ONE*cinv(2.7181828459)), -ONE);`,
 			//digamma
@@ -162,6 +160,37 @@ export default async function()
 		/* glsl */ `return equal_within_absolute_tolerance(agm(2.0*ONE,I),vec2(1.010051593619580924333050617727020, 0.7426464223997775055939));`,
 		/* glsl */ `return powermod(2,31,7) == 2;`,
 		/* glsl */ `return powermod(3,600,4) == 1;`,
+			// Everything from here on used to be wrong
+			// far from the origin
+		/* glsl */ `return equal_within_relative_tolerance(ctanh(50.0*ONE+I),ONE);`,
+		/* glsl */ `return equal_within_relative_tolerance(ccot(ONE-50.0*I),I);`,
+		/* glsl */ `return equal_within_relative_tolerance(gamma(30.5)/pow(10.0,31.0),4.8226969334909);`,
+		/* glsl */ `return equal_within_relative_tolerance(zeta(vec2(-33.0,0.0)).x/1000000000.0,-12.635724795916667);`,
+			// hypergeometric functions
+		/* glsl */ `return equal_within_relative_tolerance(hypergeometric2f1(1.0,1.0,2.0,-3.0*ONE),log(4.0)/3.0*ONE);`,
+		/* glsl */ `return equal_within_relative_tolerance(hypergeometric2f1(0.5,0.5,1.0,-3.0*ONE),0.686440250309*ONE);`,
+		/* glsl */ `return equal_within_relative_tolerance(hypergeometricf1(0.3,0.4,0.2,1.0,0.3*ONE,0.2*I),vec2(1.04103959559, 0.0130092472334));`,
+		/* glsl */ `return equal_within_relative_tolerance(hypergeometricf2(0.7,0.9,0.8,0.4,0.5,0.3*ONE,0.2*I),vec2(1.48148230538, 0.64790428853));`,
+			// theta functions
+		/* glsl */ `return equal_within_relative_tolerance(theta3(vec2(0.2,2.1),I)/100000.0,vec2(-8.73948169827, -5.66317102442));`,
+		/* glsl */ `return equal_within_relative_tolerance(wsigma(vec2(0.2,2.1),I),vec2(157.283152331, -160.293945008));`,
+			// modular forms
+		/* glsl */ `return equal_within_relative_tolerance(eisenstein(18.0,1.2*I),vec2(0.961787266043,0.0));`,
+		/* glsl */ `return equal_within_relative_tolerance(eisenstein(2.0,I),3.0/PI*ONE);`,
+		/* glsl */ `return equal_within_relative_tolerance(kleinjq(0.95*I),kleinj(vec2(0.25,-log(0.95)/(2.0*PI))));`,
+		/* glsl */ `return equal_within_relative_tolerance(kleinj(inverse_j(vec2(-3000.0,2000.0))),vec2(-3000.0,2000.0));`,
+		/* glsl */ `return in_fun_domain(vec2(0.3,1.2)) && !in_fun_domain(vec2(0.7,1.2));`,
+			// the left half-plane, where the principal square root is the wrong one
+		/* glsl */ `return equal_within_relative_tolerance(agm(vec2(-2.5,2.8),ONE),vec2(-0.0195860407296, 1.66778265371));`,
+			// hurwitz_zeta
+		/* glsl */ `return equal_within_relative_tolerance(hurwitz_zeta(vec2(0.5,2.0),1.0/3.0),vec2(-0.97587115084, 0.855806271965));`,
+		/* glsl */ `return equal_within_relative_tolerance(hurwitz_zeta(vec2(-4.5,3.0),1.0/3.0),vec2(0.0739532007891, 0.072814423938));`,
+			// combinatorics
+		/* glsl */ `return divisor(200.0) == 465.0;`,
+		/* glsl */ `return equal_within_relative_tolerance(factorial(25.0)/pow(10.0,25.0),1.5511210043);`,
+		/* glsl */ `return equal_within_relative_tolerance(binomial(5.5,4.0),9.0234375);`,
+		/* glsl */ `return equal_within_relative_tolerance(bernoulli(36.0)/pow(10.0,13.0),-1.3711655205);`,
+		/* glsl */ `return powermod(2,1000003,997) == 863;`,
 	];
 
 	const options =
