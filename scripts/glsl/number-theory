@@ -146,74 +146,124 @@ vec4 reduce_to_fundamental_domain(vec2 z, out vec2 matrix_cd) {
 // #endfunction
 
 
-// https://arxiv.org/pdf/1806.06725.pdf
-// TODO: implement quasiperiodicity, a la https://mathworld.wolfram.com/JacobiThetaFunctions.html
-#function theta1
-#requires cexp cpow
-vec2 theta1(vec2 z, vec2 t) {
+// Moves z close to the real axis by subtracting n*t, where theta(z) = (+-1)^n * theta_factor(exponent) * theta(z - n*t)
+// See https://mathworld.wolfram.com/JacobiThetaFunctions.html
+#function theta_reduce theta_exp theta_factor
+#requires cexp
+vec2 theta_reduce(vec2 z, vec2 t, out float n, out vec2 exponent) {
+	n = floor(z.y/t.y + 0.5);
+	z -= n*t;
+	z.x -= 2.0*floor(0.5*z.x + 0.5);
+	// -pi*i*(n^2 t + 2nz)
+	vec2 temp = n*(n*t + 2.0*z);
+	exponent = PI*vec2(temp.y,-temp.x);
+	return z;
+}
 
-	vec2 q = cexp(PI * vec2(-t.y,t.x));
-	vec2 q4 = cexp(PI/4.0 * vec2(-t.y,t.x));
-	vec2 w = cexp(PI * vec2(-z.y,z.x));
-	vec2 v = cdiv(1.0,w);
-	vec2 summer = w-v;
-	float alternate_j = -1.0;
-	for (int j = 1; j < THETA_BOUND; j++) {
-		summer += alternate_j * cmul(cpow(q,float(j*(j+1))),cpow(w,float(2*j+1))-cpow(v,float(2*j+1)));
+// e^(pi i z)
+vec2 theta_exp(vec2 z) {
+	return cexp(PI*vec2(-z.y,z.x));
+}
+
+// e^z, except that it stops growing before it overflows. Infinities turn into NaN as soon as they're multiplied.
+vec2 theta_factor(vec2 z) {
+	return cexp(vec2(min(z.x,80.0),z.y));
+}
+#endfunction
+
+
+
+// https://arxiv.org/pdf/1806.06725.pdf
+// In all of these, powers of q and e^(pi i z) are combined before exponentiating, since they can overflow separately.
+#function theta1
+#requires theta_reduce
+vec2 theta1(vec2 z, vec2 t) {
+	if (t.y <= 0.0) {
+		return ZERO;
+	}
+	float n;
+	vec2 exponent;
+	z = theta_reduce(z,t,n,exponent);
+
+	vec2 summer = ZERO;
+	float alternate_j = 1.0;
+	for (int j = 0; j < THETA_BOUND; j++) {
+		float k = float(j)+0.5;
+		summer += alternate_j * (theta_exp(k*k*t + 2.0*k*z) - theta_exp(k*k*t - 2.0*k*z));
 		alternate_j = -alternate_j;
 	}
-	return cmul(vec2(q4.y,-q4.x),summer);
+	if (mod(n,2.0) == 1.0) {
+		summer = -summer;
+	}
+	return cmul(theta_factor(exponent),vec2(summer.y,-summer.x));
 }
 #endfunction
 
 
 
 #function theta2
-#requires cexp cpow
+#requires theta_reduce
 vec2 theta2(vec2 z, vec2 t) {
-	vec2 q = cexp(PI * vec2(-t.y,t.x));
-	vec2 q4 = cexp(PI/4.0 * vec2(-t.y,t.x));
-	vec2 w = cexp(PI * vec2(-z.y,z.x));
-	vec2 v = cdiv(1.0,w);
-	vec2 summer = w+v;
-	for (int j = 1; j < THETA_BOUND; j++) {
-		summer += cmul(cpow(q,float(j*(j+1))),cpow(w,float(2*j+1))+cpow(v,float(2*j+1)));
+	if (t.y <= 0.0) {
+		return ZERO;
 	}
-	return cmul(q4,summer);
+	float n;
+	vec2 exponent;
+	z = theta_reduce(z,t,n,exponent);
+
+	vec2 summer = ZERO;
+	for (int j = 0; j < THETA_BOUND; j++) {
+		float k = float(j)+0.5;
+		summer += (theta_exp(k*k*t + 2.0*k*z) + theta_exp(k*k*t - 2.0*k*z));
+	}
+	return cmul(theta_factor(exponent),summer);
 }
 #endfunction
 
 
 
 #function theta3
-#requires cexp cpow
+#requires theta_reduce
 vec2 theta3(vec2 z, vec2 t) {
-	vec2 q = cexp(PI * vec2(-t.y,t.x));
-	vec2 w = cexp(PI * vec2(-z.y,z.x));
-	vec2 v = cdiv(1.0,w);
+	if (t.y <= 0.0) {
+		return ZERO;
+	}
+	float n;
+	vec2 exponent;
+	z = theta_reduce(z,t,n,exponent);
+
 	vec2 summer = ONE;
 	for (int j = 1; j < THETA_BOUND; j++) {
-		summer += cmul(cpow(q,float(j*j)),cpow(w,float(2*j))+cpow(v,float(2*j)));
+		float k = float(j);
+		summer += (theta_exp(k*k*t + 2.0*k*z) + theta_exp(k*k*t - 2.0*k*z));
 	}
-	return summer;
+	return cmul(theta_factor(exponent),summer);
 }
 #endfunction
 
 
 
 #function theta4
-#requires cexp cpow
+#requires theta_reduce
 vec2 theta4(vec2 z, vec2 t) {
-	vec2 q = cexp(PI * vec2(-t.y,t.x));
-	vec2 w = cexp(PI * vec2(-z.y,z.x));
-	vec2 v = cdiv(1.0,w);
-	float alternate_j = -1.0;
+	if (t.y <= 0.0) {
+		return ZERO;
+	}
+	float n;
+	vec2 exponent;
+	z = theta_reduce(z,t,n,exponent);
+
 	vec2 summer = ONE;
+	float alternate_j = -1.0;
 	for (int j = 1; j < THETA_BOUND; j++) {
-		summer += alternate_j * cmul(cpow(q,float(j*j)),cpow(w,float(2*j))+cpow(v,float(2*j)));
+		float k = float(j);
+		summer += alternate_j * (theta_exp(k*k*t + 2.0*k*z) + theta_exp(k*k*t - 2.0*k*z));
 		alternate_j = -alternate_j;
 	}
-	return summer;
+	if (mod(n,2.0) == 1.0) {
+		summer = -summer;
+	}
+	return cmul(theta_factor(exponent),summer);
 }
 #endfunction
 
@@ -665,45 +715,48 @@ vec2 wpprime(vec2 z, vec2 t) {
 // Uses the garbage implementation outlined at https://mathworld.wolfram.com/WeierstrassSigmaFunction.html
 // which uses the garbage notation that w = e^{i z} not e^{i pi z}.
 #function wsigma
-#requires cexp cpow
+#requires theta_reduce cexp reduce_to_fundamental_domain
 vec2 wsigma(vec2 z, vec2 t) {
-	// TODO: implement quasiperiodicity?
-	vec2 q = cexp(PI * vec2(-t.y,t.x));
-	vec2 q4 = cexp(PI/4.0 * vec2(-t.y,t.x));
+	// extend domain to allow strange tau values
+	if (t.y < 0.0) {
+		t = -t;
+	}
 
-	vec2 w = ONE;
-	vec2 v = ONE;
+	// sigma(z,t) = (ct+d) * sigma(z/(ct+d),(at+b)/(ct+d))
+	vec2 matrix_cd;
+	vec4 result = reduce_to_fundamental_domain(t, matrix_cd);
+	vec2 scale = matrix_cd.x*t + matrix_cd.y*ONE;
+	z = cdiv(z,scale);
+	t = result.xy;
 
-// theta evaluated at pi z -> z
-	vec2 w_PI= cexp(PI*vec2(-z.y,z.x));
-	vec2 v_PI = cdiv(1.0,w_PI);
+	float n;
+	vec2 exponent;
+	vec2 w = theta_reduce(z,t,n,exponent);
 
-	vec2 thetaz1 = w_PI-v_PI;
+	// theta1(w), and the first and third derivatives of theta1 at 0 over pi and -pi^3, all without the factor of q^(1/4)
+	vec2 thetaz1 = ZERO;
+	vec2 thetaz1_prime = ZERO;
+	vec2 thetaz1_triple_prime = ZERO;
 
-// theta1'(0,q)
-	vec2 thetaz1_prime = 2.0*ONE;
-	vec2 thetaz1_triple_prime = 2.0*ONE;
+	float alternate_j = 1.0;
+	for (int j = 0; j < THETA_BOUND; j++) {
+		float k = float(2*j+1);
+		vec2 qt = float(j*(j+1))*t;
+		vec2 q_power = 2.0*alternate_j * theta_exp(qt);
 
-	float alternate_j = -1.0;
-	for (int j = 1; j < THETA_BOUND; j++) {
-		thetaz1 += alternate_j * cmul(cpow(q,float(j*(j+1))),cpow(w_PI,float(2*j+1))-cpow(v_PI,float(2*j+1)));
-
-
-		thetaz1_prime += float(2*j+1)*alternate_j * cpow(q,float(j*(j+1))) * 2.0;
-		thetaz1_triple_prime += float((2*j+1)*(2*j+1)*(2*j+1))*alternate_j * cpow(q,float(j*(j+1))) * 2.0;
+		thetaz1 += alternate_j * (theta_exp(qt + k*w) - theta_exp(qt - k*w));
+		thetaz1_prime += k * q_power;
+		thetaz1_triple_prime += k*k*k * q_power;
 
 		alternate_j = -alternate_j;
 	}
+	thetaz1 = vec2(thetaz1.y,-thetaz1.x);
+	if (mod(n,2.0) == 1.0) {
+		thetaz1 = -thetaz1;
+	}
 
-	thetaz1 = cmul(vec2(q4.y,-q4.x),thetaz1);
-
-
-	thetaz1_prime =cmul(q4,thetaz1_prime);
-	thetaz1_triple_prime = -cmul(q4,thetaz1_triple_prime);
-
-	vec2 prod = cdiv(ONE,PI*thetaz1_prime);
-	prod = cmul(prod,cexp(-PI*PI*cdiv(cmul(cmul(z,z),thetaz1_triple_prime),6.0*thetaz1_prime)));
-	return cmul(prod,thetaz1);
+	exponent += PI*PI/6.0 * cmul(cmul(z,z),cdiv(thetaz1_triple_prime,thetaz1_prime));
+	return cmul(cmul(scale,theta_factor(exponent)),cdiv(thetaz1,PI*thetaz1_prime));
 }
 #endfunction
 
