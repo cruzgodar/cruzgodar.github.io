@@ -107,6 +107,17 @@ export default async function()
 			// kleinj
 /*60*/	/* glsl */ `return equal_within_relative_tolerance(kleinJ(I),ONE);`,
 		/* glsl */ `return equal_within_relative_tolerance(kleinJ(25.0*ONE+2.0*I),166.375*ONE);`,
+			// near a cusp, where this used to underflow
+		/* glsl */ `return kleinJ(0.05*I).x > 10000000000.0;`,
+		/* glsl */ `return equal_within_relative_tolerance(kleinj_from_g2_g3(1.0,0.0),1728.0);`,
+		/* glsl */ `return equal_within_relative_tolerance(kleinj_from_g2_g3(-2.0,0.8),3756.5217391);`,
+			// inverse_g2_g3
+		/* glsl */ `return equal_within_relative_tolerance(inverse_g2_g3(4.0,0.0),I);`,
+			// these two used to differ because of cancellation
+		/* glsl */ `return equal_within_relative_tolerance(inverse_g2_g3(0.0,8.0),vec2(0.5,0.8660254038));`,
+		/* glsl */ `return equal_within_relative_tolerance(inverse_g2_g3(0.0,-8.0),vec2(0.5,0.8660254038));`,
+		/* glsl */ `return equal_within_relative_tolerance(inverse_g2_g3(g2(1.3*I),g3(1.3*I)),1.3*I);`,
+		/* glsl */ `return equal_within_relative_tolerance(inverse_g2_g3(g2(vec2(0.5,1.2)),g3(vec2(0.5,1.2))),vec2(0.5,1.2));`,
 			// 2F1
 		/* glsl */ `return equal_within_absolute_tolerance(hypergeometric2f1(0.1,0.2,0.3,rho),vec2(0.96337183439893319229154, 0.0345873415880728314444805284));`,
 		/* glsl */ `return equal_within_absolute_tolerance(hypergeometric2f1(1.1,-0.2,0.7,0.1*ONE-I),vec2(1.08966, 0.262795));`,
