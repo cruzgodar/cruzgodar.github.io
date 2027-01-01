@@ -7,6 +7,8 @@ import { clamp, viewTransition } from "../src/utils.js";
 
 export const appletControlEasing = "cubic-bezier(0.5, 1, 0.75, 1)";
 
+const inOutEasing = "cubic-bezier(0.5, 0, 0.5, 1)";
+
 const maxColumnsInLandscape = 3;
 const stringInputMaxSpanAmount = 3;
 // Must be kept in sync with the grid-template-columns attribute of .applet-controls.
@@ -62,6 +64,9 @@ class AppletControlParentElement
 	element;
 
 	maxExpandedControlWidth;
+
+	lastViewportHeight;
+	maxWidthAnimation;
 
 	constructor(element)
 	{
@@ -263,7 +268,7 @@ class AppletControlParentElement
 
 
 
-	updateCanvasElement()
+	async updateCanvasElement()
 	{
 		if (!this.canvasElement)
 		{
@@ -276,7 +281,7 @@ class AppletControlParentElement
 
 		// Measured from vh so that it doesn't change abruptly on iOS when scrolling.
 		const headerHeight = headerElement.getBoundingClientRect().height;
-		const maxLandscapeWidth = viewportHeight - headerHeight - margin;
+		const maxLandscapeWidth = window.innerHeight - headerHeight - margin;
 
 		const maxPortraitWidth = maxLandscapeWidth
 			- this.element.getBoundingClientRect().height;
@@ -285,7 +290,29 @@ class AppletControlParentElement
 			? clamp(maxLandscapeWidth, minCanvasSize, maxCanvasSizeLandscape)
 			: clamp(maxPortraitWidth, minCanvasSize, maxCanvasSizePortrait);
 
-		this.canvasElement.style.maxWidth = `${maxWidth}px`;
+		// Indicative of chrome resizing on iOS.
+		if (this.lastViewportHeight === viewportHeight)
+		{
+			const oldMaxWidth = getComputedStyle(this.canvasElement).maxWidth;
+
+			this.maxWidthAnimation = this.canvasElement.animate([
+				{ maxWidth: oldMaxWidth }, { maxWidth: `${maxWidth}px` }
+			], { duration: 300, easing: inOutEasing, fill: "forwards" });
+
+			try { await this.maxWidthAnimation.finished; }
+			catch { return; }
+
+			this.canvasElement.style.maxWidth = `${maxWidth}px`;
+
+			this.maxWidthAnimation.cancel();
+		}
+
+		else
+		{
+			this.canvasElement.style.maxWidth = `${maxWidth}px`;
+		}
+
+		this.lastViewportHeight = viewportHeight;
 	}
 }
 
