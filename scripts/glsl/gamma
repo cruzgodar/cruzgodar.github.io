@@ -1,9 +1,8 @@
-#function gamma gamma_helper gamma_float_helper
-#requires cpow cexp csin
-vec2 gamma_helper(vec2 a)
+#function gamma gamma_series gamma_exponent gamma_exp gamma_helper gamma_float_helper
+#requires clog cexp csin
+// The Lanczos series, which is gamma(a + 1) / (t^(a + 0.5) * e^(-a)) with t = a + 7.5
+vec2 gamma_series(vec2 a)
 {
-	a -= ONE;
-
 	vec2 y = GAMMA_CONST_0;
 	y += cdiv(GAMMA_CONST_1, vec2(a.x + 1.0, a.y));
 	y += cdiv(GAMMA_CONST_2, vec2(a.x + 2.0, a.y));
@@ -13,17 +12,39 @@ vec2 gamma_helper(vec2 a)
 	y += cdiv(GAMMA_CONST_6, vec2(a.x + 6.0, a.y));
 	y += cdiv(GAMMA_CONST_7, vec2(a.x + 7.0, a.y));
 	y += cdiv(GAMMA_CONST_8, vec2(a.x + 8.0, a.y));
-	vec2 t = vec2(a.x + 7.5, a.y);
-	// return sqrt(2.0*PI) * cmul(cpow(t, vec2(a.x+0.5, a.y)), cmul(cexp(-t), y));
 	// e^(-7.5)*sqrt(2 pi) = 0.0013863769204690377346...
-	return cmul(cpow(t, vec2(a.x+0.5, a.y)), cmul(cexp(-a), y)) * 0.0013863769204690377346;
+	return 0.0013863769204690377346 * y;
+}
+
+// Returns log(gamma(a)/gamma_series(a - 1)). Gamma is too big or too small to multiply out one factor at a time.
+vec2 gamma_exponent(vec2 a)
+{
+	return cmul(vec2(a.x - 0.5, a.y), clog(vec2(a.x + 6.5, a.y))) - a + ONE;
+}
+
+// e^z, except that it stops growing before it overflows. Infinities turn into NaN as soon as they're multiplied.
+vec2 gamma_exp(vec2 z)
+{
+	return cexp(vec2(min(z.x, 86.0), z.y));
+}
+
+vec2 gamma_helper(vec2 a)
+{
+	return cmul(gamma_exp(gamma_exponent(a)), gamma_series(a - ONE));
 }
 
 // Lanczos
 vec2 gamma(vec2 a) {
-	float result = 0.0;
 	if (a.x < 0.5) {
-		return cdiv(PI, cmul(csin(PI * a), gamma_helper(ONE - a)));
+		// gamma(a) = pi / (sin(pi a) * gamma(1 - a))
+		vec2 exponent = -gamma_exponent(ONE - a);
+		if (abs(a.y) > 10.0) {
+			// Here, 1/sin(pi a) is -+2i e^(+-i pi a) to within float precision, and sin(pi a) itself can overflow.
+			float s = sign(a.y);
+			exponent += PI * s * vec2(-a.y, a.x);
+			return cdiv(cmul(vec2(0.0, -2.0 * PI * s), gamma_exp(exponent)), gamma_series(-a));
+		}
+		return cdiv(PI * gamma_exp(exponent), cmul(csin(PI * a), gamma_series(-a)));
 	}
 	return gamma_helper(a);
 }
@@ -42,7 +63,8 @@ float gamma_float_helper(float a) {
 	y += GAMMA_CONST_7 / (a + 7.0);
 	y += GAMMA_CONST_8 / (a + 8.0);
 	float t = a+7.5;
-	return sqrt(2.0*PI) * cpow(t, a+0.5) * cexp(-t) * y;
+	// t^(a+0.5) overflows before gamma does, so include the e^(-a) before exponentiating.
+	return exp(min((a+0.5)*log(t) - a, 86.0)) * (0.0013863769204690377346 * y);
 }
 
 // This is a faster version of gamma for real inputs (which implies real outputs)
