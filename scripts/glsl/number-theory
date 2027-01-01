@@ -992,18 +992,22 @@ vec2 inverse_j_reduced(float z) {
 
 #function arithmetic_geometric_mean agm
 #requires csqrt
-const int ARITHMETIC_GEOMETRIC_MEAN_BOUND = 10;
-const float ARITHMETIC_GEOMETRIC_MEAN_TOL = .001;
+const int ARITHMETIC_GEOMETRIC_MEAN_BOUND = 15;
+const float ARITHMETIC_GEOMETRIC_MEAN_RELATIVE_TOL = .00001;
 
 vec2 arithmetic_geometric_mean(vec2 x, vec2 y) {
 	vec2 an = x;
 	vec2 gn = y;
 	for (int i = 0; i < ARITHMETIC_GEOMETRIC_MEAN_BOUND; i++) {
-		if (cabs(an-gn) < ARITHMETIC_GEOMETRIC_MEAN_TOL) {
+		if (cabs(an-gn) <= ARITHMETIC_GEOMETRIC_MEAN_RELATIVE_TOL * cabs(an)) {
 			break;
 		}
 		x = 0.5*(an+gn);
 		y = csqrt(cmul(an,gn));
+		// Take the square root closer to the arithmetic mean
+		if (cabs(x-y) > cabs(x+y)) {
+			y = -y;
+		}
 
 		an = x;
 		gn = y;
