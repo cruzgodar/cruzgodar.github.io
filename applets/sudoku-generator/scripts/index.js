@@ -1,20 +1,21 @@
-import { Button, GenerateButton } from "../../../scripts/components/buttonsOld.js";
 import { SudokuGenerator } from "./class.js";
+import { Button } from "/scripts/components/button.js";
 import { $ } from "/scripts/src/main.js";
 
 export default function()
 {
-	const applet = new SudokuGenerator({ canvas: $("#sudoku-grid") });
+	const applet = new SudokuGenerator({ canvas: $("#output-canvas") });
 
-	new GenerateButton({
+	new Button({
 		element: $("#generate-button"),
-		onClick: run
+		name: "Generate",
+		onInput: run
 	});
 
 	new Button({
 		element: $("#download-button"),
 		name: "Download",
-		onClick: () =>
+		onInput: () =>
 		{
 			applet.drawGrid(true);
 			applet.wilson.downloadFrame("a-sudoku-puzzle.png");

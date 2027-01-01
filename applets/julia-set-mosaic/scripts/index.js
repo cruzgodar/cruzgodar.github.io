@@ -1,30 +1,25 @@
-import { DownloadHighResButton } from "../../../scripts/components/buttonsOld.js";
-import { Slider } from "../../../scripts/components/numberInput.js";
+import { NumberInput } from "../../../scripts/components/numberInput.js";
 import { JuliaSetMosaic } from "./class.js";
-import { TextBox } from "/scripts/components/textBoxes.js";
+import { DownloadButton } from "/scripts/components/button.js";
 import { $ } from "/scripts/src/main.js";
 
 export default function()
 {
 	const applet = new JuliaSetMosaic({ canvas: $("#output-canvas") });
 
-	new DownloadHighResButton({
-		element: $("#download-dropdown"),
-		applet,
-		filename: () => "a-julia-set-mosaic.png"
-	});
-
-	const resolutionInput = new TextBox({
+	const resolutionInput = new NumberInput({
 		element: $("#resolution-input"),
 		name: "Resolution",
 		value: 1000,
-		minValue: 200,
-		maxValue: 2000,
+		min: 200,
+		max: 2000,
+		integer: true,
+		snapPoints: [1000],
 		onInput: changeResolution
 	});
 
-	const setDensitySlider = new Slider({
-		element: $("#set-density-slider"),
+	const setDensitySlider = new NumberInput({
+		element: $("#set-density-input"),
 		name: "Set Density",
 		value: 10,
 		min: 2,
@@ -33,9 +28,17 @@ export default function()
 		onInput: onSliderInput
 	});
 
+	new DownloadButton({
+		element: $("#download-button"),
+		applet,
+		filename: () => "a-julia-set-mosaic.png"
+	});
+
 	function changeResolution()
 	{
 		applet.wilson.resizeCanvas({ width: resolutionInput.value });
+
+		applet.wilson.drawFrame();
 	}
 
 	function onSliderInput()

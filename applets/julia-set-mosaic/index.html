@@ -14,7 +14,7 @@
 
 	<meta property="og:image:type" content="image/jpeg"/>
 
-	<meta property="og:description" content="The Mandelbrot set and Julia sets share a close relationship: the Julia set with parameter c "looks like" the Mandelbrot set at z = c....">
+	<meta property="og:description" content="The Mandelbrot set and Julia sets share a close relationship: the Julia set with parameter  "looks like" the Mandelbrot set at . But just...">
 
 	<meta property="og:locale" content="en_US"/>
 
@@ -22,7 +22,7 @@
 
 	<meta name="keywords" content="cruz,godar,cruzgodar,math,teaching,blog,notes,applet">
 	<meta name="author" content="Cruz Godar">
-	<meta name="description" content="The Mandelbrot set and Julia sets share a close relationship: the Julia set with parameter c "looks like" the Mandelbrot set at z = c....">
+	<meta name="description" content="The Mandelbrot set and Julia sets share a close relationship: the Julia set with parameter  "looks like" the Mandelbrot set at . But just...">
 
 	<meta charset="utf-8"/>
 
@@ -94,6 +94,18 @@
 
 		window.OFFLINE = params.get("debug") === "2";
 		window.DEBUG = window.OFFLINE || params.get("debug") === "1";
+
+		if (window.DEBUG)
+		{
+			const style = document.createElement("link");
+			style.setAttribute("rel", "stylesheet");
+			style.setAttribute("type", "text/css");
+			style.setAttribute("href", "/style/main.css");
+
+			const oldStyle = document.head.querySelector("#INDEXCSS");
+			oldStyle.before(style);
+			oldStyle.remove();
+		}
 
 		import(window.DEBUG ? "/scripts/src/main.js" : "/scripts/src/main.min.js").then(module => module.loadSite("/applets/julia-set-mosaic"));
 	</script>

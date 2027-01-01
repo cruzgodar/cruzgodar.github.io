@@ -1,14 +1,6 @@
-#sudoku-container
+#output-canvas
 {
-	width: 80%;
-	margin: 0 auto;
-}
-
-#sudoku-grid
-{
-	width: 100%;
-	opacity: 0;
-	aspect-ratio: 1/1;
+	border-radius: 0;
 }
 
 .WILSON_fullscreen-container.WILSON_fullscreen
