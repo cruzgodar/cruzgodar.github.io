@@ -1058,7 +1058,14 @@ vec2 inverse_g2_g3(vec2 a, vec2 b) {
 	vec2 a3 = cpow(a,3.0);
 	vec2 b2 = cpow(b,2.0);
 
-	vec2 d = cpow(sqrt(3.0) *csqrt(27.0* b2 - a3) + 9.0* b,1.0/3.0);
+	// Either sign of the square root gives the same three roots, but one of them cancels
+	// with 9b when a is near zero (and is exactly zero when a = 0), so use the larger one.
+	vec2 s = sqrt(3.0) *csqrt(27.0* b2 - a3);
+	vec2 d3 = 9.0* b + s;
+	if (cmag2(9.0* b - s) > cmag2(d3)) {
+		d3 = 9.0* b - s;
+	}
+	vec2 d = cpow(d3,1.0/3.0);
 
 	// r1,r2,r3 are the roots of 4x^3 - ax - b
 	vec2 r1 = 0.5* (d/cube_root_three_squared + cdiv(a,d)/cube_root_three);
