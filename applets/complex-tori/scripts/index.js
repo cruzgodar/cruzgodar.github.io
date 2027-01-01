@@ -16,7 +16,7 @@ export default function()
 
 	const wpApplet = new ComplexMaps({
 		canvas: $("#wp-canvas"),
-		generatingCode: "wp(z, inverse_g2_g3(g2Arg, g3Arg))",
+		generatingCode: "wp(z, inverse_g2_g3(-4.0 * g2Arg, -4.0 * g3Arg))",
 		uniformCode,
 		uniforms: {
 			g2Arg: g2,
@@ -27,7 +27,7 @@ export default function()
 
 	const wpprimeApplet = new ComplexMaps({
 		canvas: $("#wpprime-canvas"),
-		generatingCode: "wpprime(z, inverse_g2_g3(g2Arg, g3Arg))",
+		generatingCode: "wpprime(z, inverse_g2_g3(-4.0 * g2Arg, -4.0 * g3Arg))",
 		uniformCode,
 		uniforms: {
 			g2Arg: g2,
@@ -46,12 +46,14 @@ export default function()
 
 	const g2Applet = new ComplexMaps({
 		canvas: $("#g2-canvas"),
-		generatingCode: "kleinj_from_g2_g3(z.x, z.y) * ONE",
+		// Divided by 1728 to match kleinJ.
+		generatingCode: "kleinj_from_g2_g3(z.x, z.y) / 1728.0 * ONE",
+		worldWidth: 10,
 		addIndicatorDraggable: true,
 		draggableCallback: onDragDraggable
 	});
 
-	g2Applet.wilson.setDraggables({ draggableArg: [g2 / 5, g3 / 5] });
+	g2Applet.wilson.setDraggables({ draggableArg: [g2, g3] });
 
 
 
@@ -87,8 +89,8 @@ export default function()
 
 	function onDragDraggable({ x, y })
 	{
-		g2 = x * 5;
-		g3 = y * 5;
+		g2 = x;
+		g3 = y;
 
 		g2Slider.setValue(g2);
 		g3Slider.setValue(g3);
@@ -126,7 +128,7 @@ export default function()
 		g2 = g2Slider.value;
 		g3 = g3Slider.value;
 
-		g2Applet.wilson.setDraggables({ draggableArg: [g2 / 5, g3 / 5] });
+		g2Applet.wilson.setDraggables({ draggableArg: [g2, g3] });
 
 		run();
 	}

@@ -2,7 +2,7 @@
 // algorithm 2 of http://citeseerx.ist.psu.edu/viewdoc/download;jsessionid=5B07751C858FF584B31B250A0F3AFC58?doi=10.1.1.56.9455&rep=rep1&type=pdf
 // accurate for |a|<20 or so
 #function zeta zeta_helper functional_zeta functional_zeta_helper
-#requires cpow_logz cexp cpow
+#requires cpow_logz cexp clog
 vec2 zeta_helper(vec2 a) {
 
 	vec2 tot = -ONE;
@@ -93,12 +93,19 @@ vec2 functional_zeta(vec2 z) {
 	// y is relatively small on critical strip
 
 	// e^(-7.5)/sqrt(2 pi) = 0.000220648739881166806538...
-	vec2 ans = 0.000220648739881166806538 * cpow_logz(PI*2.718281828459,2.144729885849,z);
-	ans = cdiv(ans, cpow_logz(2.0, 0.693147180559945,a)-ONE);
-	ans = cmul(ans,cexp(PI/2.0 * vec2(z.y,-z.x))-cexp(PI/2.0 * vec2(-z.y,z.x)));
+	// (pi e)^z, t^(0.5-z), and sin(pi z/2) can each underflow or overflow when their product doesn't, so add their logs.
+	// This also includes the 2^z from 1/(2^(-z) - 1) = 2^z/(1 - 2^z).
+	vec2 exponent = (2.144729885849+0.693147180559945)*z + cmul(vec2(0.5-z.x,-z.y),clog(t));
+	vec2 i_pi_z_over_2 = PI/2.0 * vec2(-z.y,z.x);
+	vec2 exponent1 = exponent - i_pi_z_over_2;
+	vec2 exponent2 = exponent + i_pi_z_over_2;
+	// Stop growing just before the answer overflows, since infinities turn into NaN
+	exponent1.x = min(exponent1.x, 80.0);
+	exponent2.x = min(exponent2.x, 80.0);
+	vec2 ans = 0.000220648739881166806538 * (cexp(exponent1) - cexp(exponent2));
+	ans = cdiv(ans, ONE-cpow_logz(2.0, 0.693147180559945,z));
 	ans = vec2(-ans.y,ans.x);
 	ans = cmul(ans,y);
-	ans = cmul(ans,cpow(t,vec2(0.5-z.x,-z.y)));
 
 	return ans;
 }

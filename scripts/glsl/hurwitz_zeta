@@ -1,44 +1,87 @@
-#function hurwitz_zeta hurwitz_zeta_helper
-#requires cpow binomial
-const int HURWITZ_ZETA_BOUND = 5;
+#function hurwitz_zeta hurwitz_zeta_helper hurwitz_zeta_reflection
+#requires cpow gamma
+const int HURWITZ_ZETA_BOUND = 150;
 
+// Euler-Maclaurin summation: add up enough terms of sum (a+k)^(-s), and then approximate the rest of them.
+// This works for every s except 1, but when Re(s) is very negative, large terms cancel and it loses precision.
+// For real a, hurwitz_zeta_reflection covers that, but for any other a, this is only accurate for Re(s) > -3 or so.
 vec2 hurwitz_zeta_helper(vec2 s, vec2 a) {
 	vec2 summer = ZERO;
-	vec2 minus_s = -s;
-	for (int k = 0; k < 1000; k++) {
-		summer += cpow(a+float(k)*ONE,minus_s);
+	float num_terms = max(ceil(6.0 + 0.5*cabs(s) - a.x),0.0);
+	for (int k = 0; k < HURWITZ_ZETA_BOUND; k++) {
+		if (float(k) >= num_terms) {
+			break;
+		}
+		summer += cpow(a+float(k)*ONE,-s);
 	}
+
+	vec2 x = a + num_terms*ONE;
+	vec2 x_power = cpow(x,-s);
+	summer += cmul(x_power,cdiv(x,s-ONE) + 0.5*ONE);
+
+	// The coefficients are B_2j/(2j)!
+	vec2 xinv = cinv(x);
+	vec2 xinv2 = cmul(xinv,xinv);
+	vec2 term = cmul(x_power,cmul(s,xinv));
+	summer += term/12.0;
+	term = cmul(term,cmul(cmul(s+1.0*ONE,s+2.0*ONE),xinv2));
+	summer -= term/720.0;
+	term = cmul(term,cmul(cmul(s+3.0*ONE,s+4.0*ONE),xinv2));
+	summer += term/30240.0;
+	term = cmul(term,cmul(cmul(s+5.0*ONE,s+6.0*ONE),xinv2));
+	summer -= term/1209600.0;
+	term = cmul(term,cmul(cmul(s+7.0*ONE,s+8.0*ONE),xinv2));
+	summer += term/47900160.0;
+	term = cmul(term,cmul(cmul(s+9.0*ONE,s+10.0*ONE),xinv2));
+	summer -= term/1892437580.3;
 	return summer;
 }
 
-// can't call zeta rn LOL
+// Hurwitz's formula, for Re(s) < -2 and real a:
+// with w = 1-s and 0 < a <= 1, this is gamma(w)/(2pi)^w * sum (e^(-pi i w/2 + 2 pi i n a) + e^(pi i w/2 - 2 pi i n a))/n^w
+vec2 hurwitz_zeta_reflection(vec2 s, float a) {
+	// Shift a to be in (0,1]
+	float shift = ceil(a)-1.0;
+	float b = a-shift;
+	vec2 correction = ZERO;
+	for (int k = 0; k < HURWITZ_ZETA_BOUND; k++) {
+		if (float(k) >= abs(shift)) {
+			break;
+		}
+		if (shift > 0.0) {
+			correction -= cpow((b+float(k))*ONE,-s);
+		} else {
+			correction += cpow((a+float(k))*ONE,-s);
+		}
+	}
+
+	vec2 w = ONE-s;
+	// log(gamma(w)/(2pi)^w), except for the factor of gamma_series. The pieces can overflow, so add all of their logs first.
+	vec2 exponent = gamma_exponent(w) - 1.8378770664093453*w;
+	vec2 i_pi_w_over_2 = PI/2.0 * vec2(-w.y,w.x);
+
+	vec2 summer = ZERO;
+	for (int j = 1; j < HURWITZ_ZETA_BOUND; j++) {
+		float n = float(j);
+		vec2 log_term = exponent - log(n)*w;
+		vec2 angle = vec2(0.0,2.0*PI*fract(n*b));
+		vec2 term1 = log_term - i_pi_w_over_2 + angle;
+		vec2 term2 = log_term + i_pi_w_over_2 - angle;
+		summer += gamma_exp(term1) + gamma_exp(term2);
+		if (w.x*log(n) > 18.0) {
+			break;
+		}
+	}
+	return cmul(summer,gamma_series(w-ONE)) + correction;
+}
+
 // test with hurwitz_zeta(z,1.0/3.0)
 // this one is pretty: hurwitz_zeta(3.0*ONE + 4.0*I,z)
 vec2 hurwitz_zeta(vec2 s, vec2 a) {
-	// for real a, Bailey and Borwein apparently have a decent algorithm
-	if (a == ONE) {
-		// return zeta(s);
-	} else if (a == 0.5*ONE) {
-		// return cmul(cpow(2.0,s)-ONE,zeta(s));
+	if (s.x < -2.0 && a.y == 0.0 && a.x < 6.0 + 0.5*cabs(s)) {
+		return hurwitz_zeta_reflection(s,a.x);
 	}
-	if (s.x > 1.0) {
-		return hurwitz_zeta_helper(s,a);
-		// can implement functional equation with (Apostol 1995, Miller and Adamchik 1999) for real, rational a,
-		// read: https://mathworld.wolfram.com/HurwitzZetaFunction.html
-	} else if (a.x>0.0) {
-		// use hasse's formula from https://en.wikipedia.org/wiki/Hurwitz_zeta_function
-		vec2 summer = ZERO;
-		vec2 term = ZERO;
-		for (int n = 0; n < HURWITZ_ZETA_BOUND; n++) {
-			term = ZERO;
-			for (int k = 0; k < HURWITZ_ZETA_BOUND; k++) {
-				term += cpow(-1.0,float(k)) * binomial(float(n),float(k)) * cpow(a + float(k)*ONE,ONE-s);
-			}
-			summer += term/float(n+1);
-		}
-		return cdiv(summer,s-ONE);
-	}
-	return ZERO;
+	return hurwitz_zeta_helper(s,a);
 }
 
 vec2 hurwitz_zeta(vec2 s, float a) {
