@@ -976,19 +976,24 @@ vec2 agm(vec2 x, vec2 y) {
 
 #function arithmetic_geometric_mean_for_g2_g3
 #requires csqrt
+const int AGM_FOR_G2_G3_BOUND = 12;
+const float AGM_FOR_G2_G3_RELATIVE_TOL = .00001;
+
 // weird function to satisfy wikipedia's equation for fundamental periods on https://en.wikipedia.org/wiki/Elliptic_curve
+// Unlike agm, this always takes the square root closer to the arithmetic mean (including for the inputs),
+// and its tolerance is relative, since the inputs can be arbitrarily small.
 vec2 arithmetic_geometric_mean_for_g2_g3(vec2 x, vec2 y) {
 	vec2 an = x;
 	vec2 gn = y;
-	for (int i = 0; i < ARITHMETIC_GEOMETRIC_MEAN_BOUND; i++) {
-		if (cabs(an-gn) < ARITHMETIC_GEOMETRIC_MEAN_TOL) {
+	for (int i = 0; i < AGM_FOR_G2_G3_BOUND; i++) {
+		if (cabs(an-gn) > cabs(an+gn)) {
+			gn = -gn;
+		}
+		if (cabs(an-gn) <= AGM_FOR_G2_G3_RELATIVE_TOL * cabs(an)) {
 			break;
 		}
 		x = 0.5*(an+gn);
 		y = csqrt(cmul(an,gn));
-		if (cabs(x-y) > cabs(x+y)) {
-			y = -y;
-		}
 
 		an = x;
 		gn = y;
@@ -1046,7 +1051,7 @@ vec2 map_to_fun_domain(vec2 z) {
 //  oh my lord it actually works
 // Test with inverse_g2_g3(g2(z),g3(z))
 #function inverse_g2_g3
-#requires cpow csqrt arithmetic_geometric_mean arithmetic_geometric_mean_for_g2_g3 map_to_fun_domain
+#requires cpow csqrt arithmetic_geometric_mean_for_g2_g3 map_to_fun_domain
 const float cube_root_three = 1.44224957;
 const float cube_root_three_squared = 2.08008382;
 
@@ -1076,8 +1081,14 @@ vec2 inverse_g2_g3(vec2 a, vec2 b) {
 	vec2 b0 = csqrt(r1-r2);
 	vec2 c0 = csqrt(r2-r3);
 
-	d = cdiv(arithmetic_geometric_mean(c0,cmul(I,b0)),arithmetic_geometric_mean_for_g2_g3(a0,b0));
-	return map_to_fun_domain(d);
+	// The periods are pi / agm(a0,b0) and i*pi / agm(a0,c0), and tau is their ratio.
+	vec2 tau = cmul(I,cdiv(arithmetic_geometric_mean_for_g2_g3(a0,b0),arithmetic_geometric_mean_for_g2_g3(a0,c0)));
+
+	// tau and -tau give the same lattice, but we want the one in the upper half-plane.
+	if (tau.y < 0.0) {
+		tau = -tau;
+	}
+	return map_to_fun_domain(tau);
 
 	// fwiw this is a decent inverse right below the fundamental domain
 	// // vec2 tau = inverse_j_reduced(cdiv(cpow(b,2.0),cpow(a,3.0)));
