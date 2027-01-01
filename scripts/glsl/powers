@@ -25,6 +25,11 @@ vec2 cpow(vec2 z, vec2 w)
 {
 	float arg = carg(z);
 	float magnitude = cmag2(z);
+
+	if (magnitude == 0.0)
+	{
+		return vec2(0.0, 0.0);
+	}
 	
 	float exparg = exp(-w.y * arg);
 	float magexp = pow(magnitude, w.x / 2.0);
@@ -48,10 +53,8 @@ vec2 cpow(vec2 z, float w) {
 		
 		// Handle negative integer powers
 		if (k < 0) {
-			vec2 result = cpow_positive_int(z, -k);
-			// Return 1/result
-			float denom = result.x * result.x + result.y * result.y;
-			return vec2(result.x / denom, -result.y / denom);
+			// Invert before taking the power: z^|k| is easily so small that its squared magnitude underflows
+			return cpow_positive_int(cinv(z), -k);
 		}
 		
 		// Handle positive integer powers
