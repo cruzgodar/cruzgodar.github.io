@@ -92,11 +92,18 @@ function prepareContents()
 
 		if (clonedElement.classList.contains("heading-text"))
 		{
-			const index = clonedElement.textContent.indexOf(":");
-			
-			if (index !== -1)
+			// Only the leading text node is changed, since setting the whole
+			// element's textContent would throw away any rendered math.
+			const textNode = clonedElement.firstChild;
+
+			if (textNode?.nodeType === Node.TEXT_NODE)
 			{
-				clonedElement.textContent = clonedElement.textContent.slice(index + 2);
+				const index = textNode.data.indexOf(":");
+
+				if (index !== -1)
+				{
+					textNode.data = textNode.data.slice(index + 2);
+				}
 			}
 		}
 

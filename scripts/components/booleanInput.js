@@ -1,6 +1,5 @@
 import { setPersistedState } from "../src/navigation.js";
 import { siteSettings } from "../src/settings.js";
-import { addHapticTrigger } from "../src/utils.js";
 import {
 	appletControlEasing,
 	AppletInputControl
@@ -67,8 +66,6 @@ export class BooleanInput extends AppletInputControl
 				value: !this.value
 			});
 		});
-
-		addHapticTrigger(this.appletControlElement);
 
 
 

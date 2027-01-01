@@ -478,7 +478,21 @@ export class AppletInputControl extends AppletControl
 			throw new Error("Cannot initialize an input control without a name!");
 		}
 
-		this.nameElement.innerHTML = name;
+		if (name !== undefined)
+		{
+			this.nameElement.innerHTML = name;
+		}
+
+		// A name containing math is rendered into the page at build time.
+		else if (this.nameElement.innerHTML)
+		{
+			this.name = this.id;
+		}
+
+		else
+		{
+			throw new Error(`No name given for input control ${this.id}!`);
+		}
 
 		this.value = value;
 		this.defaultValue = value;

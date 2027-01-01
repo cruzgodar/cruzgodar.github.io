@@ -458,5 +458,4 @@ export function addHapticTrigger(element)
 	element.style.position = "relative";
 
 	element.insertAdjacentElement("beforeend", switchEl);
-	console.log(switchEl);
 }

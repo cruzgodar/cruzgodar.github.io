@@ -1,63 +1,63 @@
-import { DownloadButton, GenerateButton } from "../../../scripts/components/buttonsOld.js";
 import { StrangeAttractors } from "./class.js";
-import { Checkbox } from "/scripts/components/checkboxes.js";
-import { TextBox } from "/scripts/components/textBoxes.js";
+import { BooleanInput } from "/scripts/components/booleanInput.js";
+import { Button, DownloadButton } from "/scripts/components/button.js";
+import { NumberInput } from "/scripts/components/numberInput.js";
 import { $ } from "/scripts/src/main.js";
 
 export default function()
 {
 	const applet = new StrangeAttractors({ canvas: $("#output-canvas") });
 
-	new GenerateButton({
+	const resolutionInput = new NumberInput({
+		element: $("#resolution-input"),
+		name: "Resolution",
+		value: 750,
+		min: 250,
+		max: 1500,
+		snapPoints: [750],
+		integer: true,
+		onConfirm: run
+	});
+
+	const sigmaInput = new NumberInput({
+		element: $("#sigma-input"),
+		value: 10,
+		min: 5,
+		max: 20,
+		onConfirm: run
+	});
+
+	const rhoInput = new NumberInput({
+		element: $("#rho-input"),
+		value: 28,
+		min: 10,
+		max: 50,
+		onConfirm: run
+	});
+
+	const betaInput = new NumberInput({
+		element: $("#beta-input"),
+		value: 2.67,
+		min: .6,
+		max: 3.6,
+		onConfirm: run
+	});
+
+	const maximumSpeedInput = new BooleanInput({
+		element: $("#maximum-speed-input"),
+		name: "Maximum speed"
+	});
+
+	new Button({
 		element: $("#generate-button"),
-		onClick: run
+		name: "Generate",
+		onInput: run
 	});
 
 	new DownloadButton({
 		element: $("#download-button"),
 		applet,
 		filename: () => "a-strange-attractor.png"
-	});
-
-	const resolutionInput = new TextBox({
-		element: $("#resolution-input"),
-		name: "Resolution",
-		value: 750,
-		minValue: 250,
-		maxValue: 1500,
-		onEnter: run
-	});
-
-	const sigmaInput = new TextBox({
-		element: $("#sigma-input"),
-		name: "$\\sigma$",
-		value: 10,
-		minValue: 5,
-		maxValue: 20,
-		onEnter: run
-	});
-
-	const rhoInput = new TextBox({
-		element: $("#rho-input"),
-		name: "$\\rho$",
-		value: 28,
-		minValue: 10,
-		maxValue: 50,
-		onEnter: run
-	});
-
-	const betaInput = new TextBox({
-		element: $("#beta-input"),
-		name: "$\\beta$",
-		value: 2.67,
-		minValue: .6,
-		maxValue: 3.6,
-		onEnter: run
-	});
-
-	const maximumSpeedCheckbox = new Checkbox({
-		element: $("#maximum-speed-checkbox"),
-		name: "Maximum speed"
 	});
 
 	function run()
@@ -67,7 +67,7 @@ export default function()
 			sigma: sigmaInput.value,
 			rho: rhoInput.value,
 			beta: betaInput.value,
-			maximumSpeed: maximumSpeedCheckbox.checked
+			maximumSpeed: maximumSpeedInput.value
 		});
 	}
 

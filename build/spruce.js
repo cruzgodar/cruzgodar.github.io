@@ -208,14 +208,19 @@ const controlsFunctions = {
 	button,
 };
 
-// data is an object whose keys are IDs and whose values are types
-export function controls(data)
+// data is an object whose keys are IDs and whose values are either types or
+// objects of the form { type, name }. Names normally come from the applet's JS,
+// but nothing typesets math in the browser, so a name containing math has to be
+// given here instead and left out of the JS.
+export async function controls(data)
 {
 	let html = "<div class=\"applet-controls\">";
 	let lastType = "";
 
-	for (const [id, type] of Object.entries(data))
+	for (const [id, value] of Object.entries(data))
 	{
+		const { type, name = "" } = typeof value === "string" ? { type: value } : value;
+
 		// Start a new row every time there is a change in type from buttons
 		// to inputs and vice versa.
 		const startNewRow = type === "button" && lastType !== "button" && lastType.length
@@ -231,18 +236,26 @@ export function controls(data)
 			throw new Error(`${type} is not a valid control type`);
 		}
 
-		html = `${html}${controlsFunctions[type](id, newRowClass)}`;
+		// Buttons can have multiple names, so their JS always sets the current one.
+		if (name && type === "button")
+		{
+			throw new Error(`${id} is a button, so its name must be set in JS`);
+		}
+
+		const displayName = await renderMathInText(name);
+
+		html = `${html}${controlFunction(id, newRowClass, displayName)}`;
 	}
 
 	return `${html}</div>`;
 }
 
-function number(id, newRowClass)
+function number(id, newRowClass, name)
 {
 	return /* html */`
 		<div id="${id}-input" data-control-id="${id}" class="applet-input-control applet-number-input${newRowClass}">
 			<div class="name-value">
-				<div class="applet-input-control-name"></div>
+				<div class="applet-input-control-name">${name}</div>
 				<input class="applet-input-control-value" type="text" enterkeyhint="done">
 			</div>
 
@@ -254,12 +267,12 @@ function number(id, newRowClass)
 	`;
 }
 
-function string(id, newRowClass)
+function string(id, newRowClass, name)
 {
 	return /* html */`
 		<div id="${id}-input" data-control-id="${id}" class="applet-input-control applet-string-input${newRowClass}">
 			<div class="name-value">
-				<div class="applet-input-control-name"></div>
+				<div class="applet-input-control-name">${name}</div>
 				<div class="applet-input-control-value-container">
 					<textarea class="applet-input-control-value" enterkeyhint="done" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
 					<div class="applet-input-control-value-overlay"></div>
@@ -269,24 +282,24 @@ function string(id, newRowClass)
 	`;
 }
 
-function boolean(id, newRowClass)
+function boolean(id, newRowClass, name)
 {
 	return /* html */`
 		<div id="${id}-input" data-control-id="${id}" class="applet-input-control applet-boolean-input${newRowClass}">
 			<div class="name-value">
-				<div class="applet-input-control-name"></div>
+				<div class="applet-input-control-name">${name}</div>
 				<div class="applet-boolean-input-value"><div></div></div>
 			</div>
 		</div>
 	`;
 }
 
-function setelement(id, newRowClass)
+function setelement(id, newRowClass, name)
 {
 	return /* html */`
 		<div id="${id}-input" data-control-id="${id}" class="applet-input-control applet-setelement-input${newRowClass}">
 			<div class="name-value">
-				<div class="applet-input-control-name"></div>
+				<div class="applet-input-control-name">${name}</div>
 				<div class="applet-setelement-input-value-container">
 					<div class="applet-setelement-input-value"></div>
 				</div>
