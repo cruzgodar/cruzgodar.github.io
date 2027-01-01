@@ -40,8 +40,8 @@ vec3 rational_approx(float x, int max_denom) {
 	x = abs(x);
 	
 	// Initialize convergents
-	float h0 = 1.0, h1 = 0.0;
-	float k0 = 0.0, k1 = 1.0;
+	float h0 = 0.0, h1 = 1.0;
+	float k0 = 1.0, k1 = 0.0;
 	
 	float remainder = x;
 	
@@ -64,7 +64,7 @@ vec3 rational_approx(float x, int max_denom) {
 		remainder = 1.0 / (remainder - a);
 	}
 	
-	return vec3(sign_x * h1, k1, abs(x - sign_x * h1 / k1));
+	return vec3(sign_x * h1, k1, abs(x - h1 / k1));
 }
 #endfunction
 
@@ -1100,7 +1100,7 @@ bool in_fun_domain(vec2 z) {
 		return false;
 	} else if (z.x < -0.5) {
 		return false;
-	} else if (z.x > -0.5) {
+	} else if (z.x > 0.5) {
 		return false;
 	}
 	return true;
@@ -1119,12 +1119,12 @@ vec2 map_to_fun_domain(vec2 z) {
 	for (int i = 0; i < MAX_FUN; i++) {
 		if (cmag2(z)<1.0) {
 			z = -cinv(z);
-		} else if (z.x <= -0.5) {
+		} else if (z.x <= -0.49999) { // not quite -.5, so that rounding error can't flip between the two sides
 			z += ONE;
-		} else if (z.x > 0.5) {
+		} else if (z.x > 0.50001) {
 			z -= ONE;
 		} else {
-			return vec2(cabs(z.x),z.y);
+			return z;
 		}
 	}
 	return z;
