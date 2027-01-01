@@ -1,9 +1,8 @@
-#function gamma gamma_helper gamma_float_helper
-#requires cpow cexp csin
-vec2 gamma_helper(vec2 a)
+#function gamma gamma_series gamma_exponent gamma_exp gamma_helper gamma_float_helper
+#requires clog cexp csin
+// The Lanczos series, which is gamma(a + 1) / (t^(a + 0.5) * e^(-a)) with t = a + 7.5
+vec2 gamma_series(vec2 a)
 {
-	a -= ONE;
-
 	vec2 y = GAMMA_CONST_0;
 	y += cdiv(GAMMA_CONST_1, vec2(a.x + 1.0, a.y));
 	y += cdiv(GAMMA_CONST_2, vec2(a.x + 2.0, a.y));
@@ -13,17 +12,39 @@ vec2 gamma_helper(vec2 a)
 	y += cdiv(GAMMA_CONST_6, vec2(a.x + 6.0, a.y));
 	y += cdiv(GAMMA_CONST_7, vec2(a.x + 7.0, a.y));
 	y += cdiv(GAMMA_CONST_8, vec2(a.x + 8.0, a.y));
-	vec2 t = vec2(a.x + 7.5, a.y);
-	// return sqrt(2.0*PI) * cmul(cpow(t, vec2(a.x+0.5, a.y)), cmul(cexp(-t), y));
 	// e^(-7.5)*sqrt(2 pi) = 0.0013863769204690377346...
-	return cmul(cpow(t, vec2(a.x+0.5, a.y)), cmul(cexp(-a), y)) * 0.0013863769204690377346;
+	return 0.0013863769204690377346 * y;
+}
+
+// Returns log(gamma(a)/gamma_series(a - 1)). Gamma is too big or too small to multiply out one factor at a time.
+vec2 gamma_exponent(vec2 a)
+{
+	return cmul(vec2(a.x - 0.5, a.y), clog(vec2(a.x + 6.5, a.y))) - a + ONE;
+}
+
+// e^z, except that it stops growing before it overflows. Infinities turn into NaN as soon as they're multiplied.
+vec2 gamma_exp(vec2 z)
+{
+	return cexp(vec2(min(z.x, 86.0), z.y));
+}
+
+vec2 gamma_helper(vec2 a)
+{
+	return cmul(gamma_exp(gamma_exponent(a)), gamma_series(a - ONE));
 }
 
 // Lanczos
 vec2 gamma(vec2 a) {
-	float result = 0.0;
 	if (a.x < 0.5) {
-		return cdiv(PI, cmul(csin(PI * a), gamma_helper(ONE - a)));
+		// gamma(a) = pi / (sin(pi a) * gamma(1 - a))
+		vec2 exponent = -gamma_exponent(ONE - a);
+		if (abs(a.y) > 10.0) {
+			// Here, 1/sin(pi a) is -+2i e^(+-i pi a) to within float precision, and sin(pi a) itself can overflow.
+			float s = sign(a.y);
+			exponent += PI * s * vec2(-a.y, a.x);
+			return cdiv(cmul(vec2(0.0, -2.0 * PI * s), gamma_exp(exponent)), gamma_series(-a));
+		}
+		return cdiv(PI * gamma_exp(exponent), cmul(csin(PI * a), gamma_series(-a)));
 	}
 	return gamma_helper(a);
 }
@@ -42,7 +63,8 @@ float gamma_float_helper(float a) {
 	y += GAMMA_CONST_7 / (a + 7.0);
 	y += GAMMA_CONST_8 / (a + 8.0);
 	float t = a+7.5;
-	return sqrt(2.0*PI) * cpow(t, a+0.5) * cexp(-t) * y;
+	// t^(a+0.5) overflows before gamma does, so include the e^(-a) before exponentiating.
+	return exp(min((a+0.5)*log(t) - a, 86.0)) * (0.0013863769204690377346 * y);
 }
 
 // This is a faster version of gamma for real inputs (which implies real outputs)
@@ -61,46 +83,113 @@ float gamma(int a) {
 
 
 
-// Assumption: real(z)>0
 #function digamma digamma_helper
+#requires clog ccot
+// Only for Re(z) >= 0. Shift z to the right with digamma(z) = digamma(z+1) - 1/z, and then use the asymptotic series.
 vec2 digamma_helper(vec2 z) {
-	
-	vec2 summer = -0.57721566490153286060*ONE;
-	for (int k = 0; k < 1000; k++) {
-		summer += cdiv(z-ONE,float(k+1)*(float(k)*ONE+z));
+	vec2 summer = ZERO;
+	for (int k = 0; k < 6; k++) {
+		if (z.x >= 6.0) {
+			break;
+		}
+		summer -= cinv(z);
+		z.x += 1.0;
 	}
-	return summer;
-
+	vec2 zinv = cinv(z);
+	vec2 zinv2 = cmul(zinv,zinv);
+	// The coefficients are B_2j/(2j)
+	vec2 series = ONE/12.0 - cmul(zinv2,ONE/120.0 - zinv2/252.0);
+	return summer + clog(z) - 0.5*zinv - cmul(zinv2,series);
 }
 
-// TODO: consider implementing bernoulli formula
 // check: digamma(z+ONE)-digamma(z)-cinv(z)
 vec2 digamma(vec2 z) {
-	// can use reflection formula:
-	//gamma(x) = gamma(1-x) - pi cot pi x
-
+	if (z.x < 0.0) {
+		// digamma(z) = digamma(1-z) - pi cot(pi z), and cot(pi z) has period 1
+		return digamma_helper(ONE-z) - PI*ccot(PI*vec2(fract(z.x),z.y));
+	}
 	return digamma_helper(z);
 }
 #endfunction
 
 
 
-#function polygamma polygamma_helper
-#requires cpow gamma digamma
-vec2 polygamma_helper(float m, vec2 z) {
-	vec2 summer = ZERO;
-	float m_plus_one = m+1.0;
-	for (int k = 0; k < 1000; k++) {
-		summer += cpow(z+float(k)*ONE,-m_plus_one);
+#function polygamma polygamma_phase polygamma_sum polygamma_helper
+#requires cexp cpow gamma digamma
+// e^(pi i x)
+vec2 polygamma_phase(float x) {
+	x = mod(x,2.0);
+	if (x == floor(x)) {
+		// sin(PI) isn't exactly 0, but real inputs should have real outputs
+		return vec2(1.0 - 2.0*x,0.0);
 	}
-	return cpow(-1.0,m_plus_one)*gamma(m_plus_one) * summer;
+	return vec2(cos(PI*x),sin(PI*x));
 }
 
-// Returns (m+1)th logarithmic derivative of the gamma function
+// The sum of (z+k)^(-s) over k >= 0, only for Re(z) >= 0. This is Euler-Maclaurin summation, like in hurwitz_zeta.
+vec2 polygamma_sum(float s, vec2 z) {
+	vec2 summer = ZERO;
+	for (int k = 0; k < 30; k++) {
+		if (z.x >= 5.0 + 0.5*s) {
+			break;
+		}
+		summer += cpow(z,-s);
+		z.x += 1.0;
+	}
+
+	vec2 z_power = cpow(z,-s);
+	summer += cmul(z_power,z/(s-1.0) + 0.5*ONE);
+
+	// The coefficients are B_2j/(2j)!
+	vec2 zinv = cinv(z);
+	vec2 zinv2 = cmul(zinv,zinv);
+	vec2 term = s*cmul(z_power,zinv);
+	summer += term/12.0;
+	term = (s+1.0)*(s+2.0)*cmul(term,zinv2);
+	summer -= term/720.0;
+	term = (s+3.0)*(s+4.0)*cmul(term,zinv2);
+	summer += term/30240.0;
+	term = (s+5.0)*(s+6.0)*cmul(term,zinv2);
+	summer -= term/1209600.0;
+	return summer;
+}
+
+// (-1)^s gamma(s) * sum (z+k)^(-s), where s = m+1
+vec2 polygamma_helper(float m, vec2 z) {
+	float s = m+1.0;
+	vec2 scale = gamma(s)*polygamma_phase(s);
+	if (z.x >= 0.0) {
+		return cmul(scale,polygamma_sum(s,z));
+	}
+
+	// Take the sum over every integer k, and subtract the terms with k < 0. Those are
+	// (z+k)^(-s) = e^(-+pi i s) (-z-k)^(-s), which add up to another polygamma_sum.
+	float side = z.y < 0.0 ? -1.0 : 1.0;
+	vec2 reflect_phase = polygamma_phase(-side*s);
+	vec2 result = -cmul(cmul(scale,reflect_phase),polygamma_sum(s,ONE-z));
+
+	// The sum over every integer has period 1.
+	z.x = fract(z.x);
+	if (abs(z.y) < 1.0) {
+		return result + cmul(scale,polygamma_sum(s,z) + cmul(reflect_phase,polygamma_sum(s,ONE-z)));
+	}
+
+	// Away from the real axis, those terms nearly cancel, so use the Lipschitz summation formula:
+	// the sum is (-+2 pi i)^s / gamma(s) * sum n^(s-1) e^(+-2 pi i n z) over n >= 1.
+	vec2 summer = ZERO;
+	for (int j = 1; j <= 20; j++) {
+		float n = float(j);
+		summer += cexp(vec2(s*log(2.0*PI) + m*log(n) - 2.0*PI*n*abs(z.y), 2.0*PI*side*n*z.x));
+	}
+	return result + cmul(polygamma_phase(s - 0.5*side*s),summer);
+}
+
+// Returns the mth derivative of digamma, for m >= 0
 // https://en.wikipedia.org/wiki/Polygamma_function
 // Example: polygamma(0,z) is digamma
+// If m isn't an integer, this is e^(pi i (m+1)) * gamma(m+1) * hurwitz_zeta(m+1,z). There are other ways
+// to extend polygamma to these m, and Mathematica's PolyGamma uses a different one.
 vec2 polygamma(float m, vec2 z) {
-	// can think about rewriting these using hurwitz zeta
 	if (m == 0.0) {
 		return digamma(z);
 	}
