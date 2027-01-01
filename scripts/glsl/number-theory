@@ -389,7 +389,7 @@ vec2 g3(vec2 z) {
 // Uses equation (1.3) from https://arxiv.org/pdf/math/0009130.pdf.
 //TODO: implement eisenstein(k,q)
 #function eisenstein
-#requires eisenstein4 eisenstein6 cpow reduce_to_fundamental_domain
+#requires eisenstein4 eisenstein6 cexp cpow reduce_to_fundamental_domain
 vec2 eisenstein(float k, vec2 z) {
 	if (z.y <= 0.0)
 	{
@@ -399,6 +399,7 @@ vec2 eisenstein(float k, vec2 z) {
 	vec2 matrix_cd;
 	vec4 result = reduce_to_fundamental_domain(z, matrix_cd);
 	vec2 automorphyFactor = cpow(matrix_cd.x*z+matrix_cd.y*ONE,-k);
+	vec2 original_z = z;
 	z = result.xy;
 	// E_k(z) = (cz+d)^-k*E(gamma(z))
 
@@ -432,7 +433,7 @@ vec2 eisenstein(float k, vec2 z) {
 		} else if (k == 16.0) {
 			return cmul(automorphyFactor,1.0/3617.0 * (1617.0*cpow(e4,4.0) + 2000.0*cmul(e4,cpow(e6,2.0))));
 		} else if (k == 18.0) {
-			return cmul(automorphyFactor,1.0/43867.0 * (38367.0*cmul(cpow(e4,3.0),e6) + 550.0 * cpow(e6,3.0)));
+			return cmul(automorphyFactor,1.0/43867.0 * (38367.0*cmul(cpow(e4,3.0),e6) + 5500.0 * cpow(e6,3.0)));
 		} else if (k == 20.0) {
 			return cmul(automorphyFactor,1.0/ 174611.0 * (53361.0*cpow(e4,5.0) + 121250.0*cmul(cpow(e4,2.0),cpow(e6,2.0))));
 		} else if (k == 22.0) {
@@ -440,9 +441,40 @@ vec2 eisenstein(float k, vec2 z) {
 		} else if (k == 24.0) {
 			return cmul(automorphyFactor,1.0/236364091.0 * (49679091.0 * cpow(e4,6.0) + 176400000.0*cmul(cpow(e4,3.0),cpow(e6,2.0)) + 10285000.0*cpow(e6,4.0)));
 		}
-		// todo: k > 24??
 	}
-	return ZERO;
+	if (k < 2.0 || mod(k,2.0) != 0.0) {
+		return ZERO;
+	}
+
+	// For any other k, use the q-expansion 1 + C * sum n^(k-1) q^n/(1-q^n), which converges quickly since |q| < .005
+	vec2 log_q = 2.0*PI*vec2(-z.y,z.x);
+	// |C| = (2pi)^k/((k-1)! zeta(k)), and zeta(k) is 1 to within float precision for k > 24
+	float log_c = log(2.0*PI);
+	for (int j = 1; j < 200; j++) {
+		if (float(j) >= k) {
+			break;
+		}
+		log_c += log(2.0*PI/float(j));
+	}
+	if (k == 2.0) {
+		log_c = log(24.0);
+	}
+	vec2 summer = ZERO;
+	for (int j = 1; j < 40; j++) {
+		float n = float(j);
+		vec2 numerator = cexp(n*log_q + (log_c + (k-1.0)*log(n))*ONE);
+		summer += cdiv(numerator,ONE-cexp(n*log_q));
+	}
+	if (mod(k,4.0) == 2.0) {
+		summer = -summer;
+	}
+	summer = cmul(automorphyFactor,ONE + summer);
+
+	if (k == 2.0) {
+		// E_2 is only quasimodular
+		summer += 6.0*matrix_cd.x/PI * cdiv(I,matrix_cd.x*original_z+matrix_cd.y*ONE);
+	}
+	return summer;
 }
 #endfunction
 
