@@ -720,6 +720,9 @@ vec2 kleinj(vec2 z) {
 	vec2 matrix_cd;
 	z=reduce_to_fundamental_domain(z,matrix_cd).xy;
 
+	// Past this height, |j| > 10^20 and the squared denominator underflows to zero, which cdiv turns into 1.
+	z.y = min(z.y,7.5);
+
 	// for (int j = 1; j < 30; j++) {
 	// 	z.x = fract(z.x);
 	// 	if (z.y*z.y<1.0) {
