@@ -96,15 +96,15 @@
 	
 	## Number-Theoretic Functions
 
-	`vec2 <strong>theta[1-4]</strong>(vec2 z, vec2 q)`: returns the <a href="https://mathworld.wolfram.com/JacobiThetaFunctions.html">theta function</a> $\vartheta_i(z, q)$.
+	`vec2 <strong>theta[1-4]</strong>(vec2 z, vec2 tau)`: returns the <a href="https://mathworld.wolfram.com/JacobiThetaFunctions.html">theta function</a> $\vartheta_i(\pi z, e^{\pi i \tau})$.
 
 	`vec2 <strong>g2</strong>(vec2 z)`: returns the function $g_2(z) = 60G_4(z)$, where $$G_{2k}(z) = \sum_{(m, n) \in \mathbb{Z}^2 \setminus \left\{ (0, 0) \right\}} \frac{1}{(m + nz)^{2k}}$$.
 
 	`vec2 <strong>g3</strong>(vec2 z)` returns $g_3(z) = 140G_6(z)$, where $G_{2k}(z)$ is as before.
 
-	`vec2 <strong>delta</strong>(vec2 z)`: returns the modular discriminant $\Delta(z) = g_2(z)^3 - 27g_3(z)^2$, i.e. $(2\pi)^{12} e^{2\pi i z} \prod_{n = 1}^\infty \left( 1 - e^{2\pi i n z} \right)^{24}$.
+	`vec2 <strong>delta</strong>(vec2 z)`: returns the modular discriminant $\Delta(z) = (2\pi)^{-12} \left( g_2(z)^3 - 27g_3(z)^2 \right)$, i.e. $e^{2\pi i z} \prod_{n = 1}^\infty \left( 1 - e^{2\pi i n z} \right)^{24}$.
 
-	`vec2 <strong>deltaq</strong>(vec2 q)`: returns $$(2\pi)^{12} q \prod_{n = 1}^\infty \left( 1 - q^n \right)^{24}$$.
+	`vec2 <strong>deltaq</strong>(vec2 q)`: returns $$q \prod_{n = 1}^\infty \left( 1 - q^n \right)^{24}$$.
 
 	`vec2 <strong>wp</strong>(vec2 z, vec2 tau)`: returns the Weierstrass $\wp$-function $$\wp(z) = \frac{1}{z^2} + \sum_\lambda \left( \frac{1}{(z - \lambda)^2} - \frac{1}{\lambda^2} \right)$$, where the sum is over the lattice spanned by $1$ and $\tau$.
 
@@ -116,7 +116,7 @@
 	
 	`vec2 <strong>hurwitz_zeta</strong>(vec2 z, [float | vec2] a)`: returns $\zeta(z, a)$, where $\zeta$ is the Hurwitz zeta function, a generalization of the Riemann zeta function.
 	
-	`vec2 <strong>su3_character</strong>([int | float] p, [int | float] p, vec2 z)`: returns the character of the irreducible $SU(3)$ representation with highest weight $(p, q)$.
+	`vec2 <strong>su3_character</strong>([int | float] p, [int | float] q, vec2 z)`: returns the character of the irreducible $SU(3)$ representation with highest weight $(p, q)$.
 	
 	`[float | vec2] <strong>gamma</strong>([int | float | vec2] a)`: returns $\Gamma(a)$, where $\Gamma$ is the gamma function, a generalization of the factorial operation.
 	
@@ -130,6 +130,6 @@
 	
 	`vec2 <strong>hypergeometricg2</strong>(float b1, float b2, float c1, float c2, [float | vec2] x, [float | vec2] y)`: returns the hypergeometric function $G_2(b_1, b_2; c_1, c_2; x, y)$. The types of $x$ and $y$ must match.
 	
-	`vec2 <strong>hypergeometricf1</strong>(float a, float b1, float b2, float c, [float | vec2] x, [float | vec2] y)`: returns the hypergeometric function $F_1(b_1, b_2; c_1, c_2; x, y)$. The types of $x$ and $y$ must match.
+	`vec2 <strong>hypergeometricf1</strong>(float a, float b1, float b2, float c, [float | vec2] x, [float | vec2] y)`: returns the hypergeometric function $F_1(a; b_1, b_2; c; x, y)$. The types of $x$ and $y$ must match.
 	
 ###

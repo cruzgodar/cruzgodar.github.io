@@ -40,8 +40,8 @@ vec3 rational_approx(float x, int max_denom) {
 	x = abs(x);
 	
 	// Initialize convergents
-	float h0 = 1.0, h1 = 0.0;
-	float k0 = 0.0, k1 = 1.0;
+	float h0 = 0.0, h1 = 1.0;
+	float k0 = 1.0, k1 = 0.0;
 	
 	float remainder = x;
 	
@@ -64,7 +64,7 @@ vec3 rational_approx(float x, int max_denom) {
 		remainder = 1.0 / (remainder - a);
 	}
 	
-	return vec3(sign_x * h1, k1, abs(x - sign_x * h1 / k1));
+	return vec3(sign_x * h1, k1, abs(x - h1 / k1));
 }
 #endfunction
 
@@ -146,74 +146,124 @@ vec4 reduce_to_fundamental_domain(vec2 z, out vec2 matrix_cd) {
 // #endfunction
 
 
-// https://arxiv.org/pdf/1806.06725.pdf
-// TODO: implement quasiperiodicity, a la https://mathworld.wolfram.com/JacobiThetaFunctions.html
-#function theta1
-#requires cexp cpow
-vec2 theta1(vec2 z, vec2 t) {
+// Moves z close to the real axis by subtracting n*t, where theta(z) = (+-1)^n * theta_factor(exponent) * theta(z - n*t)
+// See https://mathworld.wolfram.com/JacobiThetaFunctions.html
+#function theta_reduce theta_exp theta_factor
+#requires cexp
+vec2 theta_reduce(vec2 z, vec2 t, out float n, out vec2 exponent) {
+	n = floor(z.y/t.y + 0.5);
+	z -= n*t;
+	z.x -= 2.0*floor(0.5*z.x + 0.5);
+	// -pi*i*(n^2 t + 2nz)
+	vec2 temp = n*(n*t + 2.0*z);
+	exponent = PI*vec2(temp.y,-temp.x);
+	return z;
+}
 
-	vec2 q = cexp(PI * vec2(-t.y,t.x));
-	vec2 q4 = cexp(PI/4.0 * vec2(-t.y,t.x));
-	vec2 w = cexp(PI * vec2(-z.y,z.x));
-	vec2 v = cdiv(1.0,w);
-	vec2 summer = w-v;
-	float alternate_j = -1.0;
-	for (int j = 1; j < THETA_BOUND; j++) {
-		summer += alternate_j * cmul(cpow(q,float(j*(j+1))),cpow(w,float(2*j+1))-cpow(v,float(2*j+1)));
+// e^(pi i z)
+vec2 theta_exp(vec2 z) {
+	return cexp(PI*vec2(-z.y,z.x));
+}
+
+// e^z, except that it stops growing before it overflows. Infinities turn into NaN as soon as they're multiplied.
+vec2 theta_factor(vec2 z) {
+	return cexp(vec2(min(z.x,80.0),z.y));
+}
+#endfunction
+
+
+
+// https://arxiv.org/pdf/1806.06725.pdf
+// In all of these, powers of q and e^(pi i z) are combined before exponentiating, since they can overflow separately.
+#function theta1
+#requires theta_reduce
+vec2 theta1(vec2 z, vec2 t) {
+	if (t.y <= 0.0) {
+		return ZERO;
+	}
+	float n;
+	vec2 exponent;
+	z = theta_reduce(z,t,n,exponent);
+
+	vec2 summer = ZERO;
+	float alternate_j = 1.0;
+	for (int j = 0; j < THETA_BOUND; j++) {
+		float k = float(j)+0.5;
+		summer += alternate_j * (theta_exp(k*k*t + 2.0*k*z) - theta_exp(k*k*t - 2.0*k*z));
 		alternate_j = -alternate_j;
 	}
-	return cmul(vec2(q4.y,-q4.x),summer);
+	if (mod(n,2.0) == 1.0) {
+		summer = -summer;
+	}
+	return cmul(theta_factor(exponent),vec2(summer.y,-summer.x));
 }
 #endfunction
 
 
 
 #function theta2
-#requires cexp cpow
+#requires theta_reduce
 vec2 theta2(vec2 z, vec2 t) {
-	vec2 q = cexp(PI * vec2(-t.y,t.x));
-	vec2 q4 = cexp(PI/4.0 * vec2(-t.y,t.x));
-	vec2 w = cexp(PI * vec2(-z.y,z.x));
-	vec2 v = cdiv(1.0,w);
-	vec2 summer = w+v;
-	for (int j = 1; j < THETA_BOUND; j++) {
-		summer += cmul(cpow(q,float(j*(j+1))),cpow(w,float(2*j+1))+cpow(v,float(2*j+1)));
+	if (t.y <= 0.0) {
+		return ZERO;
 	}
-	return cmul(q4,summer);
+	float n;
+	vec2 exponent;
+	z = theta_reduce(z,t,n,exponent);
+
+	vec2 summer = ZERO;
+	for (int j = 0; j < THETA_BOUND; j++) {
+		float k = float(j)+0.5;
+		summer += (theta_exp(k*k*t + 2.0*k*z) + theta_exp(k*k*t - 2.0*k*z));
+	}
+	return cmul(theta_factor(exponent),summer);
 }
 #endfunction
 
 
 
 #function theta3
-#requires cexp cpow
+#requires theta_reduce
 vec2 theta3(vec2 z, vec2 t) {
-	vec2 q = cexp(PI * vec2(-t.y,t.x));
-	vec2 w = cexp(PI * vec2(-z.y,z.x));
-	vec2 v = cdiv(1.0,w);
+	if (t.y <= 0.0) {
+		return ZERO;
+	}
+	float n;
+	vec2 exponent;
+	z = theta_reduce(z,t,n,exponent);
+
 	vec2 summer = ONE;
 	for (int j = 1; j < THETA_BOUND; j++) {
-		summer += cmul(cpow(q,float(j*j)),cpow(w,float(2*j))+cpow(v,float(2*j)));
+		float k = float(j);
+		summer += (theta_exp(k*k*t + 2.0*k*z) + theta_exp(k*k*t - 2.0*k*z));
 	}
-	return summer;
+	return cmul(theta_factor(exponent),summer);
 }
 #endfunction
 
 
 
 #function theta4
-#requires cexp cpow
+#requires theta_reduce
 vec2 theta4(vec2 z, vec2 t) {
-	vec2 q = cexp(PI * vec2(-t.y,t.x));
-	vec2 w = cexp(PI * vec2(-z.y,z.x));
-	vec2 v = cdiv(1.0,w);
-	float alternate_j = -1.0;
+	if (t.y <= 0.0) {
+		return ZERO;
+	}
+	float n;
+	vec2 exponent;
+	z = theta_reduce(z,t,n,exponent);
+
 	vec2 summer = ONE;
+	float alternate_j = -1.0;
 	for (int j = 1; j < THETA_BOUND; j++) {
-		summer += alternate_j * cmul(cpow(q,float(j*j)),cpow(w,float(2*j))+cpow(v,float(2*j)));
+		float k = float(j);
+		summer += alternate_j * (theta_exp(k*k*t + 2.0*k*z) + theta_exp(k*k*t - 2.0*k*z));
 		alternate_j = -alternate_j;
 	}
-	return summer;
+	if (mod(n,2.0) == 1.0) {
+		summer = -summer;
+	}
+	return cmul(theta_factor(exponent),summer);
 }
 #endfunction
 
@@ -339,7 +389,7 @@ vec2 g3(vec2 z) {
 // Uses equation (1.3) from https://arxiv.org/pdf/math/0009130.pdf.
 //TODO: implement eisenstein(k,q)
 #function eisenstein
-#requires eisenstein4 eisenstein6 cpow reduce_to_fundamental_domain
+#requires eisenstein4 eisenstein6 cexp cpow reduce_to_fundamental_domain
 vec2 eisenstein(float k, vec2 z) {
 	if (z.y <= 0.0)
 	{
@@ -349,6 +399,7 @@ vec2 eisenstein(float k, vec2 z) {
 	vec2 matrix_cd;
 	vec4 result = reduce_to_fundamental_domain(z, matrix_cd);
 	vec2 automorphyFactor = cpow(matrix_cd.x*z+matrix_cd.y*ONE,-k);
+	vec2 original_z = z;
 	z = result.xy;
 	// E_k(z) = (cz+d)^-k*E(gamma(z))
 
@@ -382,7 +433,7 @@ vec2 eisenstein(float k, vec2 z) {
 		} else if (k == 16.0) {
 			return cmul(automorphyFactor,1.0/3617.0 * (1617.0*cpow(e4,4.0) + 2000.0*cmul(e4,cpow(e6,2.0))));
 		} else if (k == 18.0) {
-			return cmul(automorphyFactor,1.0/43867.0 * (38367.0*cmul(cpow(e4,3.0),e6) + 550.0 * cpow(e6,3.0)));
+			return cmul(automorphyFactor,1.0/43867.0 * (38367.0*cmul(cpow(e4,3.0),e6) + 5500.0 * cpow(e6,3.0)));
 		} else if (k == 20.0) {
 			return cmul(automorphyFactor,1.0/ 174611.0 * (53361.0*cpow(e4,5.0) + 121250.0*cmul(cpow(e4,2.0),cpow(e6,2.0))));
 		} else if (k == 22.0) {
@@ -390,9 +441,40 @@ vec2 eisenstein(float k, vec2 z) {
 		} else if (k == 24.0) {
 			return cmul(automorphyFactor,1.0/236364091.0 * (49679091.0 * cpow(e4,6.0) + 176400000.0*cmul(cpow(e4,3.0),cpow(e6,2.0)) + 10285000.0*cpow(e6,4.0)));
 		}
-		// todo: k > 24??
 	}
-	return ZERO;
+	if (k < 2.0 || mod(k,2.0) != 0.0) {
+		return ZERO;
+	}
+
+	// For any other k, use the q-expansion 1 + C * sum n^(k-1) q^n/(1-q^n), which converges quickly since |q| < .005
+	vec2 log_q = 2.0*PI*vec2(-z.y,z.x);
+	// |C| = (2pi)^k/((k-1)! zeta(k)), and zeta(k) is 1 to within float precision for k > 24
+	float log_c = log(2.0*PI);
+	for (int j = 1; j < 200; j++) {
+		if (float(j) >= k) {
+			break;
+		}
+		log_c += log(2.0*PI/float(j));
+	}
+	if (k == 2.0) {
+		log_c = log(24.0);
+	}
+	vec2 summer = ZERO;
+	for (int j = 1; j < 40; j++) {
+		float n = float(j);
+		vec2 numerator = cexp(n*log_q + (log_c + (k-1.0)*log(n))*ONE);
+		summer += cdiv(numerator,ONE-cexp(n*log_q));
+	}
+	if (mod(k,4.0) == 2.0) {
+		summer = -summer;
+	}
+	summer = cmul(automorphyFactor,ONE + summer);
+
+	if (k == 2.0) {
+		// E_2 is only quasimodular
+		summer += 6.0*matrix_cd.x/PI * cdiv(I,matrix_cd.x*original_z+matrix_cd.y*ONE);
+	}
+	return summer;
 }
 #endfunction
 
@@ -400,7 +482,7 @@ vec2 eisenstein(float k, vec2 z) {
 
 // Returns eta^24 where eta is the dedekind eta function
 // Note: this is the modular discriminant over (2pi)^12
-// equivalently, E_4^3 - 27E_6^2
+// equivalently, (E_4^3 - E_6^2)/1728
 #function delta
 #requires cexp cpow reduce_to_fundamental_domain
 vec2 delta(vec2 z) {
@@ -435,9 +517,10 @@ vec2 delta(vec2 z) {
 	b = 2.0 * b + ONE;
 	c = 2.0 * c + ONE;
 
-	vec2 prod = cpow(0.5*cmul(cmul(a,b),c),8.0);
+	// near the real axis, prod^2 can underflow even though the answer doesn't
+	vec2 prod = cpow(0.5*cmul(cmul(a,b),c),4.0);
 	// can multiply by (2*pi)^12... or not
-	return cmul(automorphyFactor,prod);
+	return cmul(cmul(automorphyFactor,prod),prod);
 }
 #endfunction
 
@@ -445,18 +528,15 @@ vec2 delta(vec2 z) {
 
 // delta(q)
 #function deltaq
-#requires cpow
+#requires delta clog
 vec2 deltaq(vec2 z) {
-	if (cmag2(z) >= 1.0)
+	if (cmag2(z) >= 1.0 || cmag2(z) == 0.0)
 	{
 		return ZERO;
 	}
-	vec2 q = z;
-	vec2 prod = q;
-	for (int j = 1; j < DELTA_BOUND; j++) {
-		prod = cmul(prod,cpow(ONE-cpow(q,float(j)),24.0));
-	}
-	return prod;
+	// z = e^(2 pi i tau). Going through tau is accurate even when |z| is close to 1, where the product converges slowly.
+	vec2 log_q = clog(z);
+	return delta(vec2(log_q.y,-log_q.x)/(2.0*PI));
 }
 #endfunction
 
@@ -665,45 +745,48 @@ vec2 wpprime(vec2 z, vec2 t) {
 // Uses the garbage implementation outlined at https://mathworld.wolfram.com/WeierstrassSigmaFunction.html
 // which uses the garbage notation that w = e^{i z} not e^{i pi z}.
 #function wsigma
-#requires cexp cpow
+#requires theta_reduce cexp reduce_to_fundamental_domain
 vec2 wsigma(vec2 z, vec2 t) {
-	// TODO: implement quasiperiodicity?
-	vec2 q = cexp(PI * vec2(-t.y,t.x));
-	vec2 q4 = cexp(PI/4.0 * vec2(-t.y,t.x));
+	// extend domain to allow strange tau values
+	if (t.y < 0.0) {
+		t = -t;
+	}
 
-	vec2 w = ONE;
-	vec2 v = ONE;
+	// sigma(z,t) = (ct+d) * sigma(z/(ct+d),(at+b)/(ct+d))
+	vec2 matrix_cd;
+	vec4 result = reduce_to_fundamental_domain(t, matrix_cd);
+	vec2 scale = matrix_cd.x*t + matrix_cd.y*ONE;
+	z = cdiv(z,scale);
+	t = result.xy;
 
-// theta evaluated at pi z -> z
-	vec2 w_PI= cexp(PI*vec2(-z.y,z.x));
-	vec2 v_PI = cdiv(1.0,w_PI);
+	float n;
+	vec2 exponent;
+	vec2 w = theta_reduce(z,t,n,exponent);
 
-	vec2 thetaz1 = w_PI-v_PI;
+	// theta1(w), and the first and third derivatives of theta1 at 0 over pi and -pi^3, all without the factor of q^(1/4)
+	vec2 thetaz1 = ZERO;
+	vec2 thetaz1_prime = ZERO;
+	vec2 thetaz1_triple_prime = ZERO;
 
-// theta1'(0,q)
-	vec2 thetaz1_prime = 2.0*ONE;
-	vec2 thetaz1_triple_prime = 2.0*ONE;
+	float alternate_j = 1.0;
+	for (int j = 0; j < THETA_BOUND; j++) {
+		float k = float(2*j+1);
+		vec2 qt = float(j*(j+1))*t;
+		vec2 q_power = 2.0*alternate_j * theta_exp(qt);
 
-	float alternate_j = -1.0;
-	for (int j = 1; j < THETA_BOUND; j++) {
-		thetaz1 += alternate_j * cmul(cpow(q,float(j*(j+1))),cpow(w_PI,float(2*j+1))-cpow(v_PI,float(2*j+1)));
-
-
-		thetaz1_prime += float(2*j+1)*alternate_j * cpow(q,float(j*(j+1))) * 2.0;
-		thetaz1_triple_prime += float((2*j+1)*(2*j+1)*(2*j+1))*alternate_j * cpow(q,float(j*(j+1))) * 2.0;
+		thetaz1 += alternate_j * (theta_exp(qt + k*w) - theta_exp(qt - k*w));
+		thetaz1_prime += k * q_power;
+		thetaz1_triple_prime += k*k*k * q_power;
 
 		alternate_j = -alternate_j;
 	}
+	thetaz1 = vec2(thetaz1.y,-thetaz1.x);
+	if (mod(n,2.0) == 1.0) {
+		thetaz1 = -thetaz1;
+	}
 
-	thetaz1 = cmul(vec2(q4.y,-q4.x),thetaz1);
-
-
-	thetaz1_prime =cmul(q4,thetaz1_prime);
-	thetaz1_triple_prime = -cmul(q4,thetaz1_triple_prime);
-
-	vec2 prod = cdiv(ONE,PI*thetaz1_prime);
-	prod = cmul(prod,cexp(-PI*PI*cdiv(cmul(cmul(z,z),thetaz1_triple_prime),6.0*thetaz1_prime)));
-	return cmul(prod,thetaz1);
+	exponent += PI*PI/6.0 * cmul(cmul(z,z),cdiv(thetaz1_triple_prime,thetaz1_prime));
+	return cmul(cmul(scale,theta_factor(exponent)),cdiv(thetaz1,PI*thetaz1_prime));
 }
 #endfunction
 
@@ -719,6 +802,9 @@ vec2 kleinj(vec2 z) {
 	}
 	vec2 matrix_cd;
 	z=reduce_to_fundamental_domain(z,matrix_cd).xy;
+
+	// Past this height, |j| > 10^20 and the squared denominator underflows to zero, which cdiv turns into 1.
+	z.y = min(z.y,7.5);
 
 	// for (int j = 1; j < 30; j++) {
 	// 	z.x = fract(z.x);
@@ -766,34 +852,17 @@ vec2 kleinJ(vec2 z) {
 
 // Klein's j-invariant as a function of q = exp(2 pi i z)
 #function kleinjq
-#requires cpow
+#requires kleinj clog
 vec2 kleinjq(vec2 q) {
 	if (q.x*q.x+q.y*q.y >= 1.0) {
 		return ZERO;
 	}
-	q = cpow(q,0.5);
-
-	vec2 a = ONE;
-	vec2 b = ZERO;
-	vec2 c = ZERO;
-
-	float alternate_j = -1.0;
-	for (int j = 1; j < THETA_BOUND; j++) {
-		a += cpow(q,float(j*(j+1)));
-		b += cpow(q,float(j*j));
-		c += alternate_j *cpow(q,float(j*j));
-
-		alternate_j = -alternate_j;
+	if (cmag2(q) == 0.0) {
+		return kleinj(8.0*I);
 	}
-
-	a = 2.0 * a;
-	b = 2.0 * b + ONE;
-	c = 2.0 * c + ONE;
-
-	a = cmul(q,cmul(q,cpow(a,8.0)));
-	b = cpow(b,8.0);
-	c = cpow(c,8.0);
-	return 32.0 * cdiv(cpow(a+b+c,3.0),cmul(cmul(a,b),c));
+	// Going through tau is accurate even when |q| is close to 1
+	vec2 log_q = clog(q);
+	return kleinj(vec2(log_q.y,-log_q.x)/(2.0*PI));
 }
 #endfunction
 
@@ -801,43 +870,19 @@ vec2 kleinjq(vec2 q) {
 
 // =kleinjq(z)/1728
 #function kleinJq
-#requires cpow
+#requires kleinjq
 vec2 kleinJq(vec2 q) {
-	if (q.x*q.x+q.y*q.y >= 1.0) {
-		return ZERO;
-	}
-	q = cpow(q,0.5); //???
-
-	vec2 a = ONE;
-	vec2 b = ZERO;
-	vec2 c = ZERO;
-
-	float alternate_j = -1.0;
-	for (int j = 1; j < THETA_BOUND; j++) {
-		a += cpow(q,float(j*(j+1)));
-		b += cpow(q,float(j*j));
-		c += alternate_j *cpow(q,float(j*j));
-
-		alternate_j = -alternate_j;
-	}
-
-	a = 2.0 * a;
-	b = 2.0 * b + ONE;
-	c = 2.0 * c + ONE;
-
-	a = cmul(q,cmul(q,cpow(a,8.0)));
-	b = cpow(b,8.0);
-	c = cpow(c,8.0);
-	return cdiv(cpow(a+b+c,3.0),54.0*cmul(cmul(a,b),c));
+	return kleinjq(q)/1728.0;
 }
 #endfunction
 
 
 
+// The j-invariant of y^2 = x^3 + ax + b
 #function kleinj_from_g2_g3
-#requires cpow
 float kleinj_from_g2_g3(float a, float b) {
-	return cpow(4.0*a,3.0)/(cpow(4.0*a,3.0) + cpow(27.0*b,2.0)) * 1728.0/16.0;
+	float a3 = 4.0*a*a*a;
+	return 1728.0 * a3/(a3 + 27.0*b*b);
 }
 #endfunction
 
@@ -912,19 +957,27 @@ vec2 inverse_wp(vec2 z, vec2 tau) {
 
 
 
-// Inverse function to kleinJ
-// Uses ``Method 4: Solving the quadratic in α'' from https://en.wikipedia.org/wiki/J-invariant
-// inverse_j(kleinj(z)) is not an inverse tho
+// Inverse function to kleinj (not kleinJ): returns the point of the fundamental domain with kleinj(tau) = z
 #function inverse_j inverse_j_reduced
-#requires cpow hypergeometric2f1
+#requires cpow csqrt clog hypergeometric2f1 inverse_g2_g3
 vec2 inverse_j(vec2 z) {
 
 	// Test code: 1728.0*cdiv(cpow(g2(inverse_j(z)),3.0),cpow(g2(inverse_j(z)),3.0)-27.0 * cpow(g3(inverse_j(z)),2.0))
 	// Should return the identity (it does!)
 
-	vec2 temp = cdiv(432.0,z);
-	vec2 a = 0.5 * (ONE + cpow(ONE-4.0*temp,0.5));
-	return cmul(I,cdiv(hypergeometric2f1(1.0/6.0,5.0/6.0,1.0,ONE-a),hypergeometric2f1(1.0/6.0,5.0/6.0,1.0,a)));
+	if (cabs(z) > 30000.0) {
+		// Invert j = 1/q + 744 + 196884q + ... to get q = 1/j + 744/j^2 + 750420/j^3 + ..., and then take a log
+		vec2 zinv = cinv(z);
+		vec2 log_q = clog(ONE + cmul(zinv,744.0*ONE + 750420.0*zinv)) - clog(z);
+		return vec2(log_q.y,-log_q.x)/(2.0*PI);
+	}
+
+	// Otherwise, find some g2 and g3 with 1728 g2^3 / (g2^3 - 27 g3^2) = z
+	vec2 z_minus_1728 = z - 1728.0*ONE;
+	if (cmag2(z) < cmag2(z_minus_1728)) {
+		return inverse_g2_g3(3.0*cpow(cdiv(z,z_minus_1728),1.0/3.0),ONE);
+	}
+	return inverse_g2_g3(3.0*ONE,csqrt(cdiv(z_minus_1728,z)));
 }
 
 // specialized version for inverse_g2_g3
@@ -947,18 +1000,22 @@ vec2 inverse_j_reduced(float z) {
 
 #function arithmetic_geometric_mean agm
 #requires csqrt
-const int ARITHMETIC_GEOMETRIC_MEAN_BOUND = 10;
-const float ARITHMETIC_GEOMETRIC_MEAN_TOL = .001;
+const int ARITHMETIC_GEOMETRIC_MEAN_BOUND = 15;
+const float ARITHMETIC_GEOMETRIC_MEAN_RELATIVE_TOL = .00001;
 
 vec2 arithmetic_geometric_mean(vec2 x, vec2 y) {
 	vec2 an = x;
 	vec2 gn = y;
 	for (int i = 0; i < ARITHMETIC_GEOMETRIC_MEAN_BOUND; i++) {
-		if (cabs(an-gn) < ARITHMETIC_GEOMETRIC_MEAN_TOL) {
+		if (cabs(an-gn) <= ARITHMETIC_GEOMETRIC_MEAN_RELATIVE_TOL * cabs(an)) {
 			break;
 		}
 		x = 0.5*(an+gn);
 		y = csqrt(cmul(an,gn));
+		// Take the square root closer to the arithmetic mean
+		if (cabs(x-y) > cabs(x+y)) {
+			y = -y;
+		}
 
 		an = x;
 		gn = y;
@@ -976,19 +1033,24 @@ vec2 agm(vec2 x, vec2 y) {
 
 #function arithmetic_geometric_mean_for_g2_g3
 #requires csqrt
+const int AGM_FOR_G2_G3_BOUND = 12;
+const float AGM_FOR_G2_G3_RELATIVE_TOL = .00001;
+
 // weird function to satisfy wikipedia's equation for fundamental periods on https://en.wikipedia.org/wiki/Elliptic_curve
+// Unlike agm, this always takes the square root closer to the arithmetic mean (including for the inputs),
+// and its tolerance is relative, since the inputs can be arbitrarily small.
 vec2 arithmetic_geometric_mean_for_g2_g3(vec2 x, vec2 y) {
 	vec2 an = x;
 	vec2 gn = y;
-	for (int i = 0; i < ARITHMETIC_GEOMETRIC_MEAN_BOUND; i++) {
-		if (cabs(an-gn) < ARITHMETIC_GEOMETRIC_MEAN_TOL) {
+	for (int i = 0; i < AGM_FOR_G2_G3_BOUND; i++) {
+		if (cabs(an-gn) > cabs(an+gn)) {
+			gn = -gn;
+		}
+		if (cabs(an-gn) <= AGM_FOR_G2_G3_RELATIVE_TOL * cabs(an)) {
 			break;
 		}
 		x = 0.5*(an+gn);
 		y = csqrt(cmul(an,gn));
-		if (cabs(x-y) > cabs(x+y)) {
-			y = -y;
-		}
 
 		an = x;
 		gn = y;
@@ -1006,7 +1068,7 @@ bool in_fun_domain(vec2 z) {
 		return false;
 	} else if (z.x < -0.5) {
 		return false;
-	} else if (z.x > -0.5) {
+	} else if (z.x > 0.5) {
 		return false;
 	}
 	return true;
@@ -1023,14 +1085,16 @@ const int MAX_FUN = 100;
 
 vec2 map_to_fun_domain(vec2 z) {
 	for (int i = 0; i < MAX_FUN; i++) {
-		if (cmag2(z)<1.0) {
+		float mag2 = cmag2(z);
+		// On the unit circle, z and -1/z are both in the domain, so always use the one on the right.
+		if (mag2 < 0.99999 || (mag2 < 1.00001 && z.x < 0.0)) {
 			z = -cinv(z);
-		} else if (z.x <= -0.5) {
+		} else if (z.x <= -0.49999) { // not quite -.5, so that rounding error can't flip between the two sides
 			z += ONE;
-		} else if (z.x > 0.5) {
+		} else if (z.x > 0.50001) {
 			z -= ONE;
 		} else {
-			return vec2(cabs(z.x),z.y);
+			return z;
 		}
 	}
 	return z;
@@ -1041,12 +1105,12 @@ vec2 map_to_fun_domain(vec2 z) {
 
 // IN: g2 = a, g3 = b
 // OUT: tau such that y^2 = 4x^3 - g2(tau)x - g3(tau) is isomorphic to y^2 = 4x^3 - ax - b
-// 
+// To use this with y^2 = x^3 + Ax + B, note that (2y)^2 = 4x^3 + 4Ax + 4B, so a = -4A and b = -4B.
 
 //  oh my lord it actually works
 // Test with inverse_g2_g3(g2(z),g3(z))
 #function inverse_g2_g3
-#requires cpow csqrt arithmetic_geometric_mean arithmetic_geometric_mean_for_g2_g3 map_to_fun_domain
+#requires cpow csqrt arithmetic_geometric_mean_for_g2_g3 map_to_fun_domain
 const float cube_root_three = 1.44224957;
 const float cube_root_three_squared = 2.08008382;
 
@@ -1058,19 +1122,32 @@ vec2 inverse_g2_g3(vec2 a, vec2 b) {
 	vec2 a3 = cpow(a,3.0);
 	vec2 b2 = cpow(b,2.0);
 
-	vec2 d = cpow(sqrt(3.0) *csqrt(a3 + 27.0* b2) - 9.0* b,1.0/3.0);
+	// Either sign of the square root gives the same three roots, but one of them cancels
+	// with 9b when a is near zero (and is exactly zero when a = 0), so use the larger one.
+	vec2 s = sqrt(3.0) *csqrt(27.0* b2 - a3);
+	vec2 d3 = 9.0* b + s;
+	if (cmag2(9.0* b - s) > cmag2(d3)) {
+		d3 = 9.0* b - s;
+	}
+	vec2 d = cpow(d3,1.0/3.0);
 
-	// r1,r2,r3 work!
-	vec2 r1 = 0.5* (d/cube_root_three_squared - cdiv(a,d)/cube_root_three);
-	vec2 r2 = cdiv(cmul(one_plus_root_three_i,a),4.0*cube_root_three*d) - cmul(d, one_minus_root_three_i) /4.0 / cube_root_three_squared;
-	vec2 r3 = cdiv(cmul(one_minus_root_three_i,a),4.0*cube_root_three*d) - cmul(d, one_plus_root_three_i) /4.0 / cube_root_three_squared;
+	// r1,r2,r3 are the roots of 4x^3 - ax - b
+	vec2 r1 = 0.5* (d/cube_root_three_squared + cdiv(a,d)/cube_root_three);
+	vec2 r2 = -cdiv(cmul(one_plus_root_three_i,a),4.0*cube_root_three*d) - cmul(d, one_minus_root_three_i) /4.0 / cube_root_three_squared;
+	vec2 r3 = -cdiv(cmul(one_minus_root_three_i,a),4.0*cube_root_three*d) - cmul(d, one_plus_root_three_i) /4.0 / cube_root_three_squared;
 
 	vec2 a0 = csqrt(r1-r3);
 	vec2 b0 = csqrt(r1-r2);
 	vec2 c0 = csqrt(r2-r3);
 
-	d = cdiv(arithmetic_geometric_mean(c0,cmul(I,b0)),arithmetic_geometric_mean_for_g2_g3(a0,b0));
-	return map_to_fun_domain(d);
+	// The periods are pi / agm(a0,b0) and i*pi / agm(a0,c0), and tau is their ratio.
+	vec2 tau = cmul(I,cdiv(arithmetic_geometric_mean_for_g2_g3(a0,b0),arithmetic_geometric_mean_for_g2_g3(a0,c0)));
+
+	// tau and -tau give the same lattice, but we want the one in the upper half-plane.
+	if (tau.y < 0.0) {
+		tau = -tau;
+	}
+	return map_to_fun_domain(tau);
 
 	// fwiw this is a decent inverse right below the fundamental domain
 	// // vec2 tau = inverse_j_reduced(cdiv(cpow(b,2.0),cpow(a,3.0)));

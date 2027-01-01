@@ -73,6 +73,9 @@ float ccos(float z)
 vec2 ctan(vec2 z)
 {
 
+	if (abs(z.y) > 10.0) { // cosh(2y) and sinh(2y) overflow eventually, but their ratio is +-1 to within float precision
+		return vec2(2.0*sin(2.0*z.x)*exp(-2.0*abs(z.y)),sign(z.y));
+	}
 	if (cabs(z) > 10.0) {
 		return vec2(sin(2.0*z.x)/(cos(2.0*z.x)+ccosh(2.0*z.y)),csinh(2.0*z.y)/(cos(2.0*z.x)+ccosh(2.0*z.y)));
 	}
@@ -127,6 +130,9 @@ float csec(float z)
 #requires cexp
 vec2 ccot(vec2 z)
 {
+	if (abs(z.y) > 10.0) { // avoids overflow, like in ctan
+		return vec2(2.0*sin(2.0*z.x)*exp(-2.0*abs(z.y)),-sign(z.y));
+	}
 	vec2 temp = cexp(2.0 * vec2(-z.y,z.x));
 	temp = cdiv(vec2(1.0+temp.x,temp.y),vec2(-1.0+temp.x,temp.y));
 	return vec2(-temp.y,temp.x);
@@ -144,6 +150,10 @@ float ccot(float z)
 #function casin
 #requires clog cpow
 vec2 casin(vec2 a) {
+	if (a.y > 0.0) { // the two terms in the log nearly cancel here when a is large, but arcsin is odd
+		a = -a;
+		return cmul(I, clog(vec2(-a.y,a.x) + cpow(ONE - vec2(a.x*a.x - a.y*a.y, a.x*a.y + a.y*a.x),0.5)));
+	}
 	return cmul(-I, clog(vec2(-a.y,a.x) + cpow(ONE - vec2(a.x*a.x - a.y*a.y, a.x*a.y + a.y*a.x),0.5)));
 }
 
@@ -155,9 +165,9 @@ float casin(float a) {
 
 
 #function cacos
-#requires clog cpow
+#requires casin
 vec2 cacos(vec2 a) {
-	return vec2(PI/2.0, 0.0) - cmul(-I, clog(vec2(-a.y,a.x) + cpow(ONE - vec2(a.x*a.x - a.y*a.y, a.x*a.y + a.y*a.x),0.5)));
+	return vec2(PI/2.0, 0.0) - casin(a);
 }
 
 float cacos(float a) {
@@ -225,10 +235,16 @@ float cacot(float a) {
 #function ctanh
 #requires cexp
 vec2 ctanh(vec2 a) {
+	if (abs(a.x) > 10.0) { // avoids overflow, like in ctan
+		return vec2(sign(a.x),2.0*sin(2.0*a.y)*exp(-2.0*abs(a.x)));
+	}
 	return cdiv(cexp(2.0 * a) - vec2(1.0,0.0),cexp(2.0 * a) + vec2(1.0,0.0));
 }
 
 float ctanh(float a) {
+	if (abs(a) > 10.0) {
+		return sign(a);
+	}
 	return (exp(2.0 * a) - 1.0)/(exp(2.0 * a) + 1.0);
 }
 #endfunction
@@ -264,6 +280,9 @@ float csech(float a) {
 #function ccoth
 #requires cexp
 vec2 ccoth(vec2 a) {
+	if (abs(a.x) > 10.0) { // avoids overflow, like in ctan
+		return vec2(sign(a.x),-2.0*sin(2.0*a.y)*exp(-2.0*abs(a.x)));
+	}
 	return cdiv(cexp(2.0 * a) + ONE, cexp(2.0 * a) - ONE);
 }
 
@@ -277,6 +296,9 @@ float ccoth(float a) {
 #function casinh
 #requires clog cpow
 vec2 casinh(vec2 z) {
+	if (z.x < 0.0) { // avoids cancellation, like in casin
+		return -clog(cpow(cpow(z,2.0) + ONE,0.5) - z);
+	}
 	return clog(cpow(cpow(z,2.0) + ONE,0.5) + z);
 }
 
@@ -314,9 +336,9 @@ float catanh(float a) {
 
 
 #function cacsch
-#requires clog cpow
+#requires casinh
 vec2 cacsch(vec2 z) {
-	return clog(cpow(cpow(z,-2.0)+ONE,0.5) + cdiv(1.0,z));
+	return casinh(cinv(z));
 }
 
 float cacsch(float a) {
