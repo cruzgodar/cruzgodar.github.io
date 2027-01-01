@@ -837,10 +837,11 @@ vec2 kleinJq(vec2 q) {
 
 
 
+// The j-invariant of y^2 = x^3 + ax + b
 #function kleinj_from_g2_g3
-#requires cpow
 float kleinj_from_g2_g3(float a, float b) {
-	return cpow(4.0*a,3.0)/(cpow(4.0*a,3.0) + cpow(27.0*b,2.0)) * 1728.0/16.0;
+	float a3 = 4.0*a*a*a;
+	return 1728.0 * a3/(a3 + 27.0*b*b);
 }
 #endfunction
 
