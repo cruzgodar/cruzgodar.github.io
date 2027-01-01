@@ -9,16 +9,24 @@ float divisor(float n, float k)
 
 	float summer = 0.0;
 
-	for (int d = 1; d < 100; d++)
+	// Divisors come in pairs, so only look up to sqrt(n). This is right up to n = 10^6.
+	for (int j = 1; j <= 1000; j++)
 	{
-		if (float(d) > n)
+		float d = float(j);
+
+		if (d*d > n)
 		{
 			return summer;
 		}
 
-		if (mod(n,float(d)) == 0.0)
+		if (mod(n,d) == 0.0)
 		{
-			summer += pow(float(d),k);
+			summer += pow(d,k);
+
+			if (d*d != n)
+			{
+				summer += pow(floor(n/d + 0.5),k);
+			}
 		}
 	}
 	
@@ -34,13 +42,13 @@ float divisor(float n)
 
 
 
-// Returns n!. Limited to n < 20 since it's waaaay too big there already.
+// Returns n!. Limited to n < 35 since anything bigger than that overflows.
 #function factorial
 float factorial(float n)
 {
 	float prod = 1.0;
 	
-	for (int j = 1; j < 20; j++) 
+	for (int j = 1; j < 36; j++) 
 	{
 		if (float(j) > n) 
 		{
@@ -61,20 +69,22 @@ float factorial(int n)
 
 
 
-// Returns n choose k.
+// Returns n choose k, where k is an integer but n doesn't have to be.
 // I ripped this off of wikipedia
 #function binomial
 float binomial(float n, float k)
 {
 
-	if (k > n) {
+	if (k < 0.0) {
 		return 0.0;
-	} else if (n == k) {
-		return 1.0;
-	} else if (n == 0.0) {
-		return 1.0;
 	}
-	k = min(k,n-k);
+	// The symmetry between k and n-k is only true when n is a nonnegative integer
+	if (n >= 0.0 && fract(n) == 0.0) {
+		if (k > n) {
+			return 0.0;
+		}
+		k = min(k,n-k);
+	}
 
 	float prod = 1.0;
 	for (int j = 0; j < 100; j++)
@@ -151,8 +161,15 @@ float bernoulli(float m) {
 	} else if (m == 34.0) {
 		return 429614643070.0;
 	}
-	// now they get inconveniently large
-	return 0.0;
+	// Past here, |B_m| = 2 m!/(2pi)^m to within float precision
+	float prod = 2.0;
+	for (int j = 1; j < 100; j++) {
+		if (float(j) > m) {
+			break;
+		}
+		prod *= float(j)/(2.0*PI);
+	}
+	return mod(m,4.0) == 0.0 ? -prod : prod;
 }
 #endfunction
 

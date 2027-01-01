@@ -128,14 +128,24 @@ int powermod(int a, int b, int c) {
 	if (c==0) {
 		return 0;
 	}
+	// a mod c, using only integer arithmetic so that nothing is rounded
+	a -= (a/c)*c;
+	if (a < 0) {
+		a += c;
+	}
 	int temp = 1;
-	float floatc = float(c);
-	for (int i = 0; i < 1000; i++) {
-		if (i == b) {
-			return temp;
+	// repeated squaring
+	for (int i = 0; i < 31; i++) {
+		if (b <= 0) {
+			break;
 		}
-		temp *= a;
-		temp = int(mod(float(temp),floatc));
+		if ((b/2)*2 != b) {
+			temp *= a;
+			temp -= (temp/c)*c;
+		}
+		a *= a;
+		a -= (a/c)*c;
+		b /= 2;
 	}
 	return temp;
 }
