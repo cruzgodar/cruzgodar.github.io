@@ -957,19 +957,27 @@ vec2 inverse_wp(vec2 z, vec2 tau) {
 
 
 
-// Inverse function to kleinJ
-// Uses ``Method 4: Solving the quadratic in α'' from https://en.wikipedia.org/wiki/J-invariant
-// inverse_j(kleinj(z)) is not an inverse tho
+// Inverse function to kleinj (not kleinJ): returns the point of the fundamental domain with kleinj(tau) = z
 #function inverse_j inverse_j_reduced
-#requires cpow hypergeometric2f1
+#requires cpow csqrt clog hypergeometric2f1 inverse_g2_g3
 vec2 inverse_j(vec2 z) {
 
 	// Test code: 1728.0*cdiv(cpow(g2(inverse_j(z)),3.0),cpow(g2(inverse_j(z)),3.0)-27.0 * cpow(g3(inverse_j(z)),2.0))
 	// Should return the identity (it does!)
 
-	vec2 temp = cdiv(432.0,z);
-	vec2 a = 0.5 * (ONE + cpow(ONE-4.0*temp,0.5));
-	return cmul(I,cdiv(hypergeometric2f1(1.0/6.0,5.0/6.0,1.0,ONE-a),hypergeometric2f1(1.0/6.0,5.0/6.0,1.0,a)));
+	if (cabs(z) > 30000.0) {
+		// Invert j = 1/q + 744 + 196884q + ... to get q = 1/j + 744/j^2 + 750420/j^3 + ..., and then take a log
+		vec2 zinv = cinv(z);
+		vec2 log_q = clog(ONE + cmul(zinv,744.0*ONE + 750420.0*zinv)) - clog(z);
+		return vec2(log_q.y,-log_q.x)/(2.0*PI);
+	}
+
+	// Otherwise, find some g2 and g3 with 1728 g2^3 / (g2^3 - 27 g3^2) = z
+	vec2 z_minus_1728 = z - 1728.0*ONE;
+	if (cmag2(z) < cmag2(z_minus_1728)) {
+		return inverse_g2_g3(3.0*cpow(cdiv(z,z_minus_1728),1.0/3.0),ONE);
+	}
+	return inverse_g2_g3(3.0*ONE,csqrt(cdiv(z_minus_1728,z)));
 }
 
 // specialized version for inverse_g2_g3
