@@ -3,11 +3,13 @@
 // dimension is value at zero: (p+1)(q+1)(p+q+2)/2
 // Algorithm from https://math.stackexchange.com/questions/2852355/irreducible-characters-of-su3
 #function su3_character
-#requires csin cexp
+#requires cexp
 vec2 su3_character(int p, int q, vec2 z) {
 	vec2 summer = ZERO;
-	float theta = z.x; //todo: change
-	float phi = z.y*sqrt(2.0);
+	float theta = z.x;
+	// With this scaling, the character has the same 120 degree rotational symmetry as the root system
+	float phi = z.y*sqrt(3.0);
+	float sin_half_phi = sin(phi/2.0);
 	for (int k = 0; k < 100; k++) {
 		if (k >= q) {
 			if (k > p+q) {
@@ -17,7 +19,10 @@ vec2 su3_character(int p, int q, vec2 z) {
 				if (l > q) {
 					break;
 				}
-				summer += csin(float(k-l+1) * phi / 2.0)/csin(phi / 2.0) * cexp(-1.5 * I * float(k+l)*theta); 
+				// sin(n phi/2)/sin(phi/2), or its limit when both are zero
+				float n = float(k-l+1);
+				float ratio = abs(sin_half_phi) < 0.0005 ? n*cos(n*phi/2.0)/cos(phi/2.0) : sin(n*phi/2.0)/sin_half_phi;
+				summer += ratio * cexp(-1.5 * I * float(k+l)*theta); 
 			}
 		}
 	}
