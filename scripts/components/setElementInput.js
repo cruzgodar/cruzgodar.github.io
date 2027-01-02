@@ -67,7 +67,7 @@ export class SetElementInput extends AppletInputControl
 			name,
 			value,
 			appletControlElement: element,
-			persistState,
+			persistState: buttonMode ? false : persistState,
 			onConfirm,
 		});
 
@@ -601,6 +601,13 @@ export class SetElementInput extends AppletInputControl
 	onResize()
 	{
 		super.onResize();
+
+		if (this.buttonMode)
+		{
+			const rect = this.appletControlElement.getBoundingClientRect();
+
+			this.nameElement.style.maxWidth = `${rect.width - 30}px`;
+		}
 
 		this.updateValueElement();
 	}

@@ -18,7 +18,7 @@ Much of the code implementing complex functions was contributed by [Andy Huchala
 		"resolution": "number",
 		"num-iterations": "number",
 		"show-preview-canvas": "boolean",
-		"load-example": "button",
+		"load-example": "setelementbutton",
 		"switch-julia-mode": "button",
 		"download": "button",
 	})

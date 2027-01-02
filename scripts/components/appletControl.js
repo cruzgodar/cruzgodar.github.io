@@ -407,6 +407,7 @@ export class AppletInputControl extends AppletControl
 
 	canExpand = true;
 	bounceOnTouch = false;
+	addHoverEvent;
 
 	// If false, the control will try to expand only downward instead of symmetrically.
 	expandVerticallyCentered = true;
@@ -456,6 +457,7 @@ export class AppletInputControl extends AppletControl
 		onInput = () => {},
 		onConfirm = () => {},
 		persistState = true,
+		addHoverEvent = true,
 		appletControlElement
 	}) {
 		super({ element, name });
@@ -464,6 +466,8 @@ export class AppletInputControl extends AppletControl
 		this.onConfirm = onConfirm;
 
 		this.persistState = persistState;
+
+		this.addHoverEvent = addHoverEvent;
 
 		this.appletControlElement = appletControlElement;
 
@@ -664,21 +668,24 @@ export class AppletInputControl extends AppletControl
 			});
 		}
 
-		addHoverEventWithScale({
-			element: this.element,
-			scale: () =>
-			{
-				if (this.disabled)
+		if (this.addHoverEvent)
+		{
+			addHoverEventWithScale({
+				element: this.element,
+				scale: () =>
 				{
-					return 1;
-				}
+					if (this.disabled)
+					{
+						return 1;
+					}
 
-				const rect = this.element.getBoundingClientRect();
-				const d = rect.height + rect.width * 0.5;
-				return (d + 7) / d;
-			},
-			addBounceOnTouch: () => this.bounceOnTouch
-		});
+					const rect = this.element.getBoundingClientRect();
+					const d = rect.height + rect.width * 0.5;
+					return (d + 7) / d;
+				},
+				addBounceOnTouch: () => this.bounceOnTouch
+			});
+		}
 
 		addTemporaryListener({
 			object: window,

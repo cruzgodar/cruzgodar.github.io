@@ -7,6 +7,7 @@ import {
 export class StringInput extends AppletInputControl
 {
 	justifyContent = "center";
+	addHoverEvent = false;
 
 	expandVerticallyCentered = false;
 

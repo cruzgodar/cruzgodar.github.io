@@ -1,8 +1,10 @@
 import { NumberInput } from "../../../scripts/components/numberInput.js";
 import { StringInput } from "../../../scripts/components/stringInput.js";
 import { JuliaSetExplorer } from "/applets/julia-set-explorer/scripts/class.js";
+import { getRandomGlsl } from "/scripts/applets/applet.js";
 import { BooleanInput } from "/scripts/components/booleanInput.js";
 import { DownloadButton, ToggleButton } from "/scripts/components/button.js";
+import { SetElementInput } from "/scripts/components/setElementInput.js";
 import { changeOpacity } from "/scripts/src/animation.js";
 import { $ } from "/scripts/src/main.js";
 
@@ -47,21 +49,22 @@ export default function()
 		mandelbrotDust: "cadd(csub(cpow(z, 2.0), vec2(0.0, cmul(.05, cpow(z, -2.0).y))), c)",
 	};
 
-	// const loadExampleButton = new Button({
-	// 	element: $("#examples-dropdown"),
-	// 	name: "Examples",
-	// 	options: {
-	// 		mandelbrot: "Classical Mandelbrot",
-	// 		variedExponent: "Varied Exponent",
-	// 		trig: "Trig Example",
-	// 		cornucopia: "Julia Set Cornucopia",
-	// 		burningShip: "Burning Ship",
-	// 		rationalMap: "Rational Map",
-	// 		mandelbrotDust: "Mandelbrot Dust",
-	// 		...(window.DEBUG && { random: "Random" })
-	// 	},
-	// 	onInput: onDropdownInput
-	// });
+	const loadExampleButton = new SetElementInput({
+		element: $("#load-example-button"),
+		name: "Load Example",
+		options: {
+			mandelbrot: "Classical Mandelbrot",
+			variedExponent: "Varied Exponent",
+			trig: "Trig Example",
+			cornucopia: "Julia Set Cornucopia",
+			burningShip: "Burning Ship",
+			rationalMap: "Rational Map",
+			mandelbrotDust: "Mandelbrot Dust",
+			...(window.DEBUG && { random: "Random" })
+		},
+		buttonMode: true,
+		onConfirm: loadExample
+	});
 
 	const glslInput = new StringInput({
 		element: $("#glsl-input"),
@@ -131,25 +134,25 @@ export default function()
 		applet.wilson.drawFrame();
 	}
 
-	function onDropdownInput()
+	function loadExample()
 	{
-		// if (examplesDropdown.value === "random")
-		// {
-		// 	const glsl = getRandomGlsl({
-		// 		variables: ["z", "c"]
-		// 	});
+		if (loadExampleButton.value === "random")
+		{
+			const glsl = getRandomGlsl({
+				variables: ["z", "c"]
+			});
 
-		// 	console.log(glsl);
+			console.log(glsl);
 
-		// 	glslInput.setValue(glsl);
-		// }
+			glslInput.setValue({ value: glsl });
+		}
 
-		// else
-		// {
-		// 	glslInput.setValue(examples[examplesDropdown.value]);
-		// }
+		else
+		{
+			glslInput.setValue({ value: examples[loadExampleButton.value] });
+		}
 
-		// run();
+		run();
 	}
 
 	async function onCheckboxInput()
