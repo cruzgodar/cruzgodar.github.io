@@ -30,6 +30,9 @@ export class SetElementInput extends AppletInputControl
 	optionsContainerElement;
 	optionsGridElement;
 
+	buttonMode;
+	closedBorderRadius = 12;
+
 	#optionsGridElementContractedWidth;
 	#optionsGridElementContractedHeight;
 	#optionsGridElementContractedLeft;
@@ -46,8 +49,6 @@ export class SetElementInput extends AppletInputControl
 	expandVerticallyCentered = false;
 	contractOnConfirm;
 
-	overlayElement;
-
 	expandedValueElementMarginTop = 8;
 	expandedAppletControlPaddingTop = 2;
 
@@ -59,6 +60,7 @@ export class SetElementInput extends AppletInputControl
 		contractOnConfirm = true,
 		persistState = true,
 		onConfirm = () => {},
+		buttonMode = false,
 	}) {
 		super({
 			element,
@@ -69,10 +71,12 @@ export class SetElementInput extends AppletInputControl
 			onConfirm,
 		});
 
+		this.buttonMode = buttonMode;
+
 		this.options = options;
 		this.contractOnConfirm = contractOnConfirm;
 
-		if (!(this.value in this.options))
+		if (!(this.value in this.options) && !this.buttonMode)
 		{
 			throw new Error("The default value for a SetElementInput is not in its options!");
 		}
@@ -125,12 +129,21 @@ export class SetElementInput extends AppletInputControl
 		
 
 		const containerRect = this.optionsContainerElement.getBoundingClientRect();
-		// Keeps the options wrapping when expanded the same way tey do when contracted.
+		// Keeps the options wrapping when expanded the same way they do when contracted.
 		this.optionsContainerElement.style.maxWidth = `${containerRect.width}px`;
 
 
 
 		this.loadInitialValue();
+
+
+
+		if (this.buttonMode)
+		{
+			const height = this.appletControlElement.getBoundingClientRect().height;
+			this.closedBorderRadius = height / 2;
+			this.appletControlElement.style.borderRadius = `${this.closedBorderRadius}px`;
+		}
 	}
 
 	updateValueElement(overrideIsExpanded = false)
@@ -141,6 +154,25 @@ export class SetElementInput extends AppletInputControl
 		}
 
 		this.resetToExpandedState();
+
+		if (this.buttonMode)
+		{
+			this.#optionsGridElementContractedWidth = this.#optionsGridElementExpandedWidth;
+			this.#optionsGridElementContractedHeight = this.#optionsGridElementExpandedHeight;
+			this.#optionsGridElementContractedLeft = 0;
+			this.#optionsGridElementContractedTop = 0;
+
+			Object.assign(this.optionsContainerElement.style, {
+				height: "0",
+				marginTop: "0",
+				marginBottom: "0",
+			});
+
+			this.appletControlElement.style.width = "auto";
+			return;
+		}
+
+
 
 		const optionElement = this.optionElements[this.value];
 
@@ -175,6 +207,11 @@ export class SetElementInput extends AppletInputControl
 		this.optionsContainerElement.style.marginBottom = `${contractedContainerMarginBottom}px`;
 
 		this.appletControlElement.style.width = "auto";
+
+		if (this.buttonMode)
+		{
+			this.optionsContainerElement.style.height = 0;
+		}
 	}
 
 
@@ -189,7 +226,7 @@ export class SetElementInput extends AppletInputControl
 
 		if (updateValueElement)
 		{
-			if (this.isExpanded)
+			if (this.isExpanded && !this.buttonMode)
 			{
 				this.animateBorderChange(oldValue, this.value);
 			}
@@ -356,6 +393,8 @@ export class SetElementInput extends AppletInputControl
 		this.optionsContainerElement.style.marginTop = `${expandedContainerMarginTop}px`;
 		this.optionsContainerElement.style.marginBottom = `${expandedContainerMarginBottom}px`;
 
+		this.optionsContainerElement.style.height = "auto";
+
 		const gridRect = this.optionsGridElement.getBoundingClientRect();
 		this.#optionsGridElementExpandedWidth = gridRect.width;
 		this.#optionsGridElementExpandedHeight = gridRect.height;
@@ -364,7 +403,7 @@ export class SetElementInput extends AppletInputControl
 	async onExpand(animationTime)
 	{
 		const nonSelectedOptions = Object.entries(this.optionElements)
-			.filter(data => data[0] !== this.value)
+			.filter(data => this.buttonMode || data[0] !== this.value)
 			.map(data => data[1]);
 		
 		nonSelectedOptions.forEach(option => option.style.opacity = 0);
@@ -373,14 +412,25 @@ export class SetElementInput extends AppletInputControl
 		// could measure the width correctly.
 		this.appletControlElement.style.width = "auto";
 
+		const expandBorderRadiusAnimation = this.appletControlElement.animate([
+			{
+				borderRadius: `${this.closedBorderRadius}px`
+			},
+			{
+				borderRadius: "12px"
+			},
+		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
+
 		const expandContainerElementAnimation = this.optionsContainerElement.animate([
 			{
-				marginTop: `${contractedContainerMarginTop}px`,
-				marginBottom: `${contractedContainerMarginBottom}px`,
+				marginTop: `${this.buttonMode ? 0 : contractedContainerMarginTop}px`,
+				marginBottom: `${this.buttonMode ? 0 : contractedContainerMarginBottom}px`,
+				...(this.buttonMode && { height: "0px" }),
 			},
 			{
 				marginTop: `${expandedContainerMarginTop}px`,
 				marginBottom: `${expandedContainerMarginBottom}px`,
+				...(this.buttonMode && { height: `${this.#optionsGridElementExpandedHeight}px` }),
 			},
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
@@ -399,10 +449,12 @@ export class SetElementInput extends AppletInputControl
 			},
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
-		const highlightSelectedOptionAnimation = this.optionElements[this.value].animate([
-			{ border: borderOff },
-			{ border: borderOn },
-		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
+		const highlightSelectedOptionAnimation = this.buttonMode
+			? undefined
+			: this.optionElements[this.value].animate([
+				{ border: borderOff },
+				{ border: borderOn },
+			], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
 		// These get delayed on their starting, so the syntax is a bit more complicated.
 		const showOptionsAnimationsPromises = nonSelectedOptions.map(option =>
@@ -423,18 +475,26 @@ export class SetElementInput extends AppletInputControl
 		const showOptionsAnimations = await Promise.all(showOptionsAnimationsPromises);
 
 		await Promise.all([
+			expandBorderRadiusAnimation.finished,
 			expandContainerElementAnimation.finished,
 			expandValueElementAnimation.finished,
-			highlightSelectedOptionAnimation.finished,
+			highlightSelectedOptionAnimation?.finished,
 			...(showOptionsAnimations.map(animation => animation.finished))
 		]);
 
 		nonSelectedOptions.forEach(option => option.style.opacity = 1);
-		this.optionElements[this.value].style.border = borderOn;
 
+		if (!this.buttonMode)
+		{
+			this.optionElements[this.value].style.border = borderOn;
+		}
+
+		this.appletControlElement.style.borderRadius = "12px";
+
+		expandBorderRadiusAnimation.cancel();
 		expandContainerElementAnimation.cancel();
 		expandValueElementAnimation.cancel();
-		highlightSelectedOptionAnimation.cancel();
+		highlightSelectedOptionAnimation?.cancel?.();
 		showOptionsAnimations.forEach(animation => animation.cancel());
 	}
 
@@ -458,14 +518,25 @@ export class SetElementInput extends AppletInputControl
 			}
 		}
 
+		const contractBorderRadiusAnimation = this.appletControlElement.animate([
+			{
+				borderRadius: "12px"
+			},
+			{
+				borderRadius: `${this.closedBorderRadius}px`
+			},
+		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
+
 		const contractContainerElementAnimation = this.optionsContainerElement.animate([
 			{
 				marginTop: `${expandedContainerMarginTop}px`,
 				marginBottom: `${expandedContainerMarginBottom}px`,
+				...(this.buttonMode && { height: `${this.#optionsGridElementExpandedHeight}px` }),
 			},
 			{
-				marginTop: `${contractedContainerMarginTop}px`,
-				marginBottom: `${contractedContainerMarginBottom}px`,
+				marginTop: `${this.buttonMode ? 0 : contractedContainerMarginTop}px`,
+				marginBottom: `${this.buttonMode ? 0 : contractedContainerMarginBottom}px`,
+				...(this.buttonMode && { height: "0px" }),
 			},
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
@@ -484,13 +555,15 @@ export class SetElementInput extends AppletInputControl
 			},
 		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
-		const unhighlightSelectedOptionAnimation = this.optionElements[this.value].animate([
-			{ border: borderOn },
-			{ border: borderOff },
-		], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
+		const unhighlightSelectedOptionAnimation = this.buttonMode
+			? undefined
+			: this.optionElements[this.value].animate([
+				{ border: borderOn },
+				{ border: borderOff },
+			], { duration: animationTime, easing: appletControlEasing, fill: "forwards" });
 
 		const hideOptionsAnimations = Object.entries(this.optionElements)
-			.filter(data => data[0] !== this.value)
+			.filter(data => this.buttonMode || data[0] !== this.value)
 			.map(data => data[1])
 			.map(option =>
 			{
@@ -507,15 +580,21 @@ export class SetElementInput extends AppletInputControl
 		await Promise.all([
 			contractContainerElementAnimation.finished,
 			contractValueElementAnimation.finished,
-			unhighlightSelectedOptionAnimation.finished,
+			unhighlightSelectedOptionAnimation?.finished,
 			...(hideOptionsAnimations.map(animation => animation.finished))
 		]);
 
-		this.optionElements[this.value].style.border = borderOff;
+		if (!this.buttonMode)
+		{
+			this.optionElements[this.value].style.border = borderOff;
+		}
 
+		this.appletControlElement.style.borderRadius = `${this.closedBorderRadius}px`;
+
+		contractBorderRadiusAnimation.cancel();
 		contractContainerElementAnimation.cancel();
 		contractValueElementAnimation.cancel();
-		unhighlightSelectedOptionAnimation.cancel();
+		unhighlightSelectedOptionAnimation?.cancel();
 		hideOptionsAnimations.map(animation => animation.cancel());
 	}
 

@@ -1268,7 +1268,7 @@ body:has(#banner)
 	min-height: 40px;
 }
 
-.applet-number-input  .name-value
+.applet-number-input .name-value
 {
 	margin-left: 8px;
 	margin-right: 8px;

@@ -68,7 +68,8 @@ export default function()
 			parchment: "Parchment",
 			ivory: "Ivory",
 		},
-		contractOnConfirm: false,
+		contractOnConfirm: true,
+		button: true,
 		onConfirm: setPalette
 	});
 

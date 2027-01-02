@@ -206,6 +206,16 @@ const controlsFunctions = {
 	boolean,
 	setelement,
 	button,
+	setelementbutton,
+};
+
+const controlsFunctionCategories = {
+	number: "input",
+	string: "input",
+	boolean: "input",
+	setelement: "input",
+	button: "button",
+	setelementbutton: "button"
 };
 
 // data is an object whose keys are IDs and whose values are either types or
@@ -223,8 +233,9 @@ export async function controls(data)
 
 		// Start a new row every time there is a change in type from buttons
 		// to inputs and vice versa.
-		const startNewRow = type === "button" && lastType !== "button" && lastType.length
-			|| type !== "button" && lastType === "button";
+		const startNewRow = controlsFunctionCategories[type]
+			!== controlsFunctionCategories[lastType]
+			&& lastType.length;
 		const newRowClass = startNewRow ? " new-row" : "";
 
 		lastType = type;
@@ -314,6 +325,20 @@ function button(id, newRowClass)
 		<div id="${id}-button" data-control-id="${id}" class="applet-input-control applet-button${newRowClass}">
 			<div class="name-value">
 				<div class="applet-input-control-name"></div>
+			</div>
+		</div>
+	`;
+}
+
+function setelementbutton(id, newRowClass, name)
+{
+	return /* html */`
+		<div id="${id}-button" data-control-id="${id}" class="applet-input-control applet-setelement-input${newRowClass}">
+			<div class="name-value">
+				<div class="applet-input-control-name">${name}</div>
+				<div class="applet-setelement-input-value-container">
+					<div class="applet-setelement-input-value"></div>
+				</div>
 			</div>
 		</div>
 	`;

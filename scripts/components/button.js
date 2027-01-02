@@ -2,6 +2,7 @@ import { setPersistedState } from "../src/navigation.js";
 import {
 	AppletInputControl
 } from "./appletControl.js";
+import { SetElementInput } from "./setElementInput.js";
 
 const toggleAnimationTime = 200;
 const fadeOutEasing = "cubic-bezier(0.5, 1, 0.75, 1)";
@@ -39,6 +40,8 @@ export class Button extends AppletInputControl
 	}
 }
 
+
+
 export class DownloadButton extends Button
 {
 	constructor({
@@ -62,6 +65,61 @@ export class DownloadButton extends Button
 		});
 	}
 }
+
+export class DownloadHighResButton extends SetElementInput
+{
+	constructor({
+		element,
+		applet,
+		filename = () => {}
+	}) {
+		const options = {
+			"current": "Current",
+			"1k": "1K",
+			"2k": "2K",
+			"4k": "4K",
+			"8k": "8K",
+			...(window.DEBUG && { "16k": "16K" })
+		};
+
+		const resolutions = {
+			"1k": 1024,
+			"2k": 2048,
+			"4k": 4096,
+			"8k": 8192,
+			"16k": 16384
+		};
+
+		async function onConfirm()
+		{
+			const resolution = resolutions[this.value];
+
+			if (applet.downloadHighResFrame)
+			{
+				await applet.downloadHighResFrame(filename(), resolution);
+				return;
+			}
+
+			await applet.wilson.downloadHighResFrame({
+				filename: filename(),
+				resolution
+			});
+		}
+
+		super({
+			element,
+			name: "Download",
+			value: undefined,
+			options,
+			contractOnConfirm: true,
+			buttonMode: true,
+			persistState: false,
+			onConfirm
+		});
+	}
+}
+
+
 
 export class ToggleButton extends AppletInputControl
 {
@@ -121,7 +179,7 @@ export class ToggleButton extends AppletInputControl
 		{
 			return;
 		}
-		
+
 		if (callOnInput)
 		{
 			this.onInputs[this.value]();

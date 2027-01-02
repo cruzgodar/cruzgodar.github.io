@@ -1,7 +1,7 @@
 import { NumberInput } from "../../../scripts/components/numberInput.js";
 import { JuliaSetExplorer } from "./class.js";
 import { BooleanInput } from "/scripts/components/booleanInput.js";
-import { DownloadButton, ToggleButton } from "/scripts/components/button.js";
+import { DownloadHighResButton, ToggleButton } from "/scripts/components/button.js";
 import { changeOpacity } from "/scripts/src/animation.js";
 import { $ } from "/scripts/src/main.js";
 
@@ -53,8 +53,7 @@ export default function()
 
 	applet.wilsonPreview.canvas.style.display = "none";
 
-	// TODO: replace with a download hires button
-	new DownloadButton({
+	new DownloadHighResButton({
 		element: $("#download-button"),
 		applet,
 		filename: () => applet.juliaMode === "mandelbrot"

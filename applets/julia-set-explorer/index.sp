@@ -30,7 +30,7 @@ again. The function will flip-flop between those two numbers forever, and what's
 		"num-iterations": "number",
 		"show-preview-canvas": "boolean",
 		"switch-julia-mode": "button",
-		"download": "button",
+		"download": "setelementbutton",
 	})
 </div>
 
