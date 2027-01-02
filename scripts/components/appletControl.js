@@ -521,6 +521,21 @@ export class AppletInputControl extends AppletControl
 
 		this.#boundOnKeydown = async (e) =>
 		{
+			if (e.key === "Enter" && (
+				e.ctrlKey || e.metaKey || e.altKey || e.shiftKey
+			)) {
+				if (this.attemptingConfirm)
+				{
+					return;
+				}
+				
+				e.preventDefault();
+
+				await this.attemptConfirm();
+
+				return;
+			}
+
 			if (e.key === "Escape" || e.key === "Enter")
 			{
 				if (this.attemptingConfirm)

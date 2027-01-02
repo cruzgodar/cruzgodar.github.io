@@ -1,3 +1,4 @@
+import { setPersistedState } from "../src/navigation.js";
 import {
 	AppletInputControl
 } from "./appletControl.js";
@@ -22,6 +23,8 @@ export class Button extends AppletInputControl
 			appletControlElement: element,
 			onInput,
 		});
+
+		this.loadResolve();
 
 
 		this.appletControlElement.addEventListener("click", () =>
@@ -106,12 +109,19 @@ export class ToggleButton extends AppletInputControl
 			
 			this.setValue({});
 		});
+
+		this.loadInitialValue();
 	}
 
 	async setValue({
 		value = (this.value + 1) % this.numStates,
 		callOnInput = true
 	}) {
+		if (value === this.value)
+		{
+			return;
+		}
+		
 		if (callOnInput)
 		{
 			this.onInputs[this.value]();
@@ -120,6 +130,23 @@ export class ToggleButton extends AppletInputControl
 		const oldValue = this.value;
 
 		this.value = value;
+
+
+
+		if (this.persistState)
+		{
+			if (this.value !== this.defaultValue)
+			{
+				setPersistedState({ [this.id]: this.value });
+			}
+
+			else
+			{
+				setPersistedState({ [this.id]: undefined });
+			}
+		}
+
+
 
 		// Unlike getBoundingClientRect, this ignores the scale from hovering and bouncing.
 		const oldHeight = parseFloat(getComputedStyle(this.nameValueElement).height);

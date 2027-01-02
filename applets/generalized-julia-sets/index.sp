@@ -1,54 +1,30 @@
+@@@
+	import { canvas, card, controls } from "../../build/spruce.js";
+@@@
+
 This one's been a long time coming. The first applet I ever made for the site was a [Julia set explorer](/applets/julia-set-explorer), and although it took me months to learn how to optimize it to a reasonable speed, even the first version was a huge step forward in the kind of fractal generating code I'd written up to that point. It wasn't what I'd made the applet for, but it was fun to mess with the code behind the scenes and make Julia sets from different generating functions. I thought about making new applets out of some of them, but it was never worth copying all the code over just for a slight variation on a theme. What I needed was an applet that allowed for near-complete control over its own code --- and so here we are at last.
 
-Much of the code implementing complex functions was contributed by <a href='https://ahuchala.com'>Andy Huchala</a> --- thank you!
+Much of the code implementing complex functions was contributed by [Andy Huchala](https://ahuchala.com) --- thank you!
 
+<div id="canvas-and-controls">
+	<div style="position: relative; margin-top: 32px">
+		@canvas
 
-### controls
-	dropdown examples
-###
+		<canvas id="preview-canvas"></canvas>
+	</div>
 
-<div id="canvas-landscape">
-
-<div id="canvas-landscape-left">
-
-### controls
-	textarea glsl
-	button generate
-	text-box resolution
-	checkbox show-preview-canvas
-	slider num-iterations
-	button switch-julia-mode
-###
-
+	@controls({
+		"glsl": "string",
+		"resolution": "number",
+		"num-iterations": "number",
+		"show-preview-canvas": "boolean",
+		"load-example": "button",
+		"switch-julia-mode": "button",
+		"download": "button",
+	})
 </div>
 
-
-
-<div id="canvas-landscape-middle">
-
-<div style="position: relative; margin-top: 32px">
-	### canvas
-
-	<canvas id="preview-canvas"></canvas>
-</div>
-
-</div>
-
-
-
-<div id="canvas-landscape-right">
-
-### controls
-	dropdown download
-###
-
-</div>
-
-</div>
-
-
-
-### card glsl-docs "Complex GLSL Documentation"
+@card{glsl-docs}[Complex GLSL Documentation][[
 			
 	These functions implement many common operations on complex numbers, as well as a handful of more complicated number-theoretic functions. Unless otherwise specified, `float`s refer to real numbers and `vec2`s to complex ones.
 	
@@ -178,8 +154,8 @@ Much of the code implementing complex functions was contributed by <a href='http
 	
 	`vec2 <strong>hypergeometricf1</strong>(float a, float b1, float b2, float c, [float | vec2] x, [float | vec2] y)`: returns the hypergeometric function $F_1(b_1, b_2; c_1, c_2; x, y)$. The types of $x$ and $y$ must match.
 	
-###
+]]
 
-### card applet-controls "Controls"
-	Drag on the scene to look around, and pinch or scroll to zoom. The Generating code box accepts a number of functions on complex numbers --- <a data-card-id='glsl-docs'>view the documentation</a> if you're interested!  To reference a draggable argument in the function, use `draggableArg` in the function body.
-###
+@card{applet-controls}[Controls][[
+	Drag on the scene to look around, and pinch or scroll to zoom. The Generating code box accepts a number of functions on complex numbers --- <a data-card-id='glsl-docs'>view the documentation</a> if you're interested! To reference a draggable argument in the function, use `draggableArg` in the function body.
+]]

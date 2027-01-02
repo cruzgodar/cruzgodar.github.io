@@ -1,15 +1,8 @@
-import {
-    DownloadHighResButton,
-    GenerateButton,
-    ToggleButton
-} from "../../../scripts/components/buttonsOld.js";
-import { Slider } from "../../../scripts/components/numberInput.js";
-import { Textarea } from "../../../scripts/components/stringInput.js";
+import { NumberInput } from "../../../scripts/components/numberInput.js";
+import { StringInput } from "../../../scripts/components/stringInput.js";
 import { JuliaSetExplorer } from "/applets/julia-set-explorer/scripts/class.js";
-import { getRandomGlsl } from "/scripts/applets/applet.js";
-import { Checkbox } from "/scripts/components/checkboxes.js";
-import { Dropdown } from "/scripts/components/dropdowns.js";
-import { TextBox } from "/scripts/components/textBoxes.js";
+import { BooleanInput } from "/scripts/components/booleanInput.js";
+import { DownloadButton, ToggleButton } from "/scripts/components/button.js";
 import { changeOpacity } from "/scripts/src/animation.js";
 import { $ } from "/scripts/src/main.js";
 
@@ -20,11 +13,9 @@ export default function()
 
 	const switchJuliaModeButton = new ToggleButton({
 		element: $("#switch-julia-mode-button"),
-		name0: "Pick Julia Set",
-		name1: "Return to Mandelbrot",
+		names: ["Pick Julia Set", "Return to Mandelbrot"],
+		onInputs: [() => applet.advanceJuliaMode(), () => applet.advanceJuliaMode()],
 		persistState: false,
-		onClick0: () => applet.advanceJuliaMode(),
-		onClick1: () => applet.advanceJuliaMode(),
 	});
 
 	applet = new JuliaSetExplorer({
@@ -37,13 +28,8 @@ export default function()
 
 	applet.wilsonPreview.canvas.style.display = "none";
 
-	new GenerateButton({
-		element: $("#generate-button"),
-		onClick: run
-	});
-
-	new DownloadHighResButton({
-		element: $("#download-dropdown"),
+	new DownloadButton({
+		element: $("#download-button"),
 		applet,
 		filename: () => applet.juliaMode === "mandelbrot"
 			? "a-generalized-mandelbrot-set.png"
@@ -61,64 +47,58 @@ export default function()
 		mandelbrotDust: "cadd(csub(cpow(z, 2.0), vec2(0.0, cmul(.05, cpow(z, -2.0).y))), c)",
 	};
 
-	const examplesDropdown = new Dropdown({
-		element: $("#examples-dropdown"),
-		name: "Examples",
-		options: {
-			mandelbrot: "Classical Mandelbrot",
-			variedExponent: "Varied Exponent",
-			trig: "Trig Example",
-			cornucopia: "Julia Set Cornucopia",
-			burningShip: "Burning Ship",
-			rationalMap: "Rational Map",
-			mandelbrotDust: "Mandelbrot Dust",
-			...(window.DEBUG && { random: "Random" })
-		},
-		onInput: onDropdownInput
-	});
+	// const loadExampleButton = new Button({
+	// 	element: $("#examples-dropdown"),
+	// 	name: "Examples",
+	// 	options: {
+	// 		mandelbrot: "Classical Mandelbrot",
+	// 		variedExponent: "Varied Exponent",
+	// 		trig: "Trig Example",
+	// 		cornucopia: "Julia Set Cornucopia",
+	// 		burningShip: "Burning Ship",
+	// 		rationalMap: "Rational Map",
+	// 		mandelbrotDust: "Mandelbrot Dust",
+	// 		...(window.DEBUG && { random: "Random" })
+	// 	},
+	// 	onInput: onDropdownInput
+	// });
 
-	const glslTextarea = new Textarea({
-		element: $("#glsl-textarea"),
+	const glslInput = new StringInput({
+		element: $("#glsl-input"),
 		name: "Generating Code",
 		value: "cadd(cpow(z, 2.0), c)",
-		onInput: () =>
-		{
-			if (examplesDropdown.value)
-			{
-				examplesDropdown.setValue({ newValue: "default" });
-			}
-		},
-		onEnter: run
+		onConfirm: run
 	});
 
-	const resolutionInput = new TextBox({
+	const resolutionInput = new NumberInput({
 		element: $("#resolution-input"),
 		name: "Resolution",
 		value: 500,
-		minValue: 100,
-		maxValue: 2000,
-		onEnter: run,
+		min: 100,
+		max: 2000,
+		snapPoints: [1000],
+		integer: true,
 		onInput: changeResolution
 	});
 
-	const showPreviewCanvasCheckbox = new Checkbox({
-		element: $("#show-preview-canvas-checkbox"),
-		name: "Show preview canvas",
+	const showPreviewCanvasInput = new BooleanInput({
+		element: $("#show-preview-canvas-input"),
+		name: "Preview Julia Set",
 		onInput: onCheckboxInput,
 	});
 
-	const numIterationsSlider = new Slider({
-		element: $("#num-iterations-slider"),
+	const numIterationsInput = new NumberInput({
+		element: $("#num-iterations-input"),
 		name: "Iterations",
 		value: applet.numIterations,
 		min: 100,
 		max: 8000,
 		snapPoints: [500, 1000, 2000],
-		logarithmic: true,
+		exponential: true,
 		integer: true,
 		onInput: () =>
 		{
-			applet.numIterations = numIterationsSlider.value;
+			applet.numIterations = numIterationsInput.value;
 			applet.needNewFrame = true;
 		}
 	});
@@ -126,15 +106,17 @@ export default function()
 	async function run()
 	{
 		await Promise.all([
+			glslInput.loaded,
+			resolutionInput.loaded,
 			switchJuliaModeButton.loaded,
-			glslTextarea.loaded,
+			showPreviewCanvasInput.loaded,
 		]);
 
-		switchJuliaModeButton.setState({ newState: false });
-		switchJuliaModeButton.disabled = false;
+		switchJuliaModeButton.setValue({ value: 0 });
+		switchJuliaModeButton.setDisabled(false);
 
 		applet.run({
-			generatingCode: glslTextarea.value,
+			generatingCode: glslInput.value,
 		});
 	}
 
@@ -145,32 +127,34 @@ export default function()
 		applet.wilsonPreview && applet.wilsonPreview.resizeCanvas({
 			width: Math.ceil(applet.resolution / 4)
 		});
+
+		applet.wilson.drawFrame();
 	}
 
 	function onDropdownInput()
 	{
-		if (examplesDropdown.value === "random")
-		{
-			const glsl = getRandomGlsl({
-				variables: ["z", "c"]
-			});
+		// if (examplesDropdown.value === "random")
+		// {
+		// 	const glsl = getRandomGlsl({
+		// 		variables: ["z", "c"]
+		// 	});
 
-			console.log(glsl);
+		// 	console.log(glsl);
 
-			glslTextarea.setValue(glsl);
-		}
+		// 	glslInput.setValue(glsl);
+		// }
 
-		else
-		{
-			glslTextarea.setValue(examples[examplesDropdown.value]);
-		}
+		// else
+		// {
+		// 	glslInput.setValue(examples[examplesDropdown.value]);
+		// }
 
-		run();
+		// run();
 	}
 
 	async function onCheckboxInput()
 	{
-		if (showPreviewCanvasCheckbox.checked)
+		if (showPreviewCanvasInput.value)
 		{
 			applet.wilsonPreview.canvas.style.display = "block";
 			applet.wilsonPreview.canvas.style.opacity = 0;

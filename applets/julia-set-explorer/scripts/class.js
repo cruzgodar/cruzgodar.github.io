@@ -17,6 +17,7 @@ export class JuliaSetExplorer extends AnimationFrameApplet
 	loadPromise;
 
 	generatingCode;
+	lastSuccessfulGeneratingCode;
 	worldAdjust;
 	maxWorldSize;
 	defaultWorldSize;
@@ -524,18 +525,33 @@ export class JuliaSetExplorer extends AnimationFrameApplet
 			this.getShaders({ forHiddenCanvas: true }),
 		]);
 
-		this.wilson.loadShader({
-			id: "mandelbrot",
-			shader: shaders.mandelbrot,
-			uniforms: {
-				worldCenter: [0, 0],
-				worldSize: [this.defaultWorldSize, this.defaultWorldSize],
-				numIterations: this.numIterations,
-				brightnessScale: 10,
-				draggableArg: this.wilson.draggables.draggableArg.location,
-			},
-			use: false,
-		});
+		try
+		{
+			this.wilson.loadShader({
+				id: "mandelbrot",
+				shader: shaders.mandelbrot,
+				uniforms: {
+					worldCenter: [0, 0],
+					worldSize: [this.defaultWorldSize, this.defaultWorldSize],
+					numIterations: this.numIterations,
+					brightnessScale: 10,
+					draggableArg: this.wilson.draggables.draggableArg.location,
+				},
+				use: false,
+			});
+
+			this.lastSuccessfulGeneratingCode = this.generatingCode;
+		}
+
+		catch(ex)
+		{
+			if (window.DEBUG)
+			{
+				console.warn("Invalid shader");
+			}
+
+			return;
+		}
 
 		this.wilson.loadShader({
 			id: "juliaPicker",
@@ -724,7 +740,7 @@ export class JuliaSetExplorer extends AnimationFrameApplet
 			await this.animateResetWorldCoordinates();
 		}
 
-		const oldGeneratingCode = this.generatingCode;
+		const oldGeneratingCode = this.lastSuccessfulGeneratingCode;
 		this.generatingCode = newGeneratingCode;
 
 		const oldWorldAdjust = [...this.worldAdjust];
